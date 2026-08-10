@@ -1,19 +1,16 @@
 ---
-name: lfx-self-serve-pr-readiness
-description: >
-  Pre-PR shape check on local lfx-self-serve work. Audits PR-shape
-  sanity (branch name, JIRA reference, conventional-commit format,
-  rebase status, DCO + GPG signing per commit, total diff size, and
-  protected files touched) against the target base branch. Does NOT
-  audit code, code audits run post-commit via the central reviewer
-  trio (see `.claude/rules/skill-guidance.md` for canonical post-commit
-  reviewer-trio launch instructions). Use once before opening a PR,
-  after the post-commit review queue has returned clean.
-context: fork
-allowed-tools: Bash, Read, Glob, Grep
+title: LFX Self-Serve PR Readiness
+description: Pre-PR shape check on local lfx-self-serve work. Audits PR-shape sanity
+  (branch name, JIRA reference, conventional-commit format, rebase status, DCO + GPG
+  signing per commit, total diff size, and protected files touched) against the target
+  base branch. Do
+published: true
+audience: everyone
+service_agent: disabled
+copilot: disabled
+sales_agent: disabled
 ---
-
-# LFX Self-Serve PR Readiness
+# LFX Self-Serve PR Readiness {#h_d1e98788fc}
 
 You are checking whether **local commits are shaped correctly to open as a PR** — branch name, JIRA references in commit messages, conventional-commit format, rebase status, DCO + GPG signing on every commit, total diff size.
 
@@ -25,13 +22,13 @@ The PR-shape checklist lives in `references/pr-shape.md` and is walked directly 
 
 ---
 
-## ⚠ Mandatory: read the PR-shape checklist before any audit work
+## ⚠ Mandatory: read the PR-shape checklist before any audit work {#h_024efd6ca4}
 
 - **`.claude/skills/lfx-self-serve-pr-readiness/references/pr-shape.md`** — PR-shape sanity checklist with severity per item. Every finding must trace back to an item in this file. If you cannot quote the source, drop the finding.
 
 ---
 
-## Phase 1 — Parse arguments
+## Phase 1 — Parse arguments {#h_5f94a46efb}
 
 Args format: `[base-branch] [extra instructions]`.
 
@@ -39,7 +36,7 @@ Args format: `[base-branch] [extra instructions]`.
 - Default base: `origin/main`.
 - Everything else is extra focus (rarely used for shape; mostly for explanatory context).
 
-## Phase 2 — Gather PR-shape inputs
+## Phase 2 — Gather PR-shape inputs {#h_28ab3bf207}
 
 **Normalize `<base>` first:** if it contains no `/` (e.g., bare `main`), prefix with `origin/` so the comparison runs against the freshly-fetched remote ref rather than a possibly-stale local branch.
 
@@ -58,9 +55,9 @@ git merge-base --is-ancestor <base> HEAD; echo $?               # rebase status 
 
 Also Read `.claude/hooks/guard-protected-files.sh` and parse its `case` / `if` blocks to build the authoritative protected-paths list. Never hardcode the list — the hook is the source of truth.
 
-If there are no commits between base and HEAD, abort: "No commits to audit against `<base>` — make at least one commit on this branch."
+If there are no commits between base and HEAD, abort: “No commits to audit against `<base>` — make at least one commit on this branch.”
 
-## Phase 3 — PR-shape pass
+## Phase 3 — PR-shape pass {#h_c29284afdc}
 
 Walk every item in `references/pr-shape.md` against the Phase 2 outputs. Each item produces 0 or 1 finding.
 
@@ -85,11 +82,11 @@ Reference Phase 2 outputs:
 - Diff size → `additions` from `git diff --shortstat`
 - Protected files touched → intersect `git diff --name-only <base>...HEAD` against the protected-paths list parsed from `.claude/hooks/guard-protected-files.sh`
 
-## Phase 4 — Cross-check discipline
+## Phase 4 — Cross-check discipline {#h_387471b00d}
 
 Every finding must quote an item in `references/pr-shape.md`. Drop hallucinated findings.
 
-## Phase 5 — Render the report
+## Phase 5 — Render the report {#h_cf0ad367d2}
 
 ```markdown
 # LFX Self-Serve PR Readiness
@@ -115,7 +112,7 @@ Every finding must quote an item in `references/pr-shape.md`. Drop hallucinated 
 <one line per CRITICAL/SHOULD_FIX>
 ```
 
-### Verdict rules
+### Verdict rules {#h_57d2f8db7a}
 
 - **NOT READY** — any CRITICAL finding.
 - **READY WITH CHANGES** — zero CRITICAL; SHOULD_FIX findings present. Address or document the trade-off in the PR description.
@@ -123,11 +120,11 @@ Every finding must quote an item in `references/pr-shape.md`. Drop hallucinated 
 
 ---
 
-## References used
+## References used {#h_13f4c16f68}
 
 - **`.claude/skills/lfx-self-serve-pr-readiness/references/pr-shape.md`**
 
-## Companion skills & subagents
+## Companion skills & subagents {#h_cb1444324a}
 
 - Post-commit reviewer trio: see `.claude/rules/skill-guidance.md` for canonical post-commit reviewer-trio launch instructions. The queue must be drained and the latest trio returned clean before this check.
 - `/preflight` — mechanical checks (license, format, lint, build, protected files). Run after this passes.
