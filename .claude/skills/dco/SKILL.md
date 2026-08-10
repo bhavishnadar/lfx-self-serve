@@ -1,22 +1,22 @@
 ---
-name: dco
-description: >
-  Recover from missing DCO sign-off on commits. Handles the single-commit
-  amend, older-commit recovery via interactive rebase or cherry-pick,
-  and explains the Probot DCO check that blocks PRs without sign-off.
-  Use when a PR fails the DCO check, when a commit needs a Signed-off-by
-  trailer added retroactively, or when sign-off was forgotten during
-  rebase / cherry-pick / amend.
-allowed-tools: Bash, Read, Edit
+title: DCO Sign-off Recovery
+description: Recover from missing DCO sign-off on commits. Handles the single-commit
+  amend, older-commit recovery via interactive rebase or cherry-pick, and explains
+  the Probot DCO check that blocks PRs without sign-off. Use when a PR fails the DCO
+  check, when a commi
+published: true
+audience: everyone
+service_agent: disabled
+copilot: disabled
+sales_agent: disabled
 ---
-
-# DCO Sign-off Recovery
+# DCO Sign-off Recovery {#h_63135bc0f1}
 
 All commits in this repo must carry a `Signed-off-by:` trailer (Developer Certificate of Origin). The Probot DCO check on PRs blocks merge until every commit is signed.
 
 The standard way to add it is with `--signoff` at commit time. This skill handles the cases where that was missed.
 
-## Case 1: Last commit only
+## Case 1: Last commit only {#h_c8e2c5d056}
 
 ```bash
 git commit --amend --signoff -S --no-edit
@@ -25,7 +25,7 @@ git push --force-with-lease
 
 `--force-with-lease` is preferred over plain `--force` — it refuses if someone else has pushed to the branch since you last fetched.
 
-## Case 2: Older commit on the same branch
+## Case 2: Older commit on the same branch {#h_cc711ad589}
 
 Find the commit hash of the oldest unsigned commit:
 
@@ -55,9 +55,9 @@ When done, force-push:
 git push --force-with-lease
 ```
 
-## Case 3: Cherry-pick / merge brought in unsigned commits
+## Case 3: Cherry-pick / merge brought in unsigned commits {#h_bcc0aef163}
 
-When cherry-picking commits authored by others (or your own older commits) without `--signoff`, the picked commits won't carry the trailer.
+When cherry-picking commits authored by others (or your own older commits) without `--signoff`, the picked commits won’t carry the trailer.
 
 Cherry-pick with sign-off baked in:
 
@@ -67,7 +67,7 @@ git cherry-pick --signoff <sha>
 
 If you already cherry-picked without it, fall back to Case 1 or Case 2 above.
 
-## Verifying the whole branch
+## Verifying the whole branch {#h_d56faf1d49}
 
 Before pushing, verify every commit ahead of origin/main has both DCO and GPG:
 
@@ -77,8 +77,8 @@ git log --format='%G? %(trailers:key=Signed-off-by,valueonly,separator=%x20) %h 
 
 Each line must start with `G` or `U` (good GPG signature) AND carry a non-empty `Signed-off-by` value before the SHA. Codes `N` / `B` / `E` need investigation. See `.claude/rules/commit-workflow.md` for the canonical signing policy.
 
-## What the Probot DCO check looks for
+## What the Probot DCO check looks for {#h_a6c5479efb}
 
-The check passes when every commit message includes a `Signed-off-by: Name <email>` trailer matching the commit author's email. The `--signoff` (or `-s`) flag adds this trailer automatically using your `user.name` and `user.email` git config.
+The check passes when every commit message includes a `Signed-off-by: Name <email>` trailer matching the commit author’s email. The `--signoff` (or `-s`) flag adds this trailer automatically using your `user.name` and `user.email` git config.
 
-A failing DCO check on a PR will show a "Details" link explaining which commits are missing sign-off.
+A failing DCO check on a PR will show a “Details” link explaining which commits are missing sign-off.
