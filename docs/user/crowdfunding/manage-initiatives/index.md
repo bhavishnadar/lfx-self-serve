@@ -1,19 +1,18 @@
 ---
 title: Manage Initiatives
-description: How to view initiative details, edit settings, and archive or activate an initiative in LFX Self Serve.
-audience: [all]
-product_area: Crowdfunding
-tags: [crowdfunding, initiatives, manage, edit, archive, activate]
-last_generated: 2026-06-16
-last_updated: 2026-06-16
-intercom_collection: Crowdfunding
+description: How to view initiative details, edit settings, and archive or activate
+  an initiative in LFX Self Serve.
+published: true
+audience: everyone
+service_agent: disabled
+copilot: disabled
+sales_agent: disabled
 ---
-
 These steps apply to users who have created crowdfunding initiatives. If you have not created any initiatives, this section does not apply to your account.
 
-Select an initiative from the [View Initiatives](../view-initiatives/) page to open its detail page. From the detail page you can review financials, edit initiative settings, and change the initiative's status.
+Select an initiative from the [View Initiatives](../view-initiatives/) page to open its detail page. From the detail page you can review financials, edit initiative settings, and change the initiative’s status.
 
-## Initiative detail page
+## Initiative detail page {#h_9f70673860}
 
 The detail page is organized into a header and two tabs.
 
@@ -28,14 +27,14 @@ The detail page is organized into a header and two tabs.
 
 **Financials tab** — detailed funding goals, distribution breakdown, and transaction history.
 
-## Edit an initiative
+## Edit an initiative {#h_d167d26075}
 
 1. Open an initiative from the [View Initiatives](../view-initiatives/) page.
-1. Select **Edit Initiative** to open the settings drawer.
-1. Update fields across the four settings tabs — Initiative Details (name, description, topics, website URL), Branding (logo image), Beneficiaries (add or remove by name and email), and Funding (goal amount and distribution percentages across Development, Marketing, Meetups, Bug Bounty, Travel, and Documentation).
-1. Save your changes.
+2. Select **Edit Initiative** to open the settings drawer.
+3. Update fields across the four settings tabs — Initiative Details (name, description, topics, website URL), Branding (logo image), Beneficiaries (add or remove by name and email), and Funding (goal amount and distribution percentages across Development, Marketing, Meetups, Bug Bounty, Travel, and Documentation).
+4. Save your changes.
 
-## Archive an initiative
+## Archive an initiative {#h_1c0cb0fd16}
 
 Archiving an initiative changes its status to Hidden. The initiative no longer appears publicly and stops accepting new donations. Existing recurring donors are not automatically notified and their subscriptions are not cancelled — they will need to cancel their recurring donations manually. See [Manage Recurring Donations](../manage-recurring-donations/) for how donors can cancel a subscription.
 
@@ -46,7 +45,7 @@ Archiving an initiative changes its status to Hidden. The initiative no longer a
 
 The initiative moves to the **Archived** group in the initiatives list.
 
-## Activate an archived initiative
+## Activate an archived initiative {#h_4812542c6b}
 
 Activating an initiative changes its status back to Published. The initiative becomes publicly visible and resumes accepting donations.
 
@@ -57,29 +56,29 @@ Activating an initiative changes its status back to Published. The initiative be
 
 The initiative moves to the **Active** group in the initiatives list.
 
-> **Note:** The **More** menu is only available for Published or Archived initiatives. Initiatives with a Pending or Submitted status do not have status-change actions available.
+**Note:** The **More** menu is only available for Published or Archived initiatives. Initiatives with a Pending or Submitted status do not have status-change actions available.
 
-## Fund types
+## Fund types {#h_6fa81aef06}
 
 Each initiative has a fund type that describes its purpose:
 
-- **General Fund** — supports the project's general development and operating expenses
-- **Security Audit** — funds a third-party security review or penetration test of the project's code
+- **General Fund** — supports the project’s general development and operating expenses
+- **Security Audit** — funds a third-party security review or penetration test of the project’s code
 - **Mentorship** — funds a mentorship program that trains new contributors to the project
 - **Event** — funds a conference, summit, or community event organized around the project
 
-## Frequently asked
+## Frequently asked {#h_c200140e7d}
 
-**What happens to recurring donors when I archive an initiative?**
+**What happens to recurring donors when I archive an initiative?**  
 Archiving an initiative stops the initiative from accepting new donations, but it does not automatically cancel the recurring subscriptions of existing donors. Donors who have an active recurring donation to the initiative will continue to be charged until they cancel their subscriptions manually.
 
-**Can I reactivate an archived initiative?**
+**Can I reactivate an archived initiative?**  
 Yes. An archived initiative can be reactivated at any time by selecting **Activate Initiative** from the **More** menu (⋯). The initiative will return to Published status and resume accepting donations.
 
-**Why can't I see the More menu on my initiative?**
+**Why can’t I see the More menu on my initiative?**  
 The **More** menu for archiving and activating is only available for initiatives with a Published or Archived (Hidden) status. Initiatives that are Pending or Submitted are still under review and cannot be manually archived or activated until the review is complete.
 
-## Related
+## Related {#h_9c059dda21}
 
 - [View Initiatives](../view-initiatives/) — browse and filter your full list of initiatives
 - [My Donations](../my-donations/) — view your donation history and manage payment methods

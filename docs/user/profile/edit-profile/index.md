@@ -1,17 +1,16 @@
 ---
 title: Edit Your Profile
-description: How to update your personal information, identities, and affiliations in LFX Self Serve.
-audience: [all]
-product_area: Profile
-tags: [profile, edit, affiliations, identities]
-last_generated: 2026-05-22
-last_updated: 2026-05-22
-intercom_collection: Profile
+description: How to update your personal information, identities, and affiliations
+  in LFX Self Serve.
+published: true
+audience: everyone
+service_agent: disabled
+copilot: disabled
+sales_agent: disabled
 ---
-
 Use the Profile section to keep your account information current. Your profile is visible to other community members and is used in communications from the Linux Foundation.
 
-## Profile tabs
+## Profile tabs {#h_e46dd410f3}
 
 The Profile page (`/profile`) has three tabs:
 
@@ -19,7 +18,7 @@ The Profile page (`/profile`) has three tabs:
 - **Identities** — connected accounts used to identify you and attribute contributions
 - **Individual Enrollment** — enroll in the Linux Foundation Individual Supporter plan
 
-## Edit your personal details
+## Edit your personal details {#h_26f63be23b}
 
 1. Sign in to [app.lfx.dev](https://app.lfx.dev).
 2. Select **Profile** from the left navigation sidebar.
@@ -28,12 +27,12 @@ The Profile page (`/profile`) has three tabs:
    - **Profile photo** — upload a new image
 4. Save your changes.
 
-## Manage affiliations
+## Manage affiliations {#h_f5bc6eedf8}
 
 1. Go to **Profile** (`/profile`) and select the **Work history & Affiliations** tab.
 2. View your current project affiliations.
 
-## Manage email addresses
+## Manage email addresses {#h_a825a563ca}
 
 Email address management is in **Settings** (`/settings`), not on the Profile page.
 
@@ -41,7 +40,7 @@ Email address management is in **Settings** (`/settings`), not on the Profile pa
 2. A 6-digit verification code will be sent to the new address.
 3. Enter the code to confirm the new address.
 
-## Change your password
+## Change your password {#h_de1d5143d3}
 
 Password management is in **Settings** (`/settings`), not on the Profile page.
 
@@ -49,7 +48,7 @@ Password management is in **Settings** (`/settings`), not on the Profile page.
 2. Fill in **Current Password**, **New Password**, and **Confirm New Password**.
 3. Select **Change Password** to apply.
 
-## Developer settings (API token)
+## Developer settings (API token) {#h_f3af43e436}
 
 Developer settings are in **Settings** (`/settings`), not on the Profile page.
 
@@ -58,7 +57,7 @@ Developer settings are in **Settings** (`/settings`), not on the Profile page.
 3. Use the **Show** button to reveal it and the **Copy** button to copy it.
 4. Never share this token publicly.
 
-## Related
+## Related {#h_d71f8c5631}
 
 - [Profile overview](../) — an overview of the Profile section
 - [Settings](../../settings/) — email, password, and API token management

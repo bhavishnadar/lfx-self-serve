@@ -1,10 +1,19 @@
-# Snowflake Integration
+---
+title: Snowflake Integration
+description: ''
+published: true
+audience: everyone
+service_agent: disabled
+copilot: disabled
+sales_agent: disabled
+---
+# Snowflake Integration {#h_5eb752d482}
 
-## 🚀 Overview
+## 🚀 Overview {#h_b8a795739a}
 
 The LFX One application integrates with **Snowflake** for read-only analytical queries against the DBT (Data Build Tool) data warehouse. This integration provides high-performance data access with enterprise-grade security, connection pooling, and intelligent query deduplication to optimize resource utilization and reduce costs.
 
-### Key Features
+### Key Features {#h_c9ecea8ce7}
 
 - **Read-Only Access**: Multi-layer enforcement ensures only SELECT queries execute
 - **SQL Injection Protection**: Parameterized queries with strict validation
@@ -13,9 +22,9 @@ The LFX One application integrates with **Snowflake** for read-only analytical q
 - **Private Key Authentication**: Secure JWT-based authentication
 - **Future-Ready**: Redis-ready architecture for distributed locking across service instances
 
-## 🏗 Architecture
+## 🏗 Architecture {#h_107b21c739}
 
-### Snowflake Integration Pattern
+### Snowflake Integration Pattern {#h_d96dbab6d2}
 
 ```text
 LFX One ←→ Snowflake Service ←→ Connection Pool ←→ Snowflake DBT
@@ -25,16 +34,16 @@ Services    Deduplication         Management      Warehouse
                (Lock Manager)
 ```
 
-### Core Components
+### Core Components {#h_5cb4f87340}
 
 - **Snowflake Service** (`/server/services/snowflake.service.ts`): Main service managing queries, pooling, and security
 - **Lock Manager** (`/server/utils/lock-manager.ts`): Query deduplication utility with in-memory and Redis strategies
 - **Connection Pool**: Snowflake SDK managed pool for concurrent query execution
 - **Shared Interfaces** (`@lfx-one/shared`): TypeScript interfaces, constants, and enums
 
-## 🔧 Implementation Details
+## 🔧 Implementation Details {#h_166287c424}
 
-### Snowflake Service Architecture
+### Snowflake Service Architecture {#h_8a7d2c84c8}
 
 ```typescript
 export class SnowflakeService {
@@ -50,11 +59,11 @@ export class SnowflakeService {
 }
 ```
 
-## 🏊 Connection Pooling
+## 🏊 Connection Pooling {#h_0a5dda97ec}
 
-### Pool Configuration
+### Pool Configuration {#h_4fcbf50989}
 
-The service uses Snowflake SDK's connection pooling for efficient resource management:
+The service uses Snowflake SDK’s connection pooling for efficient resource management:
 
 ```typescript
 private async createPool(): Promise<Pool<Connection>> {
@@ -106,14 +115,14 @@ private async createPool(): Promise<Pool<Connection>> {
 }
 ```
 
-### Pool Benefits
+### Pool Benefits {#h_a149a43cc6}
 
 - **Concurrent Execution**: Multiple queries execute simultaneously without blocking
 - **Resource Optimization**: Reuses connections instead of creating new ones
 - **Auto-Management**: SDK handles connection health, timeouts, and lifecycle
 - **Graceful Degradation**: Configurable behavior when pool exhausted
 
-### Pool Monitoring
+### Pool Monitoring {#h_95063e3cef}
 
 The Snowflake SDK uses the `generic-pool` library which exposes the following properties:
 
@@ -154,13 +163,13 @@ public getPoolStats(): SnowflakePoolStats {
 }
 ```
 
-## 🔒 Query Deduplication (Fetch Lock)
+## 🔒 Query Deduplication (Fetch Lock) {#h_75ce59a01c}
 
-### Problem Statement
+### Problem Statement {#h_1c83a219e1}
 
 When multiple callers request the same data simultaneously (cache stampede), we want to execute the query once and share the result rather than hitting Snowflake multiple times with identical queries.
 
-### Solution Architecture
+### Solution Architecture {#h_85cb2d9390}
 
 ```text
 Request 1 (SELECT * FROM projects WHERE id = '123') ──┐
@@ -176,7 +185,7 @@ Request 3 (SELECT * FROM projects WHERE id = '123') ──┘         ↓       
                                                             All requests get same result
 ```
 
-### Query Hash Generation
+### Query Hash Generation {#h_76e68f9f9b}
 
 ```typescript
 // In lock-manager.ts
@@ -204,7 +213,7 @@ private normalizeBinds(binds?: (Bind | Date)[]): Bind[] {
 }
 ```
 
-### Lock Manager Implementation
+### Lock Manager Implementation {#h_2eb185f318}
 
 ```typescript
 // /server/utils/lock-manager.ts
@@ -278,7 +287,7 @@ export class LockManager {
 }
 ```
 
-### Memory Management
+### Memory Management {#h_4c22cb7dfa}
 
 The in-memory lock manager automatically cleans up stale locks:
 
@@ -298,7 +307,7 @@ private startCleanup(): void {
 }
 ```
 
-### Lock Statistics
+### Lock Statistics {#h_c992885160}
 
 ```typescript
 public getStats(): LockStats {
@@ -313,13 +322,13 @@ public getStats(): LockStats {
 }
 ```
 
-## 🛡️ Security Features
+## 🛡️ Security Features {#h_dc49dd0775}
 
-### SQL Injection Protection
+### SQL Injection Protection {#h_4f592a76c6}
 
 The service uses multiple layers of protection against SQL injection:
 
-#### 1. Parameterized Queries (Primary Defense)
+#### 1. Parameterized Queries (Primary Defense) {#h_5e4dda8898}
 
 ```typescript
 public async execute<T = any>(
@@ -363,7 +372,7 @@ public async execute<T = any>(
 }
 ```
 
-#### 2. Read-Only Validation (Secondary Defense)
+#### 2. Read-Only Validation (Secondary Defense) {#h_498da94c41}
 
 The service validates queries are read-only by checking for write operations **anywhere** in the query, including inside CTEs (Common Table Expressions):
 
@@ -433,7 +442,7 @@ SELECT * FROM user_stats WHERE activity_count > 10;
 
 The validation uses word boundaries (`\b`) to avoid false positives while catching write operations anywhere in the query text.
 
-#### 3. Database-Level Permissions (Tertiary Defense)
+#### 3. Database-Level Permissions (Tertiary Defense) {#h_4a856a2f94}
 
 The Snowflake role used by the service should have SELECT-only permissions:
 
@@ -448,11 +457,11 @@ GRANT SELECT ON FUTURE TABLES IN SCHEMA analytics_db.dbt TO ROLE lfx_one_reader;
 REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON ALL TABLES IN SCHEMA analytics_db.dbt FROM ROLE lfx_one_reader;
 ```
 
-### Private Key Authentication
+### Private Key Authentication {#h_560b79a2d1}
 
 The service uses JWT-based authentication with RSA key pairs:
 
-#### Key Generation
+#### Key Generation {#h_61b0a3cd79}
 
 ```bash
 # Generate private key
@@ -465,14 +474,14 @@ openssl rsa -in snowflake_rsa_key.p8 -pubout -out snowflake_rsa_key.pub
 openssl rsa -pubin -in snowflake_rsa_key.pub -outform DER | openssl dgst -sha256 -binary | openssl enc -base64
 ```
 
-#### Snowflake Configuration
+#### Snowflake Configuration {#h_083eefe76b}
 
 ```sql
 -- Add public key to Snowflake user
 ALTER USER lfx_one_service_user SET RSA_PUBLIC_KEY='MIIBIjANBgk...';
 ```
 
-#### Service Configuration
+#### Service Configuration {#h_e068c06525}
 
 The service supports two authentication methods:
 
@@ -492,9 +501,9 @@ SNOWFLAKE_API_KEY = your - private - key - here;
 SNOWFLAKE_PRIVATE_KEY_PASSPHRASE = your_passphrase;
 ```
 
-## ⚙️ Configuration
+## ⚙️ Configuration {#h_f49fb34323}
 
-### Environment Variables
+### Environment Variables {#h_d7a9f8edc6}
 
 ```bash
 ############### SNOWFLAKE CONFIG ###############
@@ -534,7 +543,7 @@ SNOWFLAKE_ROLE=
 - Use production-specific role with audited permissions
 - Store private keys in secure secrets management (Kubernetes Secrets, AWS Secrets Manager, etc.)
 
-### Configuration Constants
+### Configuration Constants {#h_382f4e0bc7}
 
 ```typescript
 // packages/shared/src/constants/snowflake.constant.ts
@@ -556,15 +565,15 @@ export const SNOWFLAKE_CONFIG = {
 } as const;
 ```
 
-## 📦 TypeScript Interfaces
+## 📦 TypeScript Interfaces {#h_91086aad51}
 
-### Core Interfaces
+### Core Interfaces {#h_d362331cdd}
 
 ```typescript
 // packages/shared/src/interfaces/snowflake.interface.ts
 import type { Column, DataType } from 'snowflake-sdk';
 
-export interface SnowflakeQueryResult<T> {
+export interface SnowflakeQueryResult<t> {
   rows: T[];
   metadata: Column[]; // Using SDK's Column type
   statementHandle?: string;
@@ -594,9 +603,10 @@ interface LockEntry {
   timestamp: number;
   waiters: number;
 }
+</any></t>
 ```
 
-### Enums
+### Enums {#h_d06eec2d26}
 
 ```typescript
 // packages/shared/src/enums/snowflake.enum.ts
@@ -607,9 +617,9 @@ export enum SnowflakeLockStrategy {
 }
 ```
 
-## 🔗 Service Integration
+## 🔗 Service Integration {#h_0b547cbdca}
 
-### Using the Snowflake Service
+### Using the Snowflake Service {#h_bc4a702396}
 
 The `SnowflakeService` provides a simple, secure interface for executing read-only analytical queries:
 
@@ -651,16 +661,16 @@ export class AnalyticsController {
 }
 ```
 
-### Best Practices for Callers
+### Best Practices for Callers {#h_f1586675d4}
 
 1. **Lazy Initialization**: Create `SnowflakeService` instances on-demand to avoid startup overhead
 2. **Parameterized Queries**: Always use `?` placeholders with bind parameters - never concatenate user input
-3. **Date Handling**: Pass `Date` objects directly as bind parameters - they're automatically converted to ISO strings
+3. **Date Handling**: Pass `Date` objects directly as bind parameters - they’re automatically converted to ISO strings
 4. **Type Safety**: Define TypeScript interfaces for query result rows
 5. **Error Handling**: Catch and handle Snowflake-specific errors appropriately
 6. **Query Optimization**: Use specific column selection, appropriate WHERE clauses, and leverage Snowflake features
 
-### Example with Advanced Features
+### Example with Advanced Features {#h_fe7f74e67b}
 
 ```typescript
 async getAggregatedMetrics(filters: MetricFilters) {
@@ -691,7 +701,7 @@ async getAggregatedMetrics(filters: MetricFilters) {
 }
 ```
 
-### Service Lifecycle Management
+### Service Lifecycle Management {#h_e136d628b1}
 
 ```typescript
 // Graceful shutdown on application termination
@@ -702,9 +712,9 @@ async shutdown(): Promise<void> {
 }
 ```
 
-## 📊 Monitoring and Logging
+## 📊 Monitoring and Logging {#h_43776b184a}
 
-### Structured Logging
+### Structured Logging {#h_ebe4908a54}
 
 ```typescript
 // Query execution logging
@@ -744,7 +754,7 @@ serverLogger.warn(
 );
 ```
 
-### Key Metrics
+### Key Metrics {#h_38982946b9}
 
 Track these metrics for operational visibility:
 
@@ -752,26 +762,23 @@ Track these metrics for operational visibility:
   - Average query execution time
   - P95/P99 query latency
   - Slow query count (>5s)
-
 - **Pool Utilization**:
   - Active connections / Max connections (%)
   - Average idle connections
   - Pool exhaustion events
   - Connection acquire wait time
-
 - **Deduplication Effectiveness**:
   - Deduplication hit rate (%)
   - Average waiters per deduplicated query
   - Queries saved per minute
   - Active locks count
-
 - **Error Rates**:
   - Query failures (%)
   - Connection failures (%)
   - Timeout errors
   - Authentication failures
 
-### Health Check Integration
+### Health Check Integration {#h_a45da85c86}
 
 ```typescript
 // Add to server liveness endpoint
@@ -800,9 +807,9 @@ app.get('/livez', (req, res) => {
 });
 ```
 
-## 🔧 Development and Troubleshooting
+## 🔧 Development and Troubleshooting {#h_835028bcf9}
 
-### Local Development Setup
+### Local Development Setup {#h_301399df9e}
 
 For local development, ensure you have:
 
@@ -810,9 +817,9 @@ For local development, ensure you have:
 2. **Environment Variables**: Configure in `.env` file (see [Environment Variables](#environment-variables) above)
 3. **Snowflake Access**: Verify role has SELECT permissions
 
-### Common Issues and Solutions
+### Common Issues and Solutions {#h_9c3ad2c729}
 
-#### 1. Authentication Failures
+#### 1. Authentication Failures {#h_5331ed8d04}
 
 ```text
 Error: JWT token verification failed
@@ -823,7 +830,7 @@ Solution:
   3. Ensure key fingerprint matches
 ```
 
-#### 2. Pool Exhaustion
+#### 2. Pool Exhaustion {#h_db131f4d70}
 
 ```text
 Error: Timeout acquiring connection from pool
@@ -835,7 +842,7 @@ Solution:
   4. Check for connection leaks (unreleased connections)
 ```
 
-#### 3. Query Timeout
+#### 3. Query Timeout {#h_8532d8a8eb}
 
 ```text
 Error: Query execution timeout
@@ -847,7 +854,7 @@ Solution:
   4. Check Snowflake warehouse size
 ```
 
-#### 4. Read-Only Validation Failure
+#### 4. Read-Only Validation Failure {#h_df384f5f59}
 
 ```text
 Error: Only SELECT queries are allowed
@@ -858,68 +865,61 @@ Solution:
   3. Review application logic for query construction
 ```
 
-## 🎯 Best Practices
+## 🎯 Best Practices {#h_35c3bd11f5}
 
-### Performance Optimization
+### Performance Optimization {#h_fa1fa1a3d3}
 
 1. **Query Design**:
    - Use specific column selection instead of `SELECT *`
    - Add appropriate WHERE clauses to limit data scanned
    - Leverage Snowflake clustering keys for large tables
    - Use result_scan() for repeated access to same result
-
 2. **Connection Management**:
    - Monitor pool utilization and adjust sizing
    - Release connections promptly in finally blocks
    - Use connection pooling for all queries
    - Avoid long-running transactions
-
 3. **Deduplication Strategy**:
    - Enable for frequently-requested data
    - Monitor hit rate and adjust as needed
    - Consider result caching for extremely hot queries
    - Use appropriate TTL based on data freshness requirements
-
 4. **Warehouse Sizing**:
    - Start with smaller warehouse, scale as needed
    - Use auto-suspend and auto-resume
    - Consider dedicated warehouse for service queries
    - Monitor query queue time
 
-### Security Best Practices
+### Security Best Practices {#h_0191656040}
 
 1. **Key Management**:
    - Never commit private keys to repository
    - Use Kubernetes secrets for production
    - Rotate keys regularly (every 90 days)
    - Restrict file permissions (chmod 600)
-
 2. **Role Permissions**:
    - Grant minimum required permissions (SELECT only)
    - Use separate roles for different services
    - Audit permissions regularly
    - Enable Snowflake session policies
-
 3. **Query Validation**:
    - Always use parameterized queries
    - Never concatenate user input into SQL
    - Validate input data types
    - Log all query attempts with context
 
-### Code Quality
+### Code Quality {#h_7c939fe7bd}
 
 1. **Type Safety**:
    - Use TypeScript interfaces for query results
    - Define result types explicitly
-   - Leverage SDK's `Bind` type for parameters (accepts `Bind | Date`)
+   - Leverage SDK’s `Bind` type for parameters (accepts `Bind | Date`)
    - Use const assertions for configuration
-
 2. **Error Handling**:
    - Catch and log all errors with context
    - Provide meaningful error messages
    - Implement retry logic for transient failures
    - Use try-finally for resource cleanup
-
 3. **Testing**:
    - Mock SnowflakeService for unit tests
    - Use test database for integration tests
@@ -927,13 +927,13 @@ Solution:
    - Verify read-only enforcement
    - Load test connection pool behavior
 
-## 🔮 Future Enhancements
+## 🔮 Future Enhancements {#h_4c7b3885c6}
 
-### Redis Distributed Locking
+### Redis Distributed Locking {#h_5ba4a3abfb}
 
 When scaling to multiple service instances, migrate to Redis-based locking:
 
-#### Architecture
+#### Architecture {#h_84b7e01699}
 
 ```text
 Service Instance 1 ──┐
@@ -941,7 +941,7 @@ Service Instance 2 ──┼──> Redis ──> Distributed Lock ──> Snowf
 Service Instance 3 ──┘
 ```
 
-#### Implementation
+#### Implementation {#h_c0a9dbe67a}
 
 ```typescript
 // Future: lock-manager.ts with Redis strategy
@@ -978,7 +978,7 @@ private async executeLockedRedis<T>(
 }
 ```
 
-#### Migration Path
+#### Migration Path {#h_df60189307}
 
 1. Add `ioredis` dependency
 2. Implement `RedisLockManager` strategy in `lock-manager.ts`
@@ -986,7 +986,7 @@ private async executeLockedRedis<T>(
 4. Deploy with zero downtime (both strategies supported)
 5. Monitor deduplication effectiveness across instances
 
-### Query Result Caching
+### Query Result Caching {#h_67301d1091}
 
 Future enhancement to cache query results in Redis:
 
@@ -1008,14 +1008,14 @@ async execute<T>(sql: string, binds?: (Bind | Date)[]): Promise<T> {
 }
 ```
 
-## 🔗 Related Documentation
+## 🔗 Related Documentation {#h_a66c7750fc}
 
 - [Backend Architecture Overview](./README.md)
 - [NATS Integration](./nats-integration.md)
 - [Authentication & Authorization](./authentication.md)
 - [Environment Configuration](../../CLAUDE.md#environment-configuration)
 
-## 📚 External Resources
+## 📚 External Resources {#h_c4cb073212}
 
 - [Snowflake Node.js Driver Documentation](https://docs.snowflake.com/en/user-guide/nodejs-driver)
 - [Snowflake Key Pair Authentication](https://docs.snowflake.com/en/user-guide/key-pair-auth)

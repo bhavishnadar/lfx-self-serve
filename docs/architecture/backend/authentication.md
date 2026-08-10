@@ -1,12 +1,21 @@
-# Authentication
+---
+title: Authentication
+description: ''
+published: true
+audience: everyone
+service_agent: disabled
+copilot: disabled
+sales_agent: disabled
+---
+# Authentication {#h_c82259a30a}
 
-## 🔐 Auth0 Integration with Express OpenID Connect
+## 🔐 Auth0 Integration with Express OpenID Connect {#h_6e78fd7be5}
 
 The application uses Auth0 for user authentication via `express-openid-connect` middleware with selective route protection and session management. The system implements a dual authentication pattern: user authentication for protected routes and machine-to-machine (M2M) authentication for server-side API calls.
 
-## 🔧 Auth0 Configuration
+## 🔧 Auth0 Configuration {#h_830a448c03}
 
-### Environment Variables
+### Environment Variables {#h_ea397e003c}
 
 ```bash
 # User Authentication (Auth0/Authelia)
@@ -24,15 +33,15 @@ M2M_AUTH_ISSUER_BASE_URL='https://auth.k8s.orb.local/'
 M2M_AUTH_AUDIENCE='http://lfx-api.k8s.orb.local/'
 ```
 
-### Express Server Integration
+### Express Server Integration {#h_ba94ac6820}
 
 The authentication configuration uses selective authentication (`authRequired: false`) with custom route protection middleware. This allows public routes to bypass authentication while maintaining protection for sensitive areas.
 
 **Configuration Location**: `apps/lfx-one/src/server/server.ts`
 
-## 📋 User Interface
+## 📋 User Interface {#h_3534c16f3b}
 
-### User Data Structure
+### User Data Structure {#h_a49e1d769b}
 
 ```typescript
 // packages/shared/src/interfaces/auth.interface.ts
@@ -78,11 +87,11 @@ export interface M2MTokenResponse {
 }
 ```
 
-## 🏗 Server-Side Implementation
+## 🏗 Server-Side Implementation {#h_f638119549}
 
-### Auth Context Injection
+### Auth Context Injection {#h_be967b7268}
 
-The server creates an authentication context for each request and injects it into Angular's SSR:
+The server creates an authentication context for each request and injects it into Angular’s SSR:
 
 ```typescript
 // apps/lfx-one/src/server/server.ts
@@ -125,9 +134,9 @@ app.use('/**', (req: Request, res: Response, next: NextFunction) => {
 });
 ```
 
-## 🎯 Frontend User Service
+## 🎯 Frontend User Service {#h_707ac66de9}
 
-### Simple Signal-Based State
+### Simple Signal-Based State {#h_58e36d92c7}
 
 ```typescript
 // apps/lfx-one/src/app/shared/services/user.service.ts
@@ -143,9 +152,9 @@ export class UserService {
 }
 ```
 
-## 🔒 Authentication Architecture
+## 🔒 Authentication Architecture {#h_32c2ffdc7a}
 
-### Selective Authentication Pattern
+### Selective Authentication Pattern {#h_aea29beb4e}
 
 The application implements a sophisticated authentication system with multiple layers:
 
@@ -157,7 +166,7 @@ The application implements a sophisticated authentication system with multiple l
 6. **Auth Context Injection**: Server provides authentication state to Angular SSR
 7. **Client State Management**: Frontend maintains authentication state using Angular signals
 
-### Auth Middleware
+### Auth Middleware {#h_b0f30ec466}
 
 The unified auth middleware (`apps/lfx-one/src/server/middleware/auth.middleware.ts`) implements selective authentication logic using a `DEFAULT_ROUTE_CONFIG` array for fine-grained route-based authentication decisions:
 
@@ -167,7 +176,7 @@ The unified auth middleware (`apps/lfx-one/src/server/middleware/auth.middleware
 - **Token Refresh**: Automatically handles expired tokens
 - **Error Handling**: Provides structured authentication errors
 
-### Custom Login Handler
+### Custom Login Handler {#h_d8edcd1b97}
 
 The system includes a custom login route (`/login`) that provides:
 
@@ -175,9 +184,9 @@ The system includes a custom login route (`/login`) that provides:
 - **State Management**: Handles authentication state transitions
 - **Return-to Functionality**: Redirects users to their intended destination after login
 
-## 🤖 Machine-to-Machine (M2M) Authentication
+## 🤖 Machine-to-Machine (M2M) Authentication {#h_a37bc948d4}
 
-### Architecture Overview
+### Architecture Overview {#h_b1bde96f5d}
 
 The M2M system enables server-side components to authenticate with external APIs:
 
@@ -188,7 +197,7 @@ The M2M system enables server-side components to authenticate with external APIs
 
 **Implementation**: `apps/lfx-one/src/server/utils/m2m-token.util.ts`
 
-### Public Endpoint Integration
+### Public Endpoint Integration {#h_15d145f868}
 
 Public endpoints use M2M tokens for backend API calls:
 
@@ -198,7 +207,7 @@ Public endpoints use M2M tokens for backend API calls:
 
 **Example**: Public Meeting Controller (`apps/lfx-one/src/server/controllers/public-meeting.controller.ts`)
 
-### Authentication Flow Diagram
+### Authentication Flow Diagram {#h_3aaaea05ff}
 
 ```text
 ┌─────────────────┐    ┌──────────────────┐    ┌─────────────────┐
@@ -233,7 +242,7 @@ Public endpoints use M2M tokens for backend API calls:
                                            └─────────────┘ └──────────┘
 ```
 
-### Logout Process
+### Logout Process {#h_1f617c739c}
 
 ```text
 1. User accesses /logout (provided by express-openid-connect)
@@ -241,25 +250,25 @@ Public endpoints use M2M tokens for backend API calls:
 3. Auth0 clears authentication and redirects back to application
 ```
 
-## 🛡 Security Features
+## 🛡 Security Features {#h_91af630e22}
 
-### Built-in Security
+### Built-in Security {#h_018078a822}
 
 - **CSRF Protection**: Handled by express-openid-connect
 - **Session Security**: Secure session management
 - **Token Validation**: Automatic JWT validation
 - **Secure Redirects**: Safe redirect handling
 
-### Configuration Security
+### Configuration Security {#h_d7ee8775eb}
 
 - **Environment Variables**: All sensitive config in environment variables
 - **Fallback Values**: Safe fallback values for development
 - **Signing Algorithm**: HS256 token signing specified
 - **Scope Configuration**: Minimal required scopes defined
 
-## 🔄 Error Handling
+## 🔄 Error Handling {#h_3b7ccbe9bc}
 
-### Server Error Handling
+### Server Error Handling {#h_b213e0fa28}
 
 ```typescript
 // Error handling in the main request handler
@@ -275,7 +284,7 @@ Public endpoints use M2M tokens for backend API calls:
 });
 ```
 
-## 📊 What's Implemented
+## 📊 What’s Implemented {#h_be58e56fc6}
 
 - Dual authentication: user auth (Auth0/Authelia) + M2M tokens for server-side API calls
 - Selective route protection with public route bypass (`/meeting`, `/public/api`)

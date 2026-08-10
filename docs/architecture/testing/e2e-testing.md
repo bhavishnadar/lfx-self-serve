@@ -1,8 +1,17 @@
-# End-to-End Testing Architecture
+---
+title: End-to-End Testing Architecture
+description: ''
+published: true
+audience: everyone
+service_agent: disabled
+copilot: disabled
+sales_agent: disabled
+---
+# End-to-End Testing Architecture {#h_d2e61f5632}
 
 E2E tests live in `apps/lfx-one/e2e/` and are driven by Playwright. This doc covers the dual-architecture approach, the `data-testid` conventions, and the Auth0 global-setup strategy. Specs in the tree today cover badges, marketing dashboard, and the profile-identities verify flow; new specs should follow the same patterns.
 
-## Current State
+## Current State {#h_86c83ecc44}
 
 ```text
 apps/lfx-one/
@@ -32,22 +41,22 @@ yarn e2e:ui        # Playwright UI mode
 yarn e2e:headed    # visible browser
 ```
 
-Playwright boots `yarn start` automatically (`webServer` block in `playwright.config.ts`) and reuses the existing dev server if one is running — you don't need to start it separately.
+Playwright boots `yarn start` automatically (`webServer` block in `playwright.config.ts`) and reuses the existing dev server if one is running — you don’t need to start it separately.
 
-## Dual Testing Architecture
+## Dual Testing Architecture {#h_38d0bbb93d}
 
 Every feature that warrants E2E coverage gets two specs:
 
-| Spec type     | Filename suffix            | Purpose                                                     | Target                                                           |
-| ------------- | -------------------------- | ----------------------------------------------------------- | ---------------------------------------------------------------- |
-| Content-based | `[feature].spec.ts`        | Validate user-visible behavior and workflows                | Text, form interactions, route transitions, dialog open/close    |
-| Structural    | `[feature]-robust.spec.ts` | Validate component architecture and `data-testid` contracts | `data-testid` presence/nesting, signal-driven state, DOM tagName |
+| Spec type | Filename suffix | Purpose | Target |
+| --- | --- | --- | --- |
+| Content-based | `[feature].spec.ts` | Validate user-visible behavior and workflows | Text, form interactions, route transitions, dialog open/close |
+| Structural | `[feature]-robust.spec.ts` | Validate component architecture and `data-testid` contracts | `data-testid` presence/nesting, signal-driven state, DOM tagName |
 
 The pair lets each side fail independently: if a translation changes, only the content-based spec breaks; if a component is replaced but keeps the same `data-testid` surface, the structural spec still passes. The current profile-identities pair demonstrates this — see `profile-identities-verify.spec.ts` (content) and `profile-identities-verify-robust.spec.ts` (structural) for a real side-by-side example.
 
-## `data-testid` Architecture
+## data-testid Architecture {#h_11bd314548}
 
-### Naming convention
+### Naming convention {#h_14fda9225e}
 
 `[section]-[component]-[element]`, lowercase with dashes. Examples from the current tree:
 
@@ -56,9 +65,9 @@ The pair lets each side fail independently: if a translation changes, only the c
 - Element-level: `add-identity-btn`, `badges-filter-btn`, `badges-error-state-card`
 - Dynamic identity: `identity-row-${id}`, `verify-btn-${id}`, `badge-card-${slug}`
 
-### Dynamic attributes for state
+### Dynamic attributes for state {#h_b5d56027a1}
 
-When a list element's identity matters, encode it in the testid rather than relying on position:
+When a list element’s identity matters, encode it in the testid rather than relying on position:
 
 ```html
 <!-- apps/lfx-one/src/app/modules/profile/identities/identities.component.html (pattern) -->
@@ -77,7 +86,7 @@ for (const id of ids) {
 }
 ```
 
-### Selector-prefix queries for collections
+### Selector-prefix queries for collections {#h_5896661cbe}
 
 Use `[data-testid^="prefix-"]` when you want to count or iterate over all items in a list without hardcoding identifiers:
 
@@ -87,9 +96,9 @@ const firstCard = page.locator('[data-testid^="badge-card-"]').first();
 await expect(firstCard).toBeVisible();
 ```
 
-## Test Patterns
+## Test Patterns {#h_5aebcfe6a9}
 
-### Structural component validation
+### Structural component validation {#h_05cd64f35d}
 
 Assert the `data-testid` contract that pages promise to maintain:
 
@@ -108,7 +117,7 @@ test('should have 2 rows in unverified section (idf-2, idf-6)', async ({ page })
 });
 ```
 
-### Content-based user journey
+### Content-based user journey {#h_eedbe466c8}
 
 Drive the UI through a real workflow:
 
@@ -123,7 +132,7 @@ test('should show Verify buttons only on unverified identities', async ({ page }
 });
 ```
 
-### Error-state coverage via route mocking
+### Error-state coverage via route mocking {#h_6156177c8d}
 
 `page.route()` stubs specific API responses so error paths can be verified deterministically without backend help:
 
@@ -141,7 +150,7 @@ test.describe('Badges Dashboard error state', () => {
 });
 ```
 
-### "Either-or" visibility
+### “Either-or” visibility {#h_3324e89469}
 
 When a page can render in one of two valid shapes (loaded-with-data vs. empty state), use `.or()` instead of conditionals:
 
@@ -152,9 +161,9 @@ const emptyState = page.getByTestId('badges-empty-state-card');
 await expect(grid.or(emptyState)).toBeVisible({ timeout: 30_000 });
 ```
 
-### Dialog / popover interactions
+### Dialog / popover interactions {#h_6641bca325}
 
-Assert on the trigger's aria-label before/after state, not just visibility:
+Assert on the trigger’s aria-label before/after state, not just visibility:
 
 ```typescript
 // badges-dashboard.spec.ts
@@ -168,19 +177,19 @@ test('filter button aria-label updates when a filter is active', async ({ page }
 });
 ```
 
-## Browser Projects
+## Browser Projects {#h_d3c9385763}
 
 `playwright.config.ts` defines three projects, all sharing the saved auth state under `playwright/.auth/user.json`:
 
-| Project         | Device          | Workers            | Notes                                            |
-| --------------- | --------------- | ------------------ | ------------------------------------------------ |
-| `chromium`      | Desktop Chrome  | default (parallel) | Primary dev target.                              |
-| `firefox`       | Desktop Firefox | default (parallel) | Increased `actionTimeout` / `navigationTimeout`. |
-| `mobile-chrome` | Pixel 5 (touch) | 1                  | Single worker to avoid resource contention.      |
+| Project | Device | Workers | Notes |
+| --- | --- | --- | --- |
+| `chromium` | Desktop Chrome | default (parallel) | Primary dev target. |
+| `firefox` | Desktop Firefox | default (parallel) | Increased `actionTimeout` / `navigationTimeout`. |
+| `mobile-chrome` | Pixel 5 (touch) | 1 | Single worker to avoid resource contention. |
 
 Parallelism is on by default (`fullyParallel: true`). CI caps workers to 1 and enables 2 retries.
 
-## Authentication
+## Authentication {#h_197d28b4f3}
 
 Auth0 login runs once in `e2e/helpers/global-setup.ts` before any specs execute, and the resulting cookies/storage are persisted to `playwright/.auth/user.json`. Every project in `playwright.config.ts` loads that `storageState`, so individual specs land on routes already authenticated:
 
@@ -200,7 +209,7 @@ async function globalSetup(config: FullConfig) {
 }
 ```
 
-Specs rely on this by checking they didn't get bounced back to Auth0:
+Specs rely on this by checking they didn’t get bounced back to Auth0:
 
 ```typescript
 await page.goto('/badges', { waitUntil: 'domcontentloaded' });
@@ -209,22 +218,22 @@ await expect(page).not.toHaveURL(/auth0\.com/);
 
 Required env vars (loaded from `.env` by both `playwright.config.ts` via `dotenv` and `e2e/helpers/global-setup.ts` via `process.env`): `TEST_USERNAME`, `TEST_PASSWORD`.
 
-## Best Practices
+## Best Practices {#h_ac46f1a5f5}
 
-### Element selection priority
+### Element selection priority {#h_c865906d45}
 
 1. **`getByTestId()`** — preferred. Survives copy, layout, and styling changes.
 2. **Semantic queries** (`getByRole`, `getByLabel`) — acceptable for accessibility-sensitive flows (buttons with clear ARIA, form labels).
-3. **`getByText`** — acceptable only for static UI labels that you also assert on; avoid for generic "Submit"-style text.
-4. **CSS class selectors** — avoid. Tailwind classes churn and will break tests that don't need to.
+3. **`getByText`** — acceptable only for static UI labels that you also assert on; avoid for generic “Submit”-style text.
+4. **CSS class selectors** — avoid. Tailwind classes churn and will break tests that don’t need to.
 
-### Waiting strategies
+### Waiting strategies {#h_09debde215}
 
 - `await expect(locator).toBeVisible()` — built-in auto-wait, preferred over `waitForSelector`.
 - `await page.waitForLoadState('domcontentloaded')` — use on `page.goto()` for fast handoff to the app shell.
 - `await page.waitForLoadState('networkidle')` — avoid unless you have dynamic content without testable markers; it can hang on SSE or long-polling endpoints.
 
-### Timeouts
+### Timeouts {#h_c6cb46a9a1}
 
 Declare long-running data timeouts as constants per spec file rather than sprinkling literals:
 
@@ -235,7 +244,7 @@ test.setTimeout(60_000);
 
 This matches what `badges-dashboard.spec.ts` does and makes tuning easier in CI.
 
-### Describe-block grouping
+### Describe-block grouping {#h_faada93f0c}
 
 Group by screen and then by concern. The profile-identities-verify-robust file models this well:
 
@@ -253,14 +262,14 @@ test.describe('Identities Verify Flow - Robust Tests', () => {
 });
 ```
 
-## Debugging
+## Debugging {#h_c2c06779be}
 
 - `yarn e2e:headed` to see the browser drive the app.
-- `yarn e2e:ui` for Playwright's UI runner with per-step time travel.
+- `yarn e2e:ui` for Playwright’s UI runner with per-step time travel.
 - Traces (`trace: 'on-first-retry'` in `playwright.config.ts`) are written under `test-results/` when a retry happens — open with `npx playwright show-trace <path>`.
 - Failure screenshots are captured automatically (`screenshot: 'only-on-failure'`).
 
-## Adding a New Spec
+## Adding a New Spec {#h_d63c49d345}
 
 For a new feature, write both specs together:
 
@@ -270,7 +279,7 @@ For a new feature, write both specs together:
 4. If the feature has an error path, mock the relevant API with `page.route()` and cover the error-state component.
 5. Verify locally with `yarn e2e` before opening a PR.
 
-## Related
+## Related {#h_9ce40d8773}
 
 - [Testing Best Practices](testing-best-practices.md) — deeper treatment of dual architecture and `data-testid` conventions.
 - [Playwright docs](https://playwright.dev/) — for Playwright-specific APIs not covered here.

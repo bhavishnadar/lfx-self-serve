@@ -1,29 +1,35 @@
-<!-- Copyright The Linux Foundation and each contributor to LFX. -->
-<!-- SPDX-License-Identifier: MIT -->
+---
+title: Cursor-Based Pagination
+description: ''
+published: true
+audience: everyone
+service_agent: disabled
+copilot: disabled
+sales_agent: disabled
+---
+# Cursor-Based Pagination {#h_49e270469e}
 
-# Cursor-Based Pagination
-
-## Overview
+## Overview {#h_a180b7174b}
 
 The application uses cursor-based pagination (via `page_token`) rather than offset-based pagination. This approach provides consistent results when data changes between pages and scales better for large datasets.
 
-## Query Service API Parameters
+## Query Service API Parameters {#h_172b6d89c3}
 
-| Parameter    | Type       | Description                                                        |
-| ------------ | ---------- | ------------------------------------------------------------------ |
-| `page_token` | `string`   | Opaque cursor from a previous response. Omit for the first page.   |
-| `page_size`  | `number`   | Items per page (default: 50, range: 1–1000)                        |
-| `name`       | `string`   | Typeahead search (multi_match with bool_prefix)                    |
-| `filters`    | `string[]` | Field filtering (`field:value`, auto-prefixed with `data.`)        |
-| `tags`       | `string`   | Exact tag matching                                                 |
-| `tags_all`   | `string`   | Multiple tag matching (AND logic)                                  |
-| `type`       | `string`   | Resource type filter                                               |
-| `parent`     | `string`   | Parent resource filter                                             |
-| `sort`       | `string`   | Sort order: `name_asc`, `name_desc`, `updated_asc`, `updated_desc` |
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `page_token` | `string` | Opaque cursor from a previous response. Omit for the first page. |
+| `page_size` | `number` | Items per page (default: 50, range: 1–1000) |
+| `name` | `string` | Typeahead search (multi_match with bool_prefix) |
+| `filters` | `string[]` | Field filtering (`field:value`, auto-prefixed with `data.`) |
+| `tags` | `string` | Exact tag matching |
+| `tags_all` | `string` | Multiple tag matching (AND logic) |
+| `type` | `string` | Resource type filter |
+| `parent` | `string` | Parent resource filter |
+| `sort` | `string` | Sort order: `name_asc`, `name_desc`, `updated_asc`, `updated_desc` |
 
-> **Note**: Use `page_size` (not `limit`) for consistency with the query service API.
+**Note**: Use `page_size` (not `limit`) for consistency with the query service API.
 
-## Backend Interfaces
+## Backend Interfaces {#h_1667c90093}
 
 ```typescript
 // Single page response from the query service
@@ -45,7 +51,7 @@ export interface PaginatedResponse<T> {
 }
 ```
 
-## Backend: Single-Page Fetch
+## Backend: Single-Page Fetch {#h_e1094a3004}
 
 Services that expose pagination to the frontend return `PaginatedResponse<T>`:
 
@@ -65,7 +71,7 @@ public async getVotes(
 
 The `page_token` from the query service passes through to the frontend unchanged.
 
-## Backend: Complete Fetch (All Pages)
+## Backend: Complete Fetch (All Pages) {#h_bfc73c3f68}
 
 When the server needs all records (e.g., meeting registrants for invitation checks), use the `fetchAllQueryResources` helper:
 
@@ -91,7 +97,7 @@ The helper:
 
 See [Server Helpers](./server-helpers.md) for more details on the helper implementation.
 
-## Frontend: Service Layer
+## Frontend: Service Layer {#h_58f50050e0}
 
 Frontend services pass pagination parameters through to the backend:
 
@@ -118,11 +124,11 @@ public getVotesByProjectPaginated(
 }
 ```
 
-## Frontend: Infinite Scroll Pattern
+## Frontend: Infinite Scroll Pattern {#h_33523c8ad2}
 
 Used in the meetings dashboard. Data accumulates as the user scrolls.
 
-### State
+### State {#h_5b515eb265}
 
 ```typescript
 private upcomingPageToken = signal<string | undefined>(undefined);
@@ -130,7 +136,7 @@ public loadingMore = signal(false);
 public hasMore = computed(() => !!this.upcomingPageToken());
 ```
 
-### Data Stream
+### Data Stream {#h_5784bcd7a4}
 
 Two observable streams merge into a single accumulated signal:
 
@@ -183,7 +189,7 @@ private initMeetings(): Signal<Meeting[]> {
 - `tap()` stores the `page_token` for the next load
 - Filter/search changes emit with `reset: true`, discarding previous results
 
-### Load More Trigger
+### Load More Trigger {#h_83bb20140e}
 
 ```typescript
 public loadMore(): void {
@@ -193,11 +199,11 @@ public loadMore(): void {
 }
 ```
 
-## Frontend: Table Pagination Pattern
+## Frontend: Table Pagination Pattern {#h_9b681d2d09}
 
 Used in the votes dashboard with PrimeNG Table. Users navigate between discrete pages.
 
-### Token Array Strategy
+### Token Array Strategy {#h_264fab0959}
 
 Since cursor-based pagination only provides a forward token (no reverse), tokens are stored in an array indexed by page number:
 
@@ -208,7 +214,7 @@ protected readonly currentFirst = signal<number>(0); // PrimeNG table offset
 protected readonly rowsPerPage = signal<number>(10);
 ```
 
-### Page Change Handler
+### Page Change Handler {#h_8638ccce91}
 
 ```typescript
 protected onPageChange(event: { first: number; rows: number }): void {
@@ -226,7 +232,7 @@ protected onPageChange(event: { first: number; rows: number }): void {
 }
 ```
 
-### Token Lookup
+### Token Lookup {#h_5ae1694272}
 
 ```typescript
 const rows = this.rowsPerPage();
@@ -244,7 +250,7 @@ tap((response) => {
 });
 ```
 
-### Refresh
+### Refresh {#h_7e397ee5db}
 
 On refresh, clear stored tokens and reset to page 1:
 
@@ -256,16 +262,16 @@ protected refresh(): void {
 }
 ```
 
-## When to Use Each Pattern
+## When to Use Each Pattern {#h_d65b4ee1d4}
 
-| Scenario                   | Pattern                         | Example                                |
-| -------------------------- | ------------------------------- | -------------------------------------- |
-| Server needs all records   | `fetchAllQueryResources` helper | Meeting registrants, invitation checks |
-| Scrollable list that grows | Infinite scroll with `scan()`   | Meetings dashboard                     |
-| Table with page navigation | Token array with PrimeNG Table  | Votes dashboard                        |
-| Simple single fetch        | Direct service call             | Drawer data, search results            |
+| Scenario | Pattern | Example |
+| --- | --- | --- |
+| Server needs all records | `fetchAllQueryResources` helper | Meeting registrants, invitation checks |
+| Scrollable list that grows | Infinite scroll with `scan()` | Meetings dashboard |
+| Table with page navigation | Token array with PrimeNG Table | Votes dashboard |
+| Simple single fetch | Direct service call | Drawer data, search results |
 
-## Guidelines
+## Guidelines {#h_840f3bc2e6}
 
 - Always use `page_size` (not `limit`) for new endpoints
 - Pass `page_token` conditionally: `...(pageToken && { page_token: pageToken })`

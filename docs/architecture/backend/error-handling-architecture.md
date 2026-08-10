@@ -1,16 +1,25 @@
-# Error Handling Architecture
+---
+title: Error Handling Architecture
+description: ''
+published: true
+audience: everyone
+service_agent: disabled
+copilot: disabled
+sales_agent: disabled
+---
+# Error Handling Architecture {#h_6af7ec2878}
 
-This document explains the architectural philosophy and design decisions behind LFX One's error handling system, focusing on the reasoning and trade-offs that shaped the current implementation.
+This document explains the architectural philosophy and design decisions behind LFX One’s error handling system, focusing on the reasoning and trade-offs that shaped the current implementation.
 
-## Philosophy and Core Principles
+## Philosophy and Core Principles {#h_8fc53cdc88}
 
-### Unified Error Response Format
+### Unified Error Response Format {#h_da2b8daa63}
 
 The error handling architecture is built around the principle of **consistent client experience** regardless of error source. Whether errors originate from validation, microservice failures, or internal server issues, clients receive a standardized response format that enables predictable error handling.
 
 **Design Rationale**: Inconsistent error formats across different failure modes create brittle client applications. A unified format reduces complexity in frontend error handling and provides better developer experience.
 
-### Structured Error Classification
+### Structured Error Classification {#h_8e0b01e165}
 
 The system uses inheritance-based error classification with the `BaseApiError` abstract class serving as the foundation. This approach was chosen over simple error codes or message-based classification for several architectural reasons:
 
@@ -18,18 +27,18 @@ The system uses inheritance-based error classification with the `BaseApiError` a
 - **Rich Context**: Each error type carries domain-specific metadata while maintaining consistency
 - **Extensibility**: New error types can inherit base behavior while adding specialized functionality
 
-### Fail-Fast vs Resilient Processing
+### Fail-Fast vs Resilient Processing {#h_97a4397877}
 
 The architecture employs a **dual strategy** for error handling:
 
 - **403 Errors (Authorization)**: Fail-fast approach stops batch operations immediately
 - **Other Errors**: Resilient processing continues with partial success responses
 
-**Reasoning**: Authorization failures indicate systemic permission issues that won't resolve within a single request. Other errors may be transient or item-specific, making partial success valuable.
+**Reasoning**: Authorization failures indicate systemic permission issues that won’t resolve within a single request. Other errors may be transient or item-specific, making partial success valuable.
 
-## Architectural Components
+## Architectural Components {#h_77c4efa139}
 
-### 1. Error Hierarchy Design
+### 1. Error Hierarchy Design {#h_82ea93e1ca}
 
 ```typescript
 BaseApiError                    // Abstract foundation
@@ -45,7 +54,7 @@ BaseApiError                    // Abstract foundation
 - **Consistent Logging**: Shared logging context through base class
 - **Response Uniformity**: Common serialization patterns while allowing specialization
 
-### 2. Middleware Placement Strategy
+### 2. Middleware Placement Strategy {#h_1b202f9eb1}
 
 The error handler middleware is strategically positioned **after API routes but before Angular SSR**:
 
@@ -63,18 +72,18 @@ app.use('/**', angularAppHandler); // SSR for everything else
 - **Error Context**: API errors need structured JSON responses; SSR errors need HTML pages
 - **Performance**: Avoids error handler overhead for static asset requests
 
-### 3. Logging Integration Architecture
+### 3. Logging Integration Architecture {#h_5d041fffc3}
 
-#### Dual Logger Pattern
+#### Dual Logger Pattern {#h_c5e4b9e7ef}
 
 The system maintains **two distinct logger instances**:
 
 - **Server Logger** (`serverLogger`): Global application events, startup, shutdown
 - **Request Logger** (`req.log`): Request-scoped with correlation IDs
 
-**Design Decision**: This separation allows for different log formats and destinations while maintaining request traceability. Server events don't need request context, while API operations require correlation.
+**Design Decision**: This separation allows for different log formats and destinations while maintaining request traceability. Server events don’t need request context, while API operations require correlation.
 
-#### Structured Context Enrichment
+#### Structured Context Enrichment {#h_84b9668e3c}
 
 Error logging automatically enriches context with:
 
@@ -84,9 +93,9 @@ Error logging automatically enriches context with:
 
 **Why This Approach**: Centralized enrichment ensures consistent log structure without duplicating logic across controllers.
 
-### 4. Security-First Error Response Design
+### 4. Security-First Error Response Design {#h_5267a1e26a}
 
-#### Information Disclosure Prevention
+#### Information Disclosure Prevention {#h_2705565523}
 
 The architecture employs **layered information filtering**:
 
@@ -96,7 +105,7 @@ The architecture employs **layered information filtering**:
 
 **Security Philosophy**: Errors should help legitimate users while revealing minimal information to potential attackers.
 
-#### Error Response Boundaries
+#### Error Response Boundaries {#h_461f81526d}
 
 ```typescript
 // Client receives
@@ -114,7 +123,7 @@ The architecture employs **layered information filtering**:
 }
 ```
 
-### 5. Authentication Error Handling
+### 5. Authentication Error Handling {#h_ed5e1a5554}
 
 The `AuthenticationError` class handles authentication and authorization failures:
 
@@ -127,9 +136,9 @@ The `AuthenticationError` class handles authentication and authorization failure
 
 **Implementation Location**: `apps/lfx-one/src/server/errors/authentication.error.ts`
 
-## Design Patterns and Rationales
+## Design Patterns and Rationales {#h_8116401e6d}
 
-### 1. Factory Pattern for Error Creation
+### 1. Factory Pattern for Error Creation {#h_6adcc392b7}
 
 `MicroserviceError.fromMicroserviceResponse()` factory method abstracts error construction complexity:
 
@@ -139,7 +148,7 @@ The `AuthenticationError` class handles authentication and authorization failure
 - **Message Prioritization**: Smart selection of user vs technical messages
 - **Future Evolution**: Central point for enhancing error transformation logic
 
-### 2. Type Guards for Error Detection
+### 2. Type Guards for Error Detection {#h_392ff0884e}
 
 Type guard functions (`isBaseApiError`, `isMicroserviceError`) enable safe error handling:
 
@@ -149,7 +158,7 @@ Type guard functions (`isBaseApiError`, `isMicroserviceError`) enable safe error
 - **Middleware Flexibility**: Clean branching logic for different error types
 - **Testing**: Easier mocking and test scenarios
 
-### 3. Context Preservation Pattern
+### 3. Context Preservation Pattern {#h_be8cd0863c}
 
 Errors maintain **rich contextual metadata**:
 
@@ -160,27 +169,27 @@ Errors maintain **rich contextual metadata**:
 
 **Why Context Matters**: Debugging distributed systems requires understanding not just what failed, but what was being attempted and in what context.
 
-## Performance Considerations
+## Performance Considerations {#h_308e526173}
 
-### 1. Error Processing Overhead
+### 1. Error Processing Overhead {#h_cc38738ce9}
 
 - **Stack Trace Capture**: Only in development (V8 optimization)
 - **Metadata Collection**: Lazy evaluation where possible
 - **Serialization**: Minimal object transformation for responses
 
-### 2. Batch Operation Resilience
+### 2. Batch Operation Resilience {#h_846c6ad780}
 
 For operations processing multiple items:
 
-- **Parallel Processing**: Failed items don't block successful ones
+- **Parallel Processing**: Failed items don’t block successful ones
 - **Partial Success**: 207 Multi-Status responses for partial failures
 - **Fail-Fast Authorization**: Immediate termination for permission issues
 
 **Trade-off**: Slightly increased complexity for significantly better user experience and system resilience.
 
-## Integration Strategies
+## Integration Strategies {#h_39dfcb7b55}
 
-### 1. Microservice Error Passthrough
+### 1. Microservice Error Passthrough {#h_efb34bc981}
 
 Backend service errors are **transformed, not masked**:
 
@@ -190,7 +199,7 @@ Backend service errors are **transformed, not masked**:
 
 **Philosophy**: The server acts as an intelligent proxy, enriching rather than replacing error information.
 
-### 2. Validation Error Harmonization
+### 2. Validation Error Harmonization {#h_80bc8e6a0f}
 
 Frontend validation errors match backend validation error format:
 
@@ -204,7 +213,7 @@ Frontend validation errors match backend validation error format:
 
 **Consistency Value**: Unified client-side error handling regardless of validation source.
 
-### 3. Authentication Integration
+### 3. Authentication Integration {#h_e08797cc58}
 
 Auth0 errors are handled through the broader error system while maintaining security boundaries:
 
@@ -212,9 +221,9 @@ Auth0 errors are handled through the broader error system while maintaining secu
 - Authorization failures trigger appropriate HTTP responses
 - Session state errors are logged with proper context
 
-## Future Extensibility Considerations
+## Future Extensibility Considerations {#h_975020da8a}
 
-### 1. Error Classification Evolution
+### 1. Error Classification Evolution {#h_9943753e8e}
 
 The base error class design accommodates:
 
@@ -222,7 +231,7 @@ The base error class design accommodates:
 - **Enhanced Metadata**: New fields can be added while maintaining backward compatibility
 - **Custom Error Codes**: Domain-specific codes while preserving HTTP semantics
 
-### 2. Monitoring Integration Readiness
+### 2. Monitoring Integration Readiness {#h_1e6d2c1505}
 
 The structured logging format supports:
 
@@ -230,7 +239,7 @@ The structured logging format supports:
 - **Alerting**: Configurable thresholds based on error severity
 - **Distributed Tracing**: Request correlation across services
 
-### 3. Multi-Tenant Error Handling
+### 3. Multi-Tenant Error Handling {#h_14368474ff}
 
 Architecture supports future multi-tenancy through:
 
@@ -238,7 +247,7 @@ Architecture supports future multi-tenancy through:
 - **Error Isolation**: Tenant-specific error handling without core changes
 - **Privacy Boundaries**: Different redaction rules per tenant
 
-## Key Architectural Decisions Summary
+## Key Architectural Decisions Summary {#h_34652da4a3}
 
 1. **Structured over Ad-hoc**: Consistent error objects over simple strings
 2. **Classification over Generic**: Typed errors over generic error handling

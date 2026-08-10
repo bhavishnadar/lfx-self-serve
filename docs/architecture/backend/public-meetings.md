@@ -1,12 +1,21 @@
-# Public Meetings Architecture
+---
+title: Public Meetings Architecture
+description: ''
+published: true
+audience: everyone
+service_agent: disabled
+copilot: disabled
+sales_agent: disabled
+---
+# Public Meetings Architecture {#h_66cca527cb}
 
-## 📊 Overview
+## 📊 Overview {#h_de6ed568ab}
 
 The public meetings feature allows unauthenticated users to access specific meeting pages, enabling broader participation while maintaining security through optional passcode protection and server-side API authentication.
 
-## 🏗 Architecture Components
+## 🏗 Architecture Components {#h_371bcabe6b}
 
-### Public Meeting Routes
+### Public Meeting Routes {#h_180ae34850}
 
 The system exposes public endpoints that bypass user authentication:
 
@@ -14,7 +23,7 @@ The system exposes public endpoints that bypass user authentication:
 - **Frontend Route**: `/meetings/:id` - Displays the meeting page without authentication
 - **Access Control**: Meeting visibility levels and optional passcode protection
 
-### Controller Architecture
+### Controller Architecture {#h_5555aab174}
 
 **Location**: `apps/lfx-one/src/server/controllers/public-meeting.controller.ts`
 
@@ -26,7 +35,7 @@ The public meeting controller handles:
 4. **Access Control**: Enforces visibility rules and passcode requirements
 5. **Response Formatting**: Returns appropriate data based on meeting visibility
 
-### Meeting Visibility Levels
+### Meeting Visibility Levels {#h_07d52cd21b}
 
 The system supports different visibility configurations:
 
@@ -34,20 +43,20 @@ The system supports different visibility configurations:
 - **PRIVATE**: Requires passcode for access, limited data exposure
 - **RESTRICTED**: Not accessible through public endpoints (future)
 
-## 🔐 Security Architecture
+## 🔐 Security Architecture {#h_c79f5af9d0}
 
-### M2M Authentication for Backend Calls
+### M2M Authentication for Backend Calls {#h_6b408b5b1d}
 
 Public endpoints use machine-to-machine tokens for backend API authentication:
 
 1. **Token Generation**: Server generates M2M token for each request
 2. **Token Injection**: Bearer token added to internal API calls
 3. **API Authentication**: Backend services receive authenticated requests
-4. **User Transparency**: End users don't need authentication
+4. **User Transparency**: End users don’t need authentication
 
 **Implementation**: `apps/lfx-one/src/server/utils/m2m-token.util.ts`
 
-### Passcode Protection
+### Passcode Protection {#h_fa5892eef0}
 
 For private meetings:
 
@@ -55,9 +64,9 @@ For private meetings:
 - **Limited Data Exposure**: Returns only essential project information when passcode-protected
 - **Error Handling**: Returns authentication errors for invalid passcodes
 
-## 📁 Frontend Implementation
+## 📁 Frontend Implementation {#h_8865322f24}
 
-### Public Meeting Component
+### Public Meeting Component {#h_f2ad966b30}
 
 **Location**: `apps/lfx-one/src/app/modules/meetings/meeting.component.ts`
 
@@ -69,7 +78,7 @@ The Angular component handles:
 4. **Registration Flow**: Handles meeting registration when required
 5. **Error States**: Displays appropriate messages for access restrictions
 
-### Route Configuration
+### Route Configuration {#h_db2cabc62a}
 
 The meeting routes are configured to allow public access:
 
@@ -81,7 +90,7 @@ The meeting routes are configured to allow public access:
 }
 ```
 
-## 🔄 Request Flow
+## 🔄 Request Flow {#h_1753dd3a06}
 
 ```text
 ┌──────────────┐     ┌──────────────────┐     ┌─────────────────┐
@@ -103,9 +112,9 @@ The meeting routes are configured to allow public access:
                      └──────────────────┘
 ```
 
-## 🔧 Configuration
+## 🔧 Configuration {#h_3a7aeb5c58}
 
-### Environment Variables
+### Environment Variables {#h_50b624db09}
 
 The public meetings feature requires:
 
@@ -113,7 +122,7 @@ The public meetings feature requires:
 - **API Configuration**: LFX_V2_SERVICE endpoint
 - **Auth Provider**: M2M_AUTH_ISSUER_BASE_URL, M2M_AUTH_AUDIENCE
 
-### Middleware Integration
+### Middleware Integration {#h_0801f14ff5}
 
 The auth middleware allows public meeting routes to bypass user authentication:
 
@@ -123,9 +132,9 @@ The auth middleware allows public meeting routes to bypass user authentication:
 - Bypasses only user–session auth for those allowlisted routes; server-to-server (M2M) calls still require auth
 - Applies standard authentication to all other routes (avoid loose regexes like `/meeting.*`)
 
-## 📊 Data Flow
+## 📊 Data Flow {#h_e781b3be2e}
 
-### Public Meeting Request
+### Public Meeting Request {#h_808f5b0479}
 
 1. **User Access**: User navigates to `/meetings/:id`
 2. **Route Analysis**: Auth middleware allows access with optional authentication
@@ -136,7 +145,7 @@ The auth middleware allows public meeting routes to bypass user authentication:
 7. **Access Check**: Validates meeting visibility and passcode if required
 8. **Response**: Returns appropriate data based on access level
 
-### Response Structure
+### Response Structure {#h_d3f30426f9}
 
 The API returns different data based on meeting visibility:
 
@@ -153,9 +162,9 @@ The API returns different data based on meeting visibility:
 - Limited project information (name, slug, logo)
 - Registration restricted based on configuration
 
-## 🎯 Use Cases
+## 🎯 Use Cases {#h_00ebad8f0b}
 
-### Supported Scenarios
+### Supported Scenarios {#h_a8681f21ee}
 
 1. **Open Community Meetings**: Public meetings accessible to everyone
 2. **Protected Meetings**: Private meetings with passcode sharing
@@ -163,13 +172,13 @@ The API returns different data based on meeting visibility:
 4. **Quick Join**: Direct meeting access without authentication overhead
 5. **SEO Benefits**: Public meeting pages indexed by search engines
 
-### Limitations
+### Limitations {#h_69a70c0690}
 
 - **No User Tracking**: Cannot track individual attendees without authentication
 - **Limited Personalization**: No user-specific features for public access
 - **Registration Constraints**: Some registration types may require authentication
 
-## 🔒 Security Considerations
+## 🔒 Security Considerations {#h_14cafc3a6e}
 
 1. **Data Exposure**: Only non-sensitive meeting data exposed publicly
 2. **Rate Limiting**: Public endpoints protected against abuse
@@ -177,6 +186,6 @@ The API returns different data based on meeting visibility:
 4. **Passcode Security**: Passcodes validated server-side only
 5. **M2M Token Scope**: Limited permissions for public endpoint tokens
 
-## 📄 Related Documentation
+## 📄 Related Documentation {#h_fd8df4cd29}
 
 - **[Public Meeting Join Page](../frontend/public-meeting-join.md)** — Frontend component architecture, join flows, attachment/member gating, and guest-join form behavior.

@@ -1,18 +1,24 @@
-<!-- Copyright The Linux Foundation and each contributor to LFX. -->
-<!-- SPDX-License-Identifier: MIT -->
+---
+title: Individual Memberships — Current Flow &amp; Migration Notes
+description: ''
+published: true
+audience: everyone
+service_agent: disabled
+copilot: disabled
+sales_agent: disabled
+---
+# Individual Memberships — Current Flow & Migration Notes {#h_b6de2a6a23}
 
-# Individual Memberships — Current Flow & Migration Notes
+**Status:** Documents the current implementation (myprofile + membership-ui) and identifies  
+what must be built in LFX Self Serve to migrate the experience.  
+Audience: mixed engineering and product.
 
-> **Status:** Documents the current implementation (myprofile + membership-ui) and identifies
-> what must be built in LFX Self Serve to migrate the experience.
-> Audience: mixed engineering and product.
-
-## At a Glance
+## At a Glance {#h_28f0b23710}
 
 The Linux Foundation offers a single paid individual tier today:
 
-| Tier                       | Price    | Duration  | Notes                           |
-| :------------------------- | :------- | :-------- | :------------------------------ |
+| Tier | Price | Duration | Notes |
+| --- | --- | --- | --- |
 | Individual Supporter (TLF) | $99/year | 12 months | Auto-renew supported via Stripe |
 
 **Benefits** (per the [public landing page](https://www.linuxfoundation.org/about/individual-supporters)):
@@ -22,16 +28,16 @@ The Linux Foundation offers a single paid individual tier today:
 - 30% off one LF event registration per year
 - Eligibility to purchase the $150 Lifetime Linux.com Email Alias add-on
 
-The codebase also contains a commented-out RISC-V entry and a suppressed OpenJS Foundation
-"Individual Participant" product (`ojsf`) which is discontinued, but neither is
+The codebase also contains a commented-out RISC-V entry and a suppressed OpenJS Foundation  
+“Individual Participant” product (`ojsf`) which is discontinued, but neither is  
 surfaced to users today.
 
 ---
 
-## User Journey
+## User Journey {#h_19b3edcda2}
 
-The journey crosses two applications: **myprofile** (`openprofile.dev`) manages
-enrollment status and re-entry CTAs; **membership-ui** (`enrollment.lfx.linuxfoundation.org`)
+The journey crosses two applications: **myprofile** (`openprofile.dev`) manages  
+enrollment status and re-entry CTAs; **membership-ui** (`enrollment.lfx.linuxfoundation.org`)  
 handles the checkout wizard.
 
 ```mermaid
@@ -77,23 +83,20 @@ sequenceDiagram
     Note over User,MUI: No automatic redirect. User clicks link to return to myprofile.
 ```
 
-### Entry Points in myprofile
+### Entry Points in myprofile {#h_8574e753b6}
 
 There are four surfaces where a user discovers or acts on their Individual Membership:
 
-1. **Home dashboard (`/profile`)** — The `SupportedProjects` carousel shows a card for each
-   enrolled product. Empty state links to a Jira support portal. Does not show upgrade CTAs.
+1. **Home dashboard (`/profile`)** — The `SupportedProjects` carousel shows a card for each  
+enrolled product. Empty state links to a Jira support portal. Does not show upgrade CTAs.
+2. **Individual Enrollments page (`/myenrollments`)** — Full list view with status chip  
+(“Active” / “Expiring Soon” / “Expired”), AutoRenew toggle, price, benefits, and  
+“Enroll” / “Renew My Enrollment” / “Repurchase” buttons.
+3. **Side-menu “Individual Enrollments”** — Direct link to `/myenrollments`.
+4. **Side-menu “Linux.com Email”** — Surfaces the email add-on, which requires an active  
+Individual Supporter membership (see the [linux.com email forwarder doc](linux-com-email-forwarder.md)).
 
-2. **Individual Enrollments page (`/myenrollments`)** — Full list view with status chip
-   ("Active" / "Expiring Soon" / "Expired"), AutoRenew toggle, price, benefits, and
-   "Enroll" / "Renew My Enrollment" / "Repurchase" buttons.
-
-3. **Side-menu "Individual Enrollments"** — Direct link to `/myenrollments`.
-
-4. **Side-menu "Linux.com Email"** — Surfaces the email add-on, which requires an active
-   Individual Supporter membership (see the [linux.com email forwarder doc](linux-com-email-forwarder.md)).
-
-### Handoff URL
+### Handoff URL {#h_1a2663f9de}
 
 Myprofile builds the handoff URL in `joinnow.service.js`:
 
@@ -103,36 +106,36 @@ Non-prod:     https://joinnow.<stage>.platform.linuxfoundation.org/?project=tlf&
 Renew:        above URL + &renew=true
 ```
 
-**No user context is passed in the URL.** Authentication works because both apps share the
-same Auth0 SSO tenant; when membership-ui detects no local session it calls
-`loginWithRedirect()`, Auth0 fulfills the request silently via the existing SSO cookie,
+**No user context is passed in the URL.** Authentication works because both apps share the  
+same Auth0 SSO tenant; when membership-ui detects no local session it calls  
+`loginWithRedirect()`, Auth0 fulfills the request silently via the existing SSO cookie,  
 and the query string is preserved through the redirect round-trip.
 
-### Enrollment Wizard in membership-ui
+### Enrollment Wizard in membership-ui {#h_943babe290}
 
 The wizard is driven by `views/Enrollment.vue` and has three visual steps (not separate routes):
 
-| Step             | Component                                               | What it does                                                             |
-| :--------------- | :------------------------------------------------------ | :----------------------------------------------------------------------- |
-| 1 — Contact      | `components/Enrollment-contact.vue`                     | Pre-fills name/address/phone from user-service; user can edit            |
-| 2 — Checkout     | `components/Enrollment-checkout.vue` (+ sub-components) | Order summary, billing address, Stripe Elements card input, T&C checkbox |
-| 3 — Confirmation | `components/Enrollment-confirmation.vue`                | Order number, link to openprofile.dev, CTA to add Linux.com email add-on |
+| Step | Component | What it does |
+| --- | --- | --- |
+| 1 — Contact | `components/Enrollment-contact.vue` | Pre-fills name/address/phone from user-service; user can edit |
+| 2 — Checkout | `components/Enrollment-checkout.vue` (+ sub-components) | Order summary, billing address, Stripe Elements card input, T&C checkbox |
+| 3 — Confirmation | `components/Enrollment-confirmation.vue` | Order number, link to openprofile.dev, CTA to add Linux.com email add-on |
 
-### Return Path
+### Return Path {#h_067938be70}
 
-After a successful enrollment there is **no automatic redirect**. The confirmation page
+After a successful enrollment there is **no automatic redirect**. The confirmation page  
 displays:
 
 - A link to `openprofile.dev` (the myprofile prod URL, env-derived via `myprofile.service.js`).
-- A "Purchase Linux.com Email Alias Add-On" button that re-enters membership-ui with the
-  linux add-on product ID (see the linux.com email doc).
+- A “Purchase Linux.com Email Alias Add-On” button that re-enters membership-ui with the  
+linux add-on product ID (see the linux.com email doc).
 
-A cancel button in the wizard links to
+A cancel button in the wizard links to  
 `https://www.linuxfoundation.org/about/individual-supporters/`.
 
 ---
 
-## Architecture
+## Architecture {#h_fa34506d26}
 
 ```mermaid
 graph TD
@@ -182,46 +185,46 @@ graph TD
 
 ---
 
-## Components & Files — myprofile
+## Components & Files — myprofile {#h_b56b3cd474}
 
-### Frontend
+### Frontend {#h_dc8cbbea66}
 
-| File                                                                       | Role                                                                                                                                             |
-| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `frontend/src/router/index.js:20–23`                                       | Route `/profile` → `views/Home.vue`                                                                                                              |
-| `frontend/src/router/index.js:116–119`                                     | Route `/myenrollments` → `components/block-enrollments/block-enrollments-list.vue`                                                               |
-| `frontend/src/components/AppSideMenu/features.js:80–91`                    | Side-menu entries "Individual Enrollments" + "Linux.com Email"                                                                                   |
-| `frontend/src/plugins/enrollment.plugin.js`                                | Global `$enrollment` plugin; owns all membership state; drives API calls; computes status labels (Active / Expiring Soon / Expired) from EndDate |
-| `frontend/src/services/joinnow.service.js`                                 | Builds the handoff URL and exports `JOIN_URL` + `PURCHASE_LINUX_URL`; product IDs and joinnow base URL are **hardcoded** here (not env vars)     |
-| `frontend/src/services/envState.service.js:1–30`                           | Derives `stage` (dev/test/staging/prod) from `VUE_APP_AUTH0_DOMAIN`; consumed by joinnow.service.js                                              |
-| `frontend/src/components/block-enrollments/block-enrollments-list.vue`     | `/myenrollments` page — status, benefits, CTAs, AutoRenew toggle                                                                                 |
-| `frontend/src/components/block-enrollments/block-enrollments.vue`          | Compact enrollment summary box (legacy dashboard layout)                                                                                         |
-| `frontend/src/components/Profiles/SupportedProjects/SupportedProjects.vue` | "Supported Projects" carousel on Home; tooltip reads "Supported projects include individual annual memberships."                                 |
-| `frontend/src/components/Profiles/SupportedProjects/SupportedItem.vue`     | Single project card; default title `'Individual Member'`                                                                                         |
-| `frontend/src/data/pages-copies/index.js:34–40`                            | `INDIVIDUAL_ENROLLMENT` header copy rendered on the `/myenrollments` page                                                                        |
-| `frontend/src/views/Home.vue:35, 147–148`                                  | Mounts SupportedProjects at top of authenticated Home dashboard                                                                                  |
-| `frontend/src/views/Main.vue:593–594`                                      | Gating: newsletter sidebar shown only when `HasAccountLFMembership` is true (org membership flag, **not** individual)                            |
+| File | Role |
+| --- | --- |
+| `frontend/src/router/index.js:20–23` | Route `/profile` → `views/Home.vue` |
+| `frontend/src/router/index.js:116–119` | Route `/myenrollments` → `components/block-enrollments/block-enrollments-list.vue` |
+| `frontend/src/components/AppSideMenu/features.js:80–91` | Side-menu entries “Individual Enrollments” + “Linux.com Email” |
+| `frontend/src/plugins/enrollment.plugin.js` | Global `$enrollment` plugin; owns all membership state; drives API calls; computes status labels (Active / Expiring Soon / Expired) from EndDate |
+| `frontend/src/services/joinnow.service.js` | Builds the handoff URL and exports `JOIN_URL` + `PURCHASE_LINUX_URL`; product IDs and joinnow base URL are **hardcoded** here (not env vars) |
+| `frontend/src/services/envState.service.js:1–30` | Derives `stage` (dev/test/staging/prod) from `VUE_APP_AUTH0_DOMAIN`; consumed by joinnow.service.js |
+| `frontend/src/components/block-enrollments/block-enrollments-list.vue` | `/myenrollments` page — status, benefits, CTAs, AutoRenew toggle |
+| `frontend/src/components/block-enrollments/block-enrollments.vue` | Compact enrollment summary box (legacy dashboard layout) |
+| `frontend/src/components/Profiles/SupportedProjects/SupportedProjects.vue` | “Supported Projects” carousel on Home; tooltip reads “Supported projects include individual annual memberships.” |
+| `frontend/src/components/Profiles/SupportedProjects/SupportedItem.vue` | Single project card; default title `'Individual Member'` |
+| `frontend/src/data/pages-copies/index.js:34–40` | `INDIVIDUAL_ENROLLMENT` header copy rendered on the `/myenrollments` page |
+| `frontend/src/views/Home.vue:35, 147–148` | Mounts SupportedProjects at top of authenticated Home dashboard |
+| `frontend/src/views/Main.vue:593–594` | Gating: newsletter sidebar shown only when `HasAccountLFMembership` is true (org membership flag, **not** individual) |
 
-#### CTA code in block-enrollments-list.vue
+#### CTA code in block-enrollments-list.vue {#h_e9de67ff00}
 
 ```vue
 <!-- Enroll (no membership yet) -->
-<a v-if="!item.membership && !$user.inPreviewMode" :href="JOIN_URL + item.ctaPath" target="_blank">
-  {{ item.enrollButton }}
+<a v-if="!item.membership &amp;&amp; !$user.inPreviewMode" target="_blank" :href="JOIN_URL + item.ctaPath">
+  #{{ item.enrollButton }}
 </a>
 
 <!-- Renew (expiring soon) -->
-<a v-if="item.expireSoon" :href="JOIN_URL + item.ctaPath + '&renew=true'" target="_blank">
+<a v-if="item.expireSoon" target="_blank" :href="JOIN_URL + item.ctaPath + '&amp;renew=true'">
   Renew My Enrollment
 </a>
 
 <!-- Repurchase (expired) -->
-<a v-else-if="item.isExpired" :href="JOIN_URL + item.ctaPath" target="_blank">
+<a v-else-if="item.isExpired" target="_blank" :href="JOIN_URL + item.ctaPath">
   Repurchase
 </a>
 ```
 
-#### Status derivation (enrollment.plugin.js:197–226)
+#### Status derivation (enrollment.plugin.js:197–226) {#h_c565a7051a}
 
 The UI derives a display status from raw member-service data with these rules (in order):
 
@@ -232,62 +235,62 @@ The UI derives a display status from raw member-service data with these rules (i
 5. `EndDate` within 30 days → **Expiring Soon**
 6. Otherwise → **Active** / **Purchased**
 
-`AutoRenew` and `ExtPaymentType` (derived from `ExtPaymentID.split(':')[0]`) are the only
-fields from member-service that influence whether the "Manage AutoRenew" toggle is shown.
+`AutoRenew` and `ExtPaymentType` (derived from `ExtPaymentID.split(':')[0]`) are the only  
+fields from member-service that influence whether the “Manage AutoRenew” toggle is shown.
 
-### Backend
+### Backend {#h_1c44fe789b}
 
-| File                                                      | Role                                                                    |
-| --------------------------------------------------------- | ----------------------------------------------------------------------- |
-| `backend/src/modules/enrollment/enrollment.module.ts`     | NestJS module registration                                              |
-| `backend/src/modules/enrollment/enrollment.controller.ts` | Controller for all `/enrollment/*` endpoints                            |
-| `backend/src/modules/enrollment/enrollment.service.ts`    | Business logic: product catalog, alias management, member-service calls |
-| `backend/src/modules/enrollment/dummy-data.ts`            | Mock enrollment data (myprofile only)                                   |
-| `backend/src/services/member.service.ts`                  | HTTP client to LFX `member-service` v2                                  |
-| `backend/src/services/apigateway.service.ts`              | Builds LFX API Gateway base URL from `STAGE` env var                    |
-| `backend/src/services/snowflake.service.ts`               | Snowflake query client for transactions/certs/trainings                 |
+| File | Role |
+| --- | --- |
+| `backend/src/modules/enrollment/enrollment.module.ts` | NestJS module registration |
+| `backend/src/modules/enrollment/enrollment.controller.ts` | Controller for all `/enrollment/*` endpoints |
+| `backend/src/modules/enrollment/enrollment.service.ts` | Business logic: product catalog, alias management, member-service calls |
+| `backend/src/modules/enrollment/dummy-data.ts` | Mock enrollment data (myprofile only) |
+| `backend/src/services/member.service.ts` | HTTP client to LFX `member-service` v2 |
+| `backend/src/services/apigateway.service.ts` | Builds LFX API Gateway base URL from `STAGE` env var |
+| `backend/src/services/snowflake.service.ts` | Snowflake query client for transactions/certs/trainings |
 
-#### Backend API endpoints
+#### Backend API endpoints {#h_28a0fedb11}
 
-| Method + Path                                      | Purpose                                                                                                                     |
-| -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `GET /enrollment/individual-enrollment-data`       | Returns per-product enrollment status + CTA metadata; called by `$enrollment.GetDateForindividualEnrollment()` on page load |
-| `PATCH /enrollment/individual-enrollment-data/:id` | Toggles AutoRenew; sets CancellationDate/Reason when disabling                                                              |
-| `GET /enrollment/transactions`                     | Aggregated transaction history (events, training, certs, individual memberships); filterable by `?type=`                    |
-| `GET /enrollment/profile-certifications`           | User certs from Snowflake                                                                                                   |
-| `GET /enrollment/profile-trainings`                | User trainings from Snowflake                                                                                               |
+| Method + Path | Purpose |
+| --- | --- |
+| `GET /enrollment/individual-enrollment-data` | Returns per-product enrollment status + CTA metadata; called by `$enrollment.GetDateForindividualEnrollment()` on page load |
+| `PATCH /enrollment/individual-enrollment-data/:id` | Toggles AutoRenew; sets CancellationDate/Reason when disabling |
+| `GET /enrollment/transactions` | Aggregated transaction history (events, training, certs, individual memberships); filterable by `?type=` |
+| `GET /enrollment/profile-certifications` | User certs from Snowflake |
+| `GET /enrollment/profile-trainings` | User trainings from Snowflake |
 
-#### Product catalog (enrollment.service.ts:214–304)
+#### Product catalog (enrollment.service.ts:214–304) {#h_92f4323695}
 
 Product IDs are **identical across dev/staging/prod** in the current codebase:
 
-| Project                      | Product                             | SFDC Product ID      |
-| ---------------------------- | ----------------------------------- | -------------------- |
-| The Linux Foundation         | Individual Supporter ($99/yr)       | `01t2M000005wBb0QAE` |
-| Linux.com Email Alias add-on | Lifetime ($150)                     | `01t2M000005wBazQAE` |
-| OpenJS Foundation            | Individual Participant (suppressed) | `01t2M000006sgfaQAA` |
+| Project | Product | SFDC Product ID |
+| --- | --- | --- |
+| The Linux Foundation | Individual Supporter ($99/yr) | `01t2M000005wBb0QAE` |
+| Linux.com Email Alias add-on | Lifetime ($150) | `01t2M000005wBazQAE` |
+| OpenJS Foundation | Individual Participant (suppressed) | `01t2M000006sgfaQAA` |
 
 ---
 
-## Components & Files — membership-ui
+## Components & Files — membership-ui {#h_1e213501e8}
 
-### membership-ui Frontend
+### membership-ui Frontend {#h_02a8c69c2a}
 
-| File                                                        | Role                                                                                                                   |
-| ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `frontend/src/router/index.js:14–18`                        | Route `/individual-membership` → `views/Individual.vue` (free/application flow)                                        |
-| `frontend/src/plugins/app.plugin.js:315–328`                | `GetPageToLoad()` — dispatches to `/enrollment` when `?product=…` is in URL                                            |
-| `frontend/src/views/Enrollment.vue`                         | Paid enrollment wizard; manages `currentStep` state (1/2/3); orchestrates Stripe token + enrollment API call           |
-| `frontend/src/components/Enrollment-contact.vue`            | Step 1 — contact details form                                                                                          |
-| `frontend/src/components/Enrollment-checkout.vue`           | Step 2 — order summary + billing address + Stripe Elements                                                             |
-| `frontend/src/components/stripe-elements.vue:55–138`        | Stripe Elements card input; calls `stripe.createToken()` client-side; emits `charge` event with `{ source: token.id }` |
-| `frontend/src/components/Enrollment-confirmation.vue:6–139` | Step 3 — success confirmation; links to openprofile.dev; includes "Purchase Linux.com Email Alias" CTA                 |
-| `frontend/src/components/Enrollment-confirmation-error.vue` | Error state shown when member-service fails after Stripe charge succeeds                                               |
-| `frontend/src/services/stripe.service.js:7–17`              | Selects Stripe publishable key by project slug (TLF vs OJSF)                                                           |
-| `frontend/src/services/myprofile.service.js:8–13`           | Builds `openprofile.dev` / `myprofile.<stage>.platform…` return URL                                                    |
-| `frontend/src/services/enrollment.service.js:8–50`          | HTTP client for `GET /enrollment` and `POST /enrollment`                                                               |
+| File | Role |
+| --- | --- |
+| `frontend/src/router/index.js:14–18` | Route `/individual-membership` → `views/Individual.vue` (free/application flow) |
+| `frontend/src/plugins/app.plugin.js:315–328` | `GetPageToLoad()` — dispatches to `/enrollment` when `?product=…` is in URL |
+| `frontend/src/views/Enrollment.vue` | Paid enrollment wizard; manages `currentStep` state (1/2/3); orchestrates Stripe token + enrollment API call |
+| `frontend/src/components/Enrollment-contact.vue` | Step 1 — contact details form |
+| `frontend/src/components/Enrollment-checkout.vue` | Step 2 — order summary + billing address + Stripe Elements |
+| `frontend/src/components/stripe-elements.vue:55–138` | Stripe Elements card input; calls `stripe.createToken()` client-side; emits `charge` event with `{ source: token.id }` |
+| `frontend/src/components/Enrollment-confirmation.vue:6–139` | Step 3 — success confirmation; links to openprofile.dev; includes “Purchase Linux.com Email Alias” CTA |
+| `frontend/src/components/Enrollment-confirmation-error.vue` | Error state shown when member-service fails after Stripe charge succeeds |
+| `frontend/src/services/stripe.service.js:7–17` | Selects Stripe publishable key by project slug (TLF vs OJSF) |
+| `frontend/src/services/myprofile.service.js:8–13` | Builds `openprofile.dev` / `myprofile.<stage>.platform…` return URL |
+| `frontend/src/services/enrollment.service.js:8–50` | HTTP client for `GET /enrollment` and `POST /enrollment` |
 
-#### Core wizard handler (Enrollment.vue:283–330)
+#### Core wizard handler (Enrollment.vue:283–330) {#h_bbaf1dbf6c}
 
 ```js
 async onCharge(customer) {
@@ -306,44 +309,35 @@ async onCharge(customer) {
 }
 ```
 
-### membership-ui Backend
+### membership-ui Backend {#h_94eef3ee4a}
 
-| File                                         | Role                                                                                                   |
-| -------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `backend/app.js:97–123`                      | Express router — mounts all modules                                                                    |
-| `backend/modules/enrollment/index.js`        | `POST /enrollment` handler — full Stripe + Salesforce orchestration                                    |
-| `backend/modules/enrollment/data.js:282–426` | Product catalog (per-stage, though IDs are identical across stages)                                    |
-| `backend/services/stripe.service.js:10–49`   | Stripe client: `customers.create` + `charges.create`; picks TLF vs OJSF Stripe account by project slug |
-| `backend/services/member.service.js:47–53`   | `AddIndividualMembership` — POSTs to `member-service/v2/memberships`                                   |
-| `backend/services/user.service.js`           | Updates user record (address, phone) after enrollment                                                  |
+| File | Role |
+| --- | --- |
+| `backend/app.js:97–123` | Express router — mounts all modules |
+| `backend/modules/enrollment/index.js` | `POST /enrollment` handler — full Stripe + Salesforce orchestration |
+| `backend/modules/enrollment/data.js:282–426` | Product catalog (per-stage, though IDs are identical across stages) |
+| `backend/services/stripe.service.js:10–49` | Stripe client: `customers.create` + `charges.create`; picks TLF vs OJSF Stripe account by project slug |
+| `backend/services/member.service.js:47–53` | `AddIndividualMembership` — POSTs to `member-service/v2/memberships` |
+| `backend/services/user.service.js` | Updates user record (address, phone) after enrollment |
 
-#### POST /enrollment orchestration (enrollment/index.js:159–268)
+#### POST /enrollment orchestration (enrollment/index.js:159–268) {#h_848f6b0a37}
 
 1. Validate request; fetch product details from `data.js` catalog.
-2. Check for existing active membership (`GetMyIndividualMemberships`) — 409 if already active
-   and not a renew.
+2. Check for existing active membership (`GetMyIndividualMemberships`) — 409 if already active  
+and not a renew.
 3. If a paid product: `StripeService.Purchase()` → get `stripeResponseId`.
 4. `user.service.UpdatePartialMeUser()` — propagate address/phone to user-service.
 5. `member.service.AddIndividualMembership()` — POST to `member-service/v2/memberships` with:
-
-   ```text
-   ProductID, ProjectID, Name,
-   ExtPaymentID: "stripe:<stripeResponseId>",
-   EndDate, AnnualFullPrice, Price,
-   ContactID, MembershipType: "Individual",
-   Status: "Active", AutoRenew, ContactEmail
-   ```
-
 6. On success → return `{ ID: membershipId }`.
-7. On member-service failure **after** Stripe already charged:
-   `NotifiyMembershipServiceError()` → files a Jira ticket + sends SES
-   "URGENT: Individual Enrollment" email to support for manual reconciliation.
+7. On member-service failure **after** Stripe already charged:  
+`NotifiyMembershipServiceError()` → files a Jira ticket + sends SES  
+“URGENT: Individual Enrollment” email to support for manual reconciliation.
 
 ---
 
-## Data Model & Sources of Truth
+## Data Model & Sources of Truth {#h_6ce1a8f389}
 
-Myprofile **does not store membership state locally**. It reads from LFX `member-service`
+Myprofile **does not store membership state locally**. It reads from LFX `member-service`  
 v2 on every request:
 
 ```text
@@ -366,208 +360,208 @@ The shape used by the UI per product:
 }
 ```
 
-`ExtPaymentType` is derived client-side: `ExtPaymentID.split(':')[0]`
+`ExtPaymentType` is derived client-side: `ExtPaymentID.split(':')[0]`  
 (e.g. `ExtPaymentID = "stripe:ch_3abcXYZ..."` → `ExtPaymentType = "stripe"`).
 
 **Important distinctions:**
 
-- `HasAccountLFMembership` (from `user-service/v1/me?includeAccountMembershipCheck=true`)
-  is about the user's **organization** being an LF organizational member. It gates the
-  newsletter sidebar in Main.vue. It is **not** the individual membership flag.
-- There is no Auth0 role granted by individual membership. Membership status is purely
-  derived from member-service data on each page load.
-- No "tier" enum exists in the code. The only active tier is the TLF `Individual Supporter`
-  product (`01t2M000005wBb0QAE`).
+- `HasAccountLFMembership` (from `user-service/v1/me?includeAccountMembershipCheck=true`)  
+is about the user’s **organization** being an LF organizational member. It gates the  
+newsletter sidebar in Main.vue. It is **not** the individual membership flag.
+- There is no Auth0 role granted by individual membership. Membership status is purely  
+derived from member-service data on each page load.
+- No “tier” enum exists in the code. The only active tier is the TLF `Individual Supporter`  
+product (`01t2M000005wBb0QAE`).
 
 ---
 
-## Config & Environment
+## Config & Environment {#h_21f60fff29}
 
-### myprofile — frontend
+### myprofile — frontend {#h_8aa6f24a13}
 
-| Env var                   | Where used              | Notes                    |
-| ------------------------- | ----------------------- | ------------------------ |
-| `VUE_APP_AUTH0_DOMAIN`    | `envState.service.js:5` | Drives stage detection   |
-| `VUE_APP_API`             | `vite.config.js:38`     | myprofile backend URL    |
-| `VUE_APP_API_GATEWAY`     | `vite.config.js:42`     | LFX API Gateway audience |
-| `VUE_APP_AUTH0_CLIENT_ID` | Auth0 setup             | —                        |
+| Env var | Where used | Notes |
+| --- | --- | --- |
+| `VUE_APP_AUTH0_DOMAIN` | `envState.service.js:5` | Drives stage detection |
+| `VUE_APP_API` | `vite.config.js:38` | myprofile backend URL |
+| `VUE_APP_API_GATEWAY` | `vite.config.js:42` | LFX API Gateway audience |
+| `VUE_APP_AUTH0_CLIENT_ID` | Auth0 setup | — |
 
 **Hardcoded constants (not env vars)** in `joinnow.service.js`:
 
 - Joinnow/enrollment base URL per stage
 - All SFDC product IDs
 
-### myprofile — backend
+### myprofile — backend {#h_c5d5a7af20}
 
-| Env var                         | Where used                 | Notes                                               |
-| ------------------------------- | -------------------------- | --------------------------------------------------- |
-| `STAGE`                         | `apigateway.service.ts:14` | `dev`/`staging`/`prod`; drives API Gateway base URL |
-| `ITX_API`                       | `itx.service.ts:14`        | Linux.com forwarder service base URL                |
-| `AUTH0_ITX_ADMIN_CLIENT`        | `itx.service.ts:17`        | M2M client for ITX auth                             |
-| `AUTH0_ITX_ADMIN_CLIENT_SECRET` | `itx.service.ts:18`        | —                                                   |
-| `ITX_OBFUSCATE_KEY`             | `itx.service.ts:23`        | Alias obfuscation                                   |
-| `AUTH0_DOMAIN`                  | `apigateway.service.ts:27` | Auth0 domain                                        |
-| `AUTH0_ADMIN_CLIENT`            | `apigateway.service.ts:28` | M2M client for member-service                       |
-| `AUTH0_ADMIN_CLIENT_SECRET`     | `apigateway.service.ts:29` | —                                                   |
+| Env var | Where used | Notes |
+| --- | --- | --- |
+| `STAGE` | `apigateway.service.ts:14` | `dev`/`staging`/`prod`; drives API Gateway base URL |
+| `ITX_API` | `itx.service.ts:14` | Linux.com forwarder service base URL |
+| `AUTH0_ITX_ADMIN_CLIENT` | `itx.service.ts:17` | M2M client for ITX auth |
+| `AUTH0_ITX_ADMIN_CLIENT_SECRET` | `itx.service.ts:18` | — |
+| `ITX_OBFUSCATE_KEY` | `itx.service.ts:23` | Alias obfuscation |
+| `AUTH0_DOMAIN` | `apigateway.service.ts:27` | Auth0 domain |
+| `AUTH0_ADMIN_CLIENT` | `apigateway.service.ts:28` | M2M client for member-service |
+| `AUTH0_ADMIN_CLIENT_SECRET` | `apigateway.service.ts:29` | — |
 
-### membership-ui — frontend
+### membership-ui — frontend {#h_7b7cf57af3}
 
-| Env var                   | Where used                    |
-| ------------------------- | ----------------------------- |
-| `VUE_APP_AUTH0_DOMAIN`    | Auth0 SPA setup               |
-| `VUE_APP_AUTH0_CLIENT_ID` | Auth0 SPA setup               |
-| `VUE_APP_STRIPE_PK`       | Stripe publishable key (TLF)  |
-| `VUE_APP_STRIPE_OJSF_PK`  | Stripe publishable key (OJSF) |
+| Env var | Where used |
+| --- | --- |
+| `VUE_APP_AUTH0_DOMAIN` | Auth0 SPA setup |
+| `VUE_APP_AUTH0_CLIENT_ID` | Auth0 SPA setup |
+| `VUE_APP_STRIPE_PK` | Stripe publishable key (TLF) |
+| `VUE_APP_STRIPE_OJSF_PK` | Stripe publishable key (OJSF) |
 
-### membership-ui — backend
+### membership-ui — backend {#h_fce507492d}
 
-| Env var                                                  | Where used                       |
-| -------------------------------------------------------- | -------------------------------- |
-| `STRIPE_SK_KEY`                                          | TLF Stripe secret key            |
-| `STRIPE_OJSF_SK_KEY`                                     | OJSF Stripe secret key           |
+| Env var | Where used |
+| --- | --- |
+| `STRIPE_SK_KEY` | TLF Stripe secret key |
+| `STRIPE_OJSF_SK_KEY` | OJSF Stripe secret key |
 | `AUTH0_DOMAIN`, `AUTH0_CLIENT_ID`, `AUTH0_CLIENT_SECRET` | Lambda authorizer JWT validation |
 
 ---
 
-## Failure Modes & Operational Notes
+## Failure Modes & Operational Notes {#h_711986920b}
 
-### Stripe-succeeded-but-member-service-failed
+### Stripe-succeeded-but-member-service-failed {#h_74976c0a13}
 
-This is the most operationally sensitive failure path. If Stripe charges the card but the
+This is the most operationally sensitive failure path. If Stripe charges the card but the  
 subsequent `POST /memberships` to member-service fails:
 
-1. `NotifiyMembershipServiceError()` auto-files a **Jira ticket** and sends an SES email
-   with subject "URGENT: Individual Enrollment" to support (`backend/modules/enrollment/index.js:416–456`).
+1. `NotifiyMembershipServiceError()` auto-files a **Jira ticket** and sends an SES email  
+with subject “URGENT: Individual Enrollment” to support (`backend/modules/enrollment/index.js:416–456`).
 2. The user sees `Enrollment-confirmation-error.vue` and is directed to contact support.
 3. Support must manually create the Salesforce record and reconcile with the Stripe charge.
 
 There is **no automatic retry or idempotency key** for the member-service POST.
 
-### Preview / impersonation
+### Preview / impersonation {#h_eae4727084}
 
-All enrollment CTAs are wrapped with `v-if="!$user.inPreviewMode"` in
-`block-enrollments-list.vue:34, 92, 105`. LF staff who impersonate a user via
+All enrollment CTAs are wrapped with `v-if="!$user.inPreviewMode"` in  
+`block-enrollments-list.vue:34, 92, 105`. LF staff who impersonate a user via  
 `x-for-id` / `x-for-username` headers cannot trigger enrollment actions.
 
-### Legacy / dead code
+### Legacy / dead code {#h_a4273612b9}
 
-The following files exist in myprofile but are not reachable from any current route or
+The following files exist in myprofile but are not reachable from any current route or  
 component import — candidates for cleanup:
 
-- `frontend/src/components/mkThanksBlock.vue` — "Thank you for your Individual Membership
-  application" page from an earlier era when the wizard was hosted inside myprofile.
+- `frontend/src/components/mkThanksBlock.vue` — “Thank you for your Individual Membership  
+application” page from an earlier era when the wizard was hosted inside myprofile.
 - `frontend/src/components/mkTiersTable.vue` — Membership tier comparison table.
-- `frontend/src/services/redirection.service.js` — Returns `/individual-membership` for
-  `?type=individual` but no router entry exists and no caller invokes this method.
-- `frontend/src/services/envState.service.js:61` — Feature flag `myIndividualEnrollments`
-  is defined but never consumed anywhere.
+- `frontend/src/services/redirection.service.js` — Returns `/individual-membership` for  
+`?type=individual` but no router entry exists and no caller invokes this method.
+- `frontend/src/services/envState.service.js:61` — Feature flag `myIndividualEnrollments`  
+is defined but never consumed anywhere.
 
 ---
 
-## Migration Notes for LFX One
+## Migration Notes for LFX One {#h_4d5d8af067}
 
-> This section is intentionally opinionated to help scope the migration project.
+This section is intentionally opinionated to help scope the migration project.
 
-### What can be reused from the existing LFX One patterns
+### What can be reused from the existing LFX One patterns {#h_b8852d6a6d}
 
-- **Module layout** — create `apps/lfx-one/src/app/modules/membership/` following the
-  same pattern as `modules/profile/` (feature routes file, sub-folders for components,
-  lazy-loaded entry in `app.routes.ts`).
-- **Controller → Service tier** — new server routes at `src/server/routes/membership.route.ts`,
-  controller at `controllers/membership.controller.ts`, service at
-  `services/membership.service.ts`.
-- **Shared DTOs** — add request/response interfaces to `packages/shared/src/interfaces/` so
-  they're importable from both the Angular app and the SSR server.
-- **`microservice-proxy.service.ts`** — already wires requests to the LFX v2 service layer.
-  Membership read calls (`GET /memberships`) can follow the same pattern; **write calls
-  will need a new authenticated path** (see gaps below).
-- **`authMiddleware`** — all enrollment routes are protected; guard the Angular routes with
-  `authGuard` and the Express routes with `requiresAuth()`.
-- **Feature flags** — wrap the new enrollment surface behind an OpenFeature flag for staged
-  rollout while both apps run in parallel.
+- **Module layout** — create `apps/lfx-one/src/app/modules/membership/` following the  
+same pattern as `modules/profile/` (feature routes file, sub-folders for components,  
+lazy-loaded entry in `app.routes.ts`).
+- **Controller → Service tier** — new server routes at `src/server/routes/membership.route.ts`,  
+controller at `controllers/membership.controller.ts`, service at  
+`services/membership.service.ts`.
+- **Shared DTOs** — add request/response interfaces to `packages/shared/src/interfaces/` so  
+they’re importable from both the Angular app and the SSR server.
+- **`microservice-proxy.service.ts`** — already wires requests to the LFX v2 service layer.  
+Membership read calls (`GET /memberships`) can follow the same pattern; **write calls  
+will need a new authenticated path** (see gaps below).
+- **`authMiddleware`** — all enrollment routes are protected; guard the Angular routes with  
+`authGuard` and the Express routes with `requiresAuth()`.
+- **Feature flags** — wrap the new enrollment surface behind an OpenFeature flag for staged  
+rollout while both apps run in parallel.
 
-### Gaps that must be addressed
+### Gaps that must be addressed {#h_df0e27c789}
 
-| Gap                            | Detail                                                                                                                                                                                                                                                                             |
-| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **No Stripe integration**      | LFX One has no payment processing today. A new Stripe server service and Angular checkout component must be built from scratch. The membership-ui `stripe-elements.vue` component can serve as a reference for the Stripe Elements pattern.                                        |
-| **No Salesforce write path**   | LFX One currently reads Salesforce data via the LFX v2 service. The `POST /memberships` write to `member-service v2` is done server-side (as a backend-for-frontend call) but a new authenticated m2m token or a service account credential is needed — pattern doesn't exist yet. |
-| **No order/cart domain**       | There is no checkout state model, price validation, or order ID tracking in LFX One. These need to be designed.                                                                                                                                                                    |
-| **No enrollment form pattern** | Multi-step wizard with contact pre-fill, billing address, and payment step is a new interaction pattern for LFX One. Reference `Enrollment.vue` in membership-ui for the step flow, but rebuild in Angular with PrimeNG components.                                                |
+| Gap | Detail |
+| --- | --- |
+| **No Stripe integration** | LFX One has no payment processing today. A new Stripe server service and Angular checkout component must be built from scratch. The membership-ui `stripe-elements.vue` component can serve as a reference for the Stripe Elements pattern. |
+| **No Salesforce write path** | LFX One currently reads Salesforce data via the LFX v2 service. The `POST /memberships` write to `member-service v2` is done server-side (as a backend-for-frontend call) but a new authenticated m2m token or a service account credential is needed — pattern doesn’t exist yet. |
+| **No order/cart domain** | There is no checkout state model, price validation, or order ID tracking in LFX One. These need to be designed. |
+| **No enrollment form pattern** | Multi-step wizard with contact pre-fill, billing address, and payment step is a new interaction pattern for LFX One. Reference `Enrollment.vue` in membership-ui for the step flow, but rebuild in Angular with PrimeNG components. |
 
-### Open questions to resolve before implementation
+### Open questions to resolve before implementation {#h_a05c285a8b}
 
-1. **member-service v2 write target** — Should LFX One call `member-service v2` directly, or
-   should there be a new BFF endpoint that wraps both Stripe and member-service (as
-   membership-ui does today)?
-2. **Single vs split Stripe accounts** — membership-ui maintains separate Stripe accounts for
-   TLF vs OJSF. If OJSF Individual Participant is eventually re-enabled, the same split
-   will be needed. If it stays TLF-only, a single Stripe account suffices.
-3. **URL pattern** — `/join`, `/enroll/individual`, `/membership/join`? The new URL must be
-   reachable from a CTA in myprofile (or LFX One's own dashboard) and from the public
-   marketing page.
-4. **Cutover strategy** — During the migration window, both the old membership-ui wizard and
-   the new LFX One enrollment will exist. The `joinnow.service.js` handoff URL is hardcoded
-   in myprofile; updating it will require a myprofile deployment.
-5. **AutoRenew / subscription lifecycle** — Currently handled by PATCH to myprofile backend →
-   member-service PATCH. Where does this UI live after migration?
-
----
-
-## Appendix A — File Index
-
-### myprofile
-
-| File                                                                       | Notes                                                                                  |
-| -------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| `frontend/src/router/index.js:20–23, 116–119, 186–199`                     | Routes for `/profile`, `/myenrollments`, `/edit/linux-email`, `/edit/email-management` |
-| `frontend/src/services/joinnow.service.js`                                 | Handoff URL builder and product IDs                                                    |
-| `frontend/src/services/envState.service.js:1–61`                           | Stage detection + unused feature flag                                                  |
-| `frontend/src/plugins/enrollment.plugin.js`                                | Full enrollment state management                                                       |
-| `frontend/src/components/AppSideMenu/features.js:80–91`                    | Side-menu entries                                                                      |
-| `frontend/src/components/block-enrollments/block-enrollments-list.vue`     | Main `/myenrollments` page                                                             |
-| `frontend/src/components/block-enrollments/block-enrollments.vue`          | Compact dashboard block                                                                |
-| `frontend/src/components/Profiles/SupportedProjects/SupportedProjects.vue` | Home carousel                                                                          |
-| `frontend/src/components/Profiles/SupportedProjects/SupportedItem.vue`     | Home carousel card                                                                     |
-| `frontend/src/data/pages-copies/index.js:34–40`                            | Page header copy                                                                       |
-| `frontend/src/views/Home.vue:35, 147–148`                                  | SupportedProjects mount                                                                |
-| `backend/src/modules/enrollment/enrollment.controller.ts`                  | All `/enrollment/*` endpoints                                                          |
-| `backend/src/modules/enrollment/enrollment.service.ts`                     | Business logic, product catalog                                                        |
-| `backend/src/modules/enrollment/dummy-data.ts`                             | Mock enrollment data (myprofile only)                                                  |
-| `backend/src/services/member.service.ts`                                   | member-service v2 client                                                               |
-| `backend/src/services/apigateway.service.ts`                               | LFX API Gateway URL builder                                                            |
-| `backend/src/services/snowflake.service.ts`                                | Snowflake query client                                                                 |
-
-### membership-ui
-
-| File                                                        | Notes                                                           |
-| ----------------------------------------------------------- | --------------------------------------------------------------- |
-| `frontend/src/router/index.js:14–99`                        | All routes including `/enrollment` and `/individual-membership` |
-| `frontend/src/plugins/app.plugin.js:315–328`                | Route dispatch logic                                            |
-| `frontend/src/plugins/auth.plugin.js:46–126`                | Auth0 setup + silent re-auth on load                            |
-| `frontend/src/views/Enrollment.vue:22–50, 188–330`          | Paid enrollment wizard                                          |
-| `frontend/src/views/Individual.vue:439–549`                 | Free/application individual flow                                |
-| `frontend/src/components/Enrollment-contact.vue`            | Step 1 component                                                |
-| `frontend/src/components/Enrollment-checkout.vue`           | Step 2 component                                                |
-| `frontend/src/components/stripe-elements.vue:55–138`        | Stripe Elements card input                                      |
-| `frontend/src/components/Enrollment-confirmation.vue:6–139` | Step 3 confirmation                                             |
-| `frontend/src/components/Enrollment-confirmation-error.vue` | Step 3 error state                                              |
-| `frontend/src/services/stripe.service.js:7–17`              | Stripe PK selection                                             |
-| `frontend/src/services/myprofile.service.js:8–13`           | openprofile.dev return URL                                      |
-| `frontend/src/services/enrollment.service.js:8–50`          | Frontend HTTP client                                            |
-| `backend/app.js:97–123`                                     | Express router                                                  |
-| `backend/modules/enrollment/index.js:159–268`               | POST /enrollment handler                                        |
-| `backend/modules/enrollment/data.js:282–426`                | Product catalog                                                 |
-| `backend/services/stripe.service.js:22–49`                  | Stripe server-side charge                                       |
-| `backend/services/member.service.js:47–53`                  | member-service AddIndividualMembership                          |
-| `backend/serverless.yml:107–131`                            | Lambda authorizer wiring                                        |
-| `frontend/serverless.yml:23–35`                             | Frontend deploy + prod alias                                    |
+1. **member-service v2 write target** — Should LFX One call `member-service v2` directly, or  
+should there be a new BFF endpoint that wraps both Stripe and member-service (as  
+membership-ui does today)?
+2. **Single vs split Stripe accounts** — membership-ui maintains separate Stripe accounts for  
+TLF vs OJSF. If OJSF Individual Participant is eventually re-enabled, the same split  
+will be needed. If it stays TLF-only, a single Stripe account suffices.
+3. **URL pattern** — `/join`, `/enroll/individual`, `/membership/join`? The new URL must be  
+reachable from a CTA in myprofile (or LFX One’s own dashboard) and from the public  
+marketing page.
+4. **Cutover strategy** — During the migration window, both the old membership-ui wizard and  
+the new LFX One enrollment will exist. The `joinnow.service.js` handoff URL is hardcoded  
+in myprofile; updating it will require a myprofile deployment.
+5. **AutoRenew / subscription lifecycle** — Currently handled by PATCH to myprofile backend →  
+member-service PATCH. Where does this UI live after migration?
 
 ---
 
-## Appendix B — Key Data Shapes
+## Appendix A — File Index {#h_6ca15217f6}
 
-### GET /enrollment/individual-enrollment-data (myprofile backend)
+### myprofile {#h_92a92bbc3a}
+
+| File | Notes |
+| --- | --- |
+| `frontend/src/router/index.js:20–23, 116–119, 186–199` | Routes for `/profile`, `/myenrollments`, `/edit/linux-email`, `/edit/email-management` |
+| `frontend/src/services/joinnow.service.js` | Handoff URL builder and product IDs |
+| `frontend/src/services/envState.service.js:1–61` | Stage detection + unused feature flag |
+| `frontend/src/plugins/enrollment.plugin.js` | Full enrollment state management |
+| `frontend/src/components/AppSideMenu/features.js:80–91` | Side-menu entries |
+| `frontend/src/components/block-enrollments/block-enrollments-list.vue` | Main `/myenrollments` page |
+| `frontend/src/components/block-enrollments/block-enrollments.vue` | Compact dashboard block |
+| `frontend/src/components/Profiles/SupportedProjects/SupportedProjects.vue` | Home carousel |
+| `frontend/src/components/Profiles/SupportedProjects/SupportedItem.vue` | Home carousel card |
+| `frontend/src/data/pages-copies/index.js:34–40` | Page header copy |
+| `frontend/src/views/Home.vue:35, 147–148` | SupportedProjects mount |
+| `backend/src/modules/enrollment/enrollment.controller.ts` | All `/enrollment/*` endpoints |
+| `backend/src/modules/enrollment/enrollment.service.ts` | Business logic, product catalog |
+| `backend/src/modules/enrollment/dummy-data.ts` | Mock enrollment data (myprofile only) |
+| `backend/src/services/member.service.ts` | member-service v2 client |
+| `backend/src/services/apigateway.service.ts` | LFX API Gateway URL builder |
+| `backend/src/services/snowflake.service.ts` | Snowflake query client |
+
+### membership-ui {#h_5bab4bf720}
+
+| File | Notes |
+| --- | --- |
+| `frontend/src/router/index.js:14–99` | All routes including `/enrollment` and `/individual-membership` |
+| `frontend/src/plugins/app.plugin.js:315–328` | Route dispatch logic |
+| `frontend/src/plugins/auth.plugin.js:46–126` | Auth0 setup + silent re-auth on load |
+| `frontend/src/views/Enrollment.vue:22–50, 188–330` | Paid enrollment wizard |
+| `frontend/src/views/Individual.vue:439–549` | Free/application individual flow |
+| `frontend/src/components/Enrollment-contact.vue` | Step 1 component |
+| `frontend/src/components/Enrollment-checkout.vue` | Step 2 component |
+| `frontend/src/components/stripe-elements.vue:55–138` | Stripe Elements card input |
+| `frontend/src/components/Enrollment-confirmation.vue:6–139` | Step 3 confirmation |
+| `frontend/src/components/Enrollment-confirmation-error.vue` | Step 3 error state |
+| `frontend/src/services/stripe.service.js:7–17` | Stripe PK selection |
+| `frontend/src/services/myprofile.service.js:8–13` | openprofile.dev return URL |
+| `frontend/src/services/enrollment.service.js:8–50` | Frontend HTTP client |
+| `backend/app.js:97–123` | Express router |
+| `backend/modules/enrollment/index.js:159–268` | POST /enrollment handler |
+| `backend/modules/enrollment/data.js:282–426` | Product catalog |
+| `backend/services/stripe.service.js:22–49` | Stripe server-side charge |
+| `backend/services/member.service.js:47–53` | member-service AddIndividualMembership |
+| `backend/serverless.yml:107–131` | Lambda authorizer wiring |
+| `frontend/serverless.yml:23–35` | Frontend deploy + prod alias |
+
+---
+
+## Appendix B — Key Data Shapes {#h_1e7453577d}
+
+### GET /enrollment/individual-enrollment-data (myprofile backend) {#h_654a3dd743}
 
 Example response item (one entry per enrollable product):
 
@@ -601,7 +595,7 @@ Example response item (one entry per enrollable product):
 
 If the user has no membership, `"membership"` is `null`.
 
-### POST /enrollment (membership-ui backend)
+### POST /enrollment (membership-ui backend) {#h_0a407ef6de}
 
 Request body sent by `views/Enrollment.vue`:
 
@@ -617,6 +611,7 @@ Request body sent by `views/Enrollment.vue`:
   "autoRenew": true,
   "renew": false
 }
+</auth0-sub>
 ```
 
 Success response:

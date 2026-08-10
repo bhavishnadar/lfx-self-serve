@@ -1,33 +1,39 @@
-<!-- Copyright The Linux Foundation and each contributor to LFX. -->
-<!-- SPDX-License-Identifier: MIT -->
+---
+title: Server Helpers
+description: ''
+published: true
+audience: everyone
+service_agent: disabled
+copilot: disabled
+sales_agent: disabled
+---
+# Server Helpers {#h_4eda17cc5a}
 
-# Server Helpers
-
-## Overview
+## Overview {#h_ae81e981e6}
 
 Server helpers are pure utility functions located in `apps/lfx-one/src/server/helpers/`. They provide reusable logic for validation, pagination, error handling, and security across controllers and services.
 
 All helpers follow consistent patterns: stateless functions, request parameter for logging correlation, generic types for reusability, and integration with the `logger` service singleton.
 
-## Helper Categories
+## Helper Categories {#h_c61658212a}
 
 The helpers directory contains files organized by responsibility:
 
-| File                      | Purpose                                                                           |
-| ------------------------- | --------------------------------------------------------------------------------- |
-| `api-gateway.helper.ts`   | API Gateway base URL resolution (`getApiGatewayBaseUrl`, `getUserServiceBaseUrl`) |
-| `error-serializer.ts`     | Pino error serializer configuration                                               |
-| `http-status.helper.ts`   | HTTP status code to message/code mappings                                         |
-| `ics.helper.ts`           | iCalendar (`.ics`) generation for meeting invites                                 |
-| `meeting.helper.ts`       | Meeting invitation checks with M2M tokens                                         |
-| `poll-endpoint.helper.ts` | Generic retry/polling with callback injection                                     |
-| `query-service.helper.ts` | Cursor-based pagination with automatic page following                             |
-| `url-validation.ts`       | URL and cookie domain validation with allowlists                                  |
-| `validation.helper.ts`    | TypeScript type guard validators for request parameters                           |
+| File | Purpose |
+| --- | --- |
+| `api-gateway.helper.ts` | API Gateway base URL resolution (`getApiGatewayBaseUrl`, `getUserServiceBaseUrl`) |
+| `error-serializer.ts` | Pino error serializer configuration |
+| `http-status.helper.ts` | HTTP status code to message/code mappings |
+| `ics.helper.ts` | iCalendar (`.ics`) generation for meeting invites |
+| `meeting.helper.ts` | Meeting invitation checks with M2M tokens |
+| `poll-endpoint.helper.ts` | Generic retry/polling with callback injection |
+| `query-service.helper.ts` | Cursor-based pagination with automatic page following |
+| `url-validation.ts` | URL and cookie domain validation with allowlists |
+| `validation.helper.ts` | TypeScript type guard validators for request parameters |
 
-## Common Patterns
+## Common Patterns {#h_92b6ca9bbd}
 
-### Request Parameter for Logging
+### Request Parameter for Logging {#h_ebef3000ba}
 
 Most helpers accept `req: Request` as their first parameter for logging correlation:
 
@@ -49,7 +55,7 @@ async function helper(req: Request | undefined, operation: string): Promise<bool
 
 Security utilities that should not log sensitive data omit the request parameter entirely.
 
-### Callback Injection
+### Callback Injection {#h_c4e63f8727}
 
 Helpers accept functions as parameters to stay decoupled from specific services:
 
@@ -72,7 +78,7 @@ const data = await fetchAllQueryResources<Meeting>(req, (pageToken) =>
 );
 ```
 
-### Options Object Pattern
+### Options Object Pattern {#h_a64e2a4a5a}
 
 For functions with multiple optional parameters, use an options interface:
 
@@ -92,7 +98,7 @@ export async function pollEndpoint(options: PollEndpointOptions): Promise<boolea
 }
 ```
 
-### Generic Type Parameters
+### Generic Type Parameters {#h_6ac448e2ed}
 
 Helpers use TypeScript generics to work with any data type:
 
@@ -100,7 +106,7 @@ Helpers use TypeScript generics to work with any data type:
 export async function fetchAllQueryResources<T>(req: Request, fetchPage: (pageToken?: string) => Promise<QueryServiceResponse<T>>): Promise<T[]>;
 ```
 
-### Type Guard Functions
+### Type Guard Functions {#h_e5d8a5ba24}
 
 Validation helpers return TypeScript type predicates that narrow types in the calling code:
 
@@ -131,9 +137,9 @@ if (!validateUidParameter(uid, req, next, { operation: 'get_entity', logStartTim
 const entity = await service.getById(req, uid);
 ```
 
-## Error Handling Patterns
+## Error Handling Patterns {#h_0e1b4cac95}
 
-### Fail-Safe Return
+### Fail-Safe Return {#h_d4f3de9299}
 
 Security and URL helpers return `null` on any validation failure:
 
@@ -149,7 +155,7 @@ export const validateAndSanitizeUrl = (url: string, allowedDomains?: string[]): 
 };
 ```
 
-### Next Callback Propagation
+### Next Callback Propagation {#h_e3e1e61024}
 
 Validation helpers pass errors to Express `next()` for centralized error handling:
 
@@ -161,7 +167,7 @@ if (!isValid) {
 }
 ```
 
-### Retry with Selective Error Classification
+### Retry with Selective Error Classification {#h_6d26f3e6f9}
 
 The query service helper retries only on 5xx server errors:
 
@@ -175,7 +181,7 @@ function isRetryableError(error: unknown): boolean {
 }
 ```
 
-## Validation Helper Reference
+## Validation Helper Reference {#h_277e108f55}
 
 The validation helper provides four type guard functions sharing a common interface:
 
@@ -187,12 +193,12 @@ interface ValidationOptions {
 }
 ```
 
-| Function                       | Validates                      | Type Predicate  |
-| ------------------------------ | ------------------------------ | --------------- |
-| `validateUidParameter`         | Non-empty string UID           | `uid is string` |
-| `validateRequiredParameter<T>` | Non-null/undefined/empty value | `value is T`    |
-| `validateArrayParameter<T>`    | Non-empty array                | `array is T[]`  |
-| `validateRequestBody<T>`       | Non-empty request body         | `body is T`     |
+| Function | Validates | Type Predicate |
+| --- | --- | --- |
+| `validateUidParameter` | Non-empty string UID | `uid is string` |
+| `validateRequiredParameter<T>` | Non-null/undefined/empty value | `value is T` |
+| `validateArrayParameter<T>` | Non-empty array | `array is T[]` |
+| `validateRequestBody<T>` | Non-empty request body | `body is T` |
 
 All validators:
 
@@ -201,7 +207,7 @@ All validators:
 - Call `next(error)` for Express error handling
 - Return `false` to signal invalid input
 
-## Guidelines
+## Guidelines {#h_c9214d8c9b}
 
 - **Use `logger` service** — never import `serverLogger` directly
 - **Keep helpers pure** — no shared mutable state

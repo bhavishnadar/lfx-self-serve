@@ -1,22 +1,28 @@
-<!-- Copyright The Linux Foundation and each contributor to LFX. -->
-<!-- SPDX-License-Identifier: MIT -->
+---
+title: Backend Architecture
+description: ''
+published: true
+audience: everyone
+service_agent: disabled
+copilot: disabled
+sales_agent: disabled
+---
+# Backend Architecture {#h_150227ba46}
 
-# Backend Architecture
-
-## Overview
+## Overview {#h_d804c319e4}
 
 The LFX One backend follows a modern **Controller-Service pattern** with an Express.js server handling SSR, authentication, and API routing. The architecture emphasizes separation of concerns, structured logging, maintainability, and integration with microservices.
 
-## Architecture Components
+## Architecture Components {#h_353d718393}
 
-### Server Stack
+### Server Stack {#h_6dd700156b}
 
 - **Express.js** server with Angular 20 built-in SSR
 - **Auth0** authentication integration with express-openid-connect
 - **Pino** structured JSON logging with sensitive data redaction
 - **PM2** process management for production deployment
 
-### Core Architecture
+### Core Architecture {#h_35917d22a0}
 
 ```text
 Request → Controller → Service → Microservice/Data Layer
@@ -26,87 +32,87 @@ Request → Controller → Service → Microservice/Data Layer
         next(error)   Error Handling
 ```
 
-### Core Services
+### Core Services {#h_4e6a256ece}
 
 - **Logger Service**: Singleton service (`logger.service.ts`) providing unified logging interface for all application logging
 - **ETag Service**: Concurrency control for safe data operations
 - **Error Classes**: Custom error hierarchy (BaseApiError, AuthenticationError, AuthorizationError, MicroserviceError, ServiceValidationError)
 
-### Architecture Roles
+### Architecture Roles {#h_ffaf29cc64}
 
 - **Controllers** handle HTTP boundary: validation, logging lifecycle, response
 - **Services** handle business logic: API calls via `MicroserviceProxyService`, data transformation
 - **Helpers** provide reusable utilities: validation type guards, pagination, polling
 
-## Documentation
+## Documentation {#h_a90801371b}
 
-| Document                                            | Topics                                                                          |
-| --------------------------------------------------- | ------------------------------------------------------------------------------- |
-| [SSR Server](./ssr-server.md)                       | Express.js configuration, Angular SSR integration, static assets, health checks |
-| [Authentication](./authentication.md)               | Auth0 integration, selective auth middleware, M2M tokens, session management    |
-| [Logging & Monitoring](./logging-monitoring.md)     | Pino logger service, operation lifecycle, log levels, CloudWatch format         |
-| [Error Handling](./error-handling-architecture.md)  | Error classification, ServiceValidationError, error middleware                  |
-| [Server Helpers](./server-helpers.md)               | Validation type guards, pagination helper, polling, URL validation              |
-| [Pagination](./pagination.md)                       | Cursor-based pagination, fetchAllQueryResources, frontend patterns              |
-| [AI Service](./ai-service.md)                       | LiteLLM proxy, meeting agenda generation, JSON schema validation                |
-| [NATS Integration](./nats-integration.md)           | Inter-service messaging, project slug resolution, lazy connections              |
-| [Snowflake Integration](./snowflake-integration.md) | Analytics queries, connection pooling, query deduplication                      |
-| [Public Meetings](./public-meetings.md)             | Unauthenticated meeting access, M2M token flow                                  |
+| Document | Topics |
+| --- | --- |
+| [SSR Server](./ssr-server.md) | Express.js configuration, Angular SSR integration, static assets, health checks |
+| [Authentication](./authentication.md) | Auth0 integration, selective auth middleware, M2M tokens, session management |
+| [Logging & Monitoring](./logging-monitoring.md) | Pino logger service, operation lifecycle, log levels, CloudWatch format |
+| [Error Handling](./error-handling-architecture.md) | Error classification, ServiceValidationError, error middleware |
+| [Server Helpers](./server-helpers.md) | Validation type guards, pagination helper, polling, URL validation |
+| [Pagination](./pagination.md) | Cursor-based pagination, fetchAllQueryResources, frontend patterns |
+| [AI Service](./ai-service.md) | LiteLLM proxy, meeting agenda generation, JSON schema validation |
+| [NATS Integration](./nats-integration.md) | Inter-service messaging, project slug resolution, lazy connections |
+| [Snowflake Integration](./snowflake-integration.md) | Analytics queries, connection pooling, query deduplication |
+| [Public Meetings](./public-meetings.md) | Unauthenticated meeting access, M2M token flow |
 
-### Committee Management
+### Committee Management {#h_fe7daaa5c5}
 
 - **CommitteeController**: HTTP request handling and validation
 - **CommitteeService**: Business logic and microservice integration
 - **CRUD Operations**: Create, Read, Update, Delete with ETag concurrency control
 
-### Meeting Management
+### Meeting Management {#h_e1a563a2c8}
 
 - **MeetingController**: Meeting CRUD, scheduling, and calendar integration
 - **PastMeetingController**: Past meeting recordings and attendance
 - **PublicMeetingController**: Public meeting join page (unauthenticated)
 
-### Survey & Vote Management
+### Survey & Vote Management {#h_0245433447}
 
 - **SurveyController/Service**: Survey CRUD, response collection, NPS analytics
 - **VoteController/Service**: Poll creation, vote casting, results tabulation
 
-### User & Organization
+### User & Organization {#h_c4f2c569ca}
 
 - **UserController/Service**: User management and preferences
 - **ProfileController/Service**: User profile management
 - **OrganizationController/Service**: Organization data and membership
 
-### Search & Analytics
+### Search & Analytics {#h_e69bb3e738}
 
 - **SearchController/Service**: Cross-entity search functionality
 - **AnalyticsController**: Snowflake-powered analytics queries
 
-### Mailing List Management
+### Mailing List Management {#h_969e883c36}
 
 - **MailingListController/Service**: Mailing list CRUD, subscription management
 
-### AI Integration Service
+### AI Integration Service {#h_0c5b33dcd9}
 
 - **AI Service**: Claude Sonnet integration for meeting agenda generation
 - **LiteLLM Proxy**: OpenAI-compatible API proxy for AI model access
 - **JSON Schema Validation**: Strict response validation with fallback parsing
 
-### NATS Messaging Service
+### NATS Messaging Service {#h_a9d148211d}
 
 - **NATS Service**: High-performance inter-service messaging (generic infrastructure)
 - **Project Service**: Business logic consuming NATS for project slug resolution, user lookup
 - **Lazy Connection Management**: On-demand connection with automatic reconnection
 - **Kubernetes Service Discovery**: Native cluster DNS integration for NATS access
 
-### Authentication & Session Management
+### Authentication & Session Management {#h_6ec2d023fe}
 
 - **Auth Middleware**: Unified authentication middleware with route classification (public/optional/required)
 - **M2M Token Utility**: Machine-to-machine token management for server-side API calls
 - **User Context**: Request-scoped AuthContext with user, persona, and organizations
 
-## Key Features
+## Key Features {#h_51d9327444}
 
-### Architecture & Design Patterns
+### Architecture & Design Patterns {#h_a97661ba26}
 
 - **Controller-Service Pattern**: Clean separation between HTTP handling and business logic
 - **Logger Service**: Singleton service with request-scoped and infrastructure logging modes
@@ -114,7 +120,7 @@ Request → Controller → Service → Microservice/Data Layer
 - **ETag Concurrency Control**: Safe concurrent operations with optimistic locking
 - **Custom Error Hierarchy**: Typed error classes for authentication, authorization, validation, and microservice errors
 
-### Core Platform Services
+### Core Platform Services {#h_a4aa8fc54b}
 
 - **Server-Side Rendering**: Angular 20 built-in SSR with Express.js for optimal SEO and performance
 - **Authentication**: Auth0 integration with selective route protection (public/optional/required)
@@ -123,14 +129,14 @@ Request → Controller → Service → Microservice/Data Layer
 - **Health Monitoring**: Built-in health check endpoints with detailed system status
 - **AI Integration**: Claude Sonnet model integration via LiteLLM proxy for intelligent features
 
-### Development & Quality
+### Development & Quality {#h_eb36c7c637}
 
 - **TypeScript**: Full type safety with shared interfaces across frontend and backend
 - **Validation**: Comprehensive input validation with detailed error responses
 - **Error Handling**: Custom error class hierarchy with centralized error handler middleware
 - **Testing**: E2E testing with Playwright
 
-## Directory Structure
+## Directory Structure {#h_f623376c00}
 
 ```text
 apps/lfx-one/src/server/
@@ -150,11 +156,11 @@ apps/lfx-one/src/server/
 
 Per-file inventories rot quickly — run `ls apps/lfx-one/src/server/<dir>/` for the canonical listing. The category descriptions above stay stable even as specific files come and go.
 
-### Controllers & Services
+### Controllers & Services {#h_01f5d2d3f9}
 
 Each HTTP boundary typically has a `{domain}.controller.ts` + `{domain}.route.ts` pair (e.g. `meeting.controller.ts` ↔ `meetings.route.ts`) and a backing `{domain}.service.ts`. This three-file pattern is the standard backend convention used throughout the codebase. Domains currently include analytics, badges, committees, copilot, documents, events, impersonation, mailing-lists, meetings (+ past-meetings, public-meetings), navigation, organizations, persona, profile, projects, rewards, search, surveys, training, transactions, user, and votes.
 
-Infrastructure services that don't map to a single HTTP boundary:
+Infrastructure services that don’t map to a single HTTP boundary:
 
 - **`logger.service.ts`** — singleton logging service (always prefer over the raw `serverLogger`).
 - **`microservice-proxy.service.ts`** — HTTP gateway for every upstream microservice call.
@@ -164,17 +170,17 @@ Infrastructure services that don't map to a single HTTP boundary:
 - **`persona-detection.service.ts` / `persona-enrichment.service.ts`** — persona classification used by the lens system.
 - **`auth0.service.ts`, `supabase.service.ts`, `cdp.service.ts`, `credly.service.ts`, `ti.service.ts`** — third-party integrations (authentication, profile email, analytics, badging).
 
-### Errors
+### Errors {#h_792cfc8812}
 
 Custom error hierarchy under `errors/`: `BaseApiError` is the root; `AuthenticationError` (401) and `AuthorizationError` (403) live in `authentication.error.ts`; `MicroserviceError` wraps upstream failures; `ServiceValidationError` represents input-validation problems. All errors are exported via `index.ts` and handled centrally by the error-handler middleware.
 
-### Routes
+### Routes {#h_046faf866a}
 
 All feature routes are mounted under `/api/<domain>` from `server.ts` — e.g. `/api/meetings`, `/api/committees`, `/api/votes`. Public, unauthenticated surfaces are under `/public/api/*` (currently public meetings and public committees). Health and telemetry endpoints are wired directly in `server.ts`.
 
-## Key Patterns
+## Key Patterns {#h_5cf35004f5}
 
-### Controller Pattern
+### Controller Pattern {#h_3d1ce078cf}
 
 ```typescript
 export const getItems = async (req: Request, res: Response, next: NextFunction) => {
@@ -192,7 +198,7 @@ export const getItems = async (req: Request, res: Response, next: NextFunction) 
 };
 ```
 
-### Service Pattern
+### Service Pattern {#h_ea6fa44ad9}
 
 ```typescript
 export class ItemService {
@@ -209,7 +215,7 @@ export class ItemService {
 }
 ```
 
-### Logging Rules
+### Logging Rules {#h_7a4963085a}
 
 - **Controllers**: `logger.startOperation()` → `logger.success()` on success; prefer a bare `return next(error)` in catch blocks so `apiErrorHandler` logs all errors centrally and no duplicate log is emitted. Logging in a catch block is still legitimate where it earns its place: controllers that handle their own response and never delegate to `next(error)` / `apiErrorHandler` (SSE/streaming, redirect-based auth callbacks, or paths where headers are already sent), partial-failure / batch helpers that log and continue, and cases that attach context the middleware cannot see.
 - **Services**: `logger.debug()` for tracing, `logger.info()` for significant operations, `logger.warning()` for graceful errors
@@ -217,7 +223,7 @@ export class ItemService {
 
 See [Logging & Monitoring](./logging-monitoring.md) for full details.
 
-## Best Practices
+## Best Practices {#h_8fe0e22d07}
 
 - **TypeScript**: Strict type checking enabled
 - **Interfaces**: All interfaces in shared package (`@lfx-one/shared/interfaces`)
@@ -225,7 +231,7 @@ See [Logging & Monitoring](./logging-monitoring.md) for full details.
 - **Linting**: ESLint with Prettier formatting
 - **License Headers**: Required on all source files
 
-## Quick Links
+## Quick Links {#h_9a61200a64}
 
 - [Server Configuration](../../CLAUDE.md#backend-stack)
 - [Logging System](../../CLAUDE.md#logging-system)

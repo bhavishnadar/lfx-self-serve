@@ -1,12 +1,21 @@
-# Shared Package & SQL Review Checklist
+---
+title: Shared Package &amp; SQL Review Checklist
+description: ''
+published: true
+audience: everyone
+service_agent: disabled
+copilot: disabled
+sales_agent: disabled
+---
+# Shared Package & SQL Review Checklist {#h_da3658f010}
 
 Standards for the shared package (`@lfx-one/shared`) and Snowflake SQL queries.
 
 ---
 
-## Shared Package
+## Shared Package {#h_9b4cd07ffa}
 
-### 1. Interfaces in shared (SHOULD FIX)
+### 1. Interfaces in shared (SHOULD FIX) {#h_b675244a21}
 
 Prefer defining reusable interfaces in `packages/shared/src/interfaces/<name>.interface.ts`. Truly local UI-only types with no reuse potential may remain local in a component, but shared or reusable interfaces should not be defined there.
 
@@ -37,7 +46,7 @@ import { MeetingDetails } from '@lfx-one/shared/interfaces';
 
 ---
 
-### 2. Constants in shared (SHOULD FIX)
+### 2. Constants in shared (SHOULD FIX) {#h_23e6db7d2a}
 
 All constants belong in `packages/shared/src/constants/<name>.constants.ts`. Use `as const` for constant objects.
 
@@ -60,7 +69,7 @@ export const STATUS_LABELS = {
 
 ---
 
-### 3. Enums in shared (SHOULD FIX)
+### 3. Enums in shared (SHOULD FIX) {#h_7f935ba7f7}
 
 All enums belong in `packages/shared/src/enums/<name>.enum.ts`.
 
@@ -86,7 +95,7 @@ export enum MeetingStatus {
 
 ---
 
-### 4. Barrel exports (SHOULD FIX)
+### 4. Barrel exports (SHOULD FIX) {#h_55c7f0a9bd}
 
 New types must be exported from `index.ts` in their directory. Without this, the type cannot be imported via the package path.
 
@@ -100,7 +109,7 @@ export * from './widget.interface';
 
 ---
 
-### 5. No `as unknown as Type` (CRITICAL)
+### 5. No as unknown as Type (CRITICAL) {#h_4ff2cb1f58}
 
 Never cast through `unknown` to fix type mismatches. Find the proper type solution.
 
@@ -126,22 +135,22 @@ If the upstream shape truly differs, create a mapping function with explicit typ
 
 ---
 
-### 6. TypeScript conventions (NIT)
+### 6. TypeScript conventions (NIT) {#h_c138c35a7b}
 
-| Convention                              | Example                              |
-| --------------------------------------- | ------------------------------------ |
-| `camelCase` for variables and functions | `getUserName`, `meetingCount`        |
+| Convention | Example |
+| --- | --- |
+| `camelCase` for variables and functions | `getUserName`, `meetingCount` |
 | `PascalCase` for classes and interfaces | `MeetingService`, `ProjectInterface` |
-| `kebab-case` for file names             | `meeting-details.component.ts`       |
-| `SCREAMING_SNAKE_CASE` for constants    | `MAX_RETRY_COUNT`, `API_BASE_URL`    |
+| `kebab-case` for file names | `meeting-details.component.ts` |
+| `SCREAMING_SNAKE_CASE` for constants | `MAX_RETRY_COUNT`, `API_BASE_URL` |
 
 ---
 
-## SQL (Snowflake)
+## SQL (Snowflake) {#h_21be3aa328}
 
-### 7. Bind parameter matching (CRITICAL)
+### 7. Bind parameter matching (CRITICAL) {#h_bfccd07b5a}
 
-Every `?` placeholder in SQL must have a corresponding value in the binds array. Count the `?` marks and count the bind values -- they must match exactly. This is the most common SQL bug in the codebase.
+Every `?` placeholder in SQL must have a corresponding value in the binds array. Count the `?` marks and count the bind values – they must match exactly. This is the most common SQL bug in the codebase.
 
 **Violation:**
 
@@ -167,7 +176,7 @@ const binds = [projectId, status, createdBy];
 
 ---
 
-### 8. No string concatenation (CRITICAL)
+### 8. No string concatenation (CRITICAL) {#h_a337d1ce91}
 
 Never concatenate user input into SQL strings. Always use parameterized queries with `?` placeholders.
 
@@ -187,17 +196,17 @@ const binds = [email];
 
 ---
 
-### 9. Query Service conventions (SHOULD FIX)
+### 9. Query Service conventions (SHOULD FIX) {#h_9bb966e5f2}
 
 When calling the query service, use the correct parameter names:
 
-| Parameter    | Purpose                    | Note                                                         |
-| ------------ | -------------------------- | ------------------------------------------------------------ |
-| `page_size`  | Number of results per page | NOT `limit`                                                  |
-| `page_token` | Cursor for pagination      | Opaque string from previous response                         |
-| `name`       | Typeahead search           | Uses `multi_match` with `bool_prefix`                        |
-| `filters`    | Field filtering            | Format: `field:value`, auto-prefixed with `data.`            |
-| `sort`       | Sort order                 | Enum: `name_asc`, `name_desc`, `updated_asc`, `updated_desc` |
+| Parameter | Purpose | Note |
+| --- | --- | --- |
+| `page_size` | Number of results per page | NOT `limit` |
+| `page_token` | Cursor for pagination | Opaque string from previous response |
+| `name` | Typeahead search | Uses `multi_match` with `bool_prefix` |
+| `filters` | Field filtering | Format: `field:value`, auto-prefixed with `data.` |
+| `sort` | Sort order | Enum: `name_asc`, `name_desc`, `updated_asc`, `updated_desc` |
 
 **Violation:**
 

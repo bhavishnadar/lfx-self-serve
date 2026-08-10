@@ -1,10 +1,19 @@
-# Component Architecture
+---
+title: Component Architecture
+description: ''
+published: true
+audience: everyone
+service_agent: disabled
+copilot: disabled
+sales_agent: disabled
+---
+# Component Architecture {#h_5edf921cc2}
 
-## 📁 Module File Organization
+## 📁 Module File Organization {#h_d6e6495ec9}
 
 The project follows a modular file organization pattern where components are organized by their functional area:
 
-### Module Structure
+### Module Structure {#h_6b0ec06ddf}
 
 Feature modules live as top-level directories under `apps/lfx-one/src/app/modules/` (not nested under a `project/` parent). The tree below shows a representative slice of how each module is organized — see [CLAUDE.md](../../../CLAUDE.md#feature-modules) for the full current inventory (badges, documents, events, trainings, transactions, etc. follow the same pattern).
 
@@ -54,16 +63,16 @@ apps/lfx-one/src/app/modules/
     └── home/                   # Home/projects listing
 ```
 
-> **Note**: Routes are FLAT under `MainLayoutComponent` — there is no `/project/:slug` nesting.
+**Note**: Routes are FLAT under `MainLayoutComponent` — there is no `/project/:slug` nesting.
 
-### Key Principles
+### Key Principles {#h_7b26092a69}
 
 1. **Section Organization**: Each major feature area (meetings, committees, etc.) has its own folder
 2. **Route Components**: Components that have routes live directly in their section folder
-3. **Shared Components Within Section**: Components used only within a section live in that section's `components` folder
+3. **Shared Components Within Section**: Components used only within a section live in that section’s `components` folder
 4. **Truly Shared Components**: Only components used across multiple sections remain in `apps/lfx-one/src/app/shared/components`
 
-### Import Pattern
+### Import Pattern {#h_ded101bf26}
 
 When importing section-specific components:
 
@@ -78,27 +87,27 @@ import { CommitteeFormComponent } from '../../committees/components/committee-fo
 import { ButtonComponent } from '@app/shared/components/button/button.component';
 ```
 
-### Component Placement Guidelines
+### Component Placement Guidelines {#h_b55078a56b}
 
 When creating new components, follow these guidelines:
 
 1. **Route Components**: If the component has its own route, place it directly in the section folder
-2. **Section-Specific Components**: If used only within one section, place in that section's `components` folder
+2. **Section-Specific Components**: If used only within one section, place in that section’s `components` folder
 3. **Cross-Section Components**: If used across multiple sections, place in `app/shared/components`
 4. **UI Wrapper Components**: Generic UI components (buttons, cards, etc.) always go in `app/shared/components`
 
-## 🎯 PrimeNG Component Wrapper Strategy
+## 🎯 PrimeNG Component Wrapper Strategy {#h_21cb34decd}
 
 All PrimeNG components are abstracted through LFX wrapper components for UI library independence and consistent API.
 
-### Wrapper Philosophy
+### Wrapper Philosophy {#h_b35f814941}
 
 ```text
 Application Code → LFX Wrapper → PrimeNG Component → DOM
     └── Clean API    └── Abstraction  └── UI Library    └── Rendered UI
 ```
 
-### Benefits
+### Benefits {#h_bd6285fd1d}
 
 1. **UI Library Independence**: Easy migration from PrimeNG to other libraries
 2. **Consistent API**: All components follow Angular signals pattern
@@ -106,9 +115,9 @@ Application Code → LFX Wrapper → PrimeNG Component → DOM
 4. **Template Flexibility**: Full support for all PrimeNG template options
 5. **Brand Consistency**: LFX-specific styling and behavior
 
-## 🧩 Current Wrapper Components
+## 🧩 Current Wrapper Components {#h_1dfc005b38}
 
-### AvatarComponent (`lfx-avatar`)
+### AvatarComponent (lfx-avatar) {#h_eee0143ad3}
 
 **Features**: Intelligent priority system with automatic fallback logic
 
@@ -160,17 +169,17 @@ export class AvatarComponent {
 }
 ```
 
-### Other Wrapper Components
+### Other Wrapper Components {#h_f4633ac90f}
 
-Additional wrappers follow the same pattern: `BadgeComponent`, `ButtonComponent`, `BreadcrumbComponent`, `CardComponent`, `MenuComponent`, `MenubarComponent`, `TableComponent`. Each uses `input()` signals for properties, `output()` for events, and `@ContentChild` with `descendants: false` for template projection. See the source files in `app/shared/components/` for each wrapper's specific API.
+Additional wrappers follow the same pattern: `BadgeComponent`, `ButtonComponent`, `BreadcrumbComponent`, `CardComponent`, `MenuComponent`, `MenubarComponent`, `TableComponent`. Each uses `input()` signals for properties, `output()` for events, and `@ContentChild` with `descendants: false` for template projection. See the source files in `app/shared/components/` for each wrapper’s specific API.
 
-## 🏗 Layout Components
+## 🏗 Layout Components {#h_cb1c940513}
 
 Two layout components ship today under `apps/lfx-one/src/app/layouts/`:
 
-### MainLayoutComponent
+### MainLayoutComponent {#h_f380a77b12}
 
-The primary layout that wraps every authenticated route (header + sidebar + content outlet). Routes are **flat** under this layout — there is no nested `/project/:slug` routing pattern. Lens context (Me / Foundation / Project / Org) is supplied via `LensService` and the route's `data.lens` value rather than through nested routing.
+The primary layout that wraps every authenticated route (header + sidebar + content outlet). Routes are **flat** under this layout — there is no nested `/project/:slug` routing pattern. Lens context (Me / Foundation / Project / Org) is supplied via `LensService` and the route’s `data.lens` value rather than through nested routing.
 
 ```typescript
 // apps/lfx-one/src/app/app.routes.ts (excerpt)
@@ -186,13 +195,13 @@ The primary layout that wraps every authenticated route (header + sidebar + cont
 }
 ```
 
-### ProfileLayoutComponent
+### ProfileLayoutComponent {#h_9565cbb4bd}
 
 Wraps the `/profile` sub-tree to render tabbed profile pages (overview, edit, affiliations, developer, email, password). Used only by profile-feature routes.
 
-## 🎨 Component Development Pattern
+## 🎨 Component Development Pattern {#h_e46694e92c}
 
-### Template for New Wrapper Components
+### Template for New Wrapper Components {#h_0d857d92b9}
 
 ```typescript
 @Component({
@@ -202,10 +211,10 @@ Wraps the `/profile` sub-tree to render tabbed profile pages (overview, edit, af
 })
 export class [ComponentName]Component {
   // Input signals for all PrimeNG properties
-  public readonly [property] = input<[Type]>([defaultValue]);
+  public readonly [property] = input&lt;[Type]&gt;([defaultValue]);
 
   // Output signals for all PrimeNG events
-  public readonly [event] = output<[EventType]>();
+  public readonly [event] = output&lt;[EventType]&gt;();
 
   // Template references for content projection
   @ContentChild('[templateName]', {
@@ -218,9 +227,10 @@ export class [ComponentName]Component {
     this.[event].emit(event);
   }
 }
+</any>
 ```
 
-### Template Projection Pattern
+### Template Projection Pattern {#h_d362802c20}
 
 ```html
 <p-[component] [property]="property()" (event)="handleEvent($event)">
@@ -242,9 +252,9 @@ export class [ComponentName]Component {
 </p-[component]>
 ```
 
-### Critical: Template Scoping with `descendants: false`
+### Critical: Template Scoping with descendants: false {#h_6898e633de}
 
-**Problem**: Angular's `@ContentChild` by default searches through all descendant elements, which can cause template conflicts when components are nested.
+**Problem**: Angular’s `@ContentChild` by default searches through all descendant elements, which can cause template conflicts when components are nested.
 
 **Example of the Problem**:
 
@@ -266,17 +276,18 @@ export class [ComponentName]Component {
 
 // ❌ Incorrect - searches all descendants, causing conflicts
 @ContentChild('header', { static: false }) headerTemplate?: TemplateRef<any>;
+</any></any>
 ```
 
 This ensures:
 
 - Each wrapper component only finds its own direct child templates
-- Nested components don't interfere with parent templates
+- Nested components don’t interfere with parent templates
 - Template scoping works as expected in complex component hierarchies
 
-## 📚 Creating New Wrapper Components
+## 📚 Creating New Wrapper Components {#h_3fba992abe}
 
-### Research Phase
+### Research Phase {#h_4d67278e19}
 
 Before creating a wrapper, **always research the PrimeNG component thoroughly**:
 
@@ -285,18 +296,18 @@ Before creating a wrapper, **always research the PrimeNG component thoroughly**:
 3. **Identify Templates**: Check supported template options (`pTemplate` directives)
 4. **Template Context**: Study what context data templates receive
 
-### Implementation Steps
+### Implementation Steps {#h_5bef644f97}
 
-#### Step 1: Generate Component
+#### Step 1: Generate Component {#h_db782bd81b}
 
 ```bash
 # In the apps/lfx-one directory
 ng generate component shared/components/[component-name] --skip-tests
 ```
 
-> **Note**: The `--standalone` flag is no longer needed — Angular defaults components, directives, and pipes to standalone.
+**Note**: The `--standalone` flag is no longer needed — Angular defaults components, directives, and pipes to standalone.
 
-#### Step 2: Define Input/Output Signals
+#### Step 2: Define Input/Output Signals {#h_9357f6b2d6}
 
 ```typescript
 // Required inputs
@@ -314,7 +325,7 @@ public readonly onClick = output<MouseEvent>();
 public readonly onSelectionChange = output<SelectionChangeEvent>();
 ```
 
-#### Step 3: Add Template References
+#### Step 3: Add Template References {#h_1d307087a8}
 
 ```typescript
 // For each pTemplate supported by the PrimeNG component
@@ -322,9 +333,10 @@ public readonly onSelectionChange = output<SelectionChangeEvent>();
 @ContentChild('header', { static: false, descendants: false }) headerTemplate?: TemplateRef<any>;
 @ContentChild('body', { static: false, descendants: false }) bodyTemplate?: TemplateRef<any>;
 @ContentChild('item', { static: false, descendants: false }) itemTemplate?: TemplateRef<any>;
+</any></any></any>
 ```
 
-#### Step 4: Implement Event Handlers
+#### Step 4: Implement Event Handlers {#h_beb17f3620}
 
 ```typescript
 protected handleClick(event: MouseEvent): void {
@@ -336,7 +348,7 @@ protected handleSelectionChange(event: SelectionChangeEvent): void {
 }
 ```
 
-#### Step 5: Create Template with Proper Context
+#### Step 5: Create Template with Proper Context {#h_b5fa1342ca}
 
 ```html
 <p-[component] [property1]="property1()" [property2]="property2()" (onClick)="handleClick($event)" (onSelectionChange)="handleSelectionChange($event)">
@@ -354,7 +366,7 @@ protected handleSelectionChange(event: SelectionChangeEvent): void {
 </p-[component]>
 ```
 
-### Common Template Types
+### Common Template Types {#h_2f2eafb45d}
 
 - **Layout Templates**: `header`, `footer`, `title`, `subtitle`
 - **Item Templates**: `item`, `option`, `selectedItem` (receive context data)
@@ -362,42 +374,42 @@ protected handleSelectionChange(event: SelectionChangeEvent): void {
 - **State Templates**: `empty`, `loading`, `error`
 - **Navigation Templates**: `paginatorleft`, `paginatorright`, `summary`
 
-## 📝 Development Checklist
+## 📝 Development Checklist {#h_13fbf19ee3}
 
-### Research & Planning
+### Research & Planning {#h_283dc58f97}
 
-- [ ] **Research**: Check PrimeNG documentation for all properties, events, and templates
-- [ ] **Dependencies**: Identify required PrimeNG modules and imports
-- [ ] **Context**: Understand template context structure from PrimeNG source
+- **Research**: Check PrimeNG documentation for all properties, events, and templates
+- **Dependencies**: Identify required PrimeNG modules and imports
+- **Context**: Understand template context structure from PrimeNG source
 
-### Component Implementation
+### Component Implementation {#h_964a111485}
 
-- [ ] **Component Selector**: Use `lfx-` prefix (enforced by ESLint)
-- [ ] **Standalone Component**: Import dependencies explicitly
-- [ ] **Input Signals**: Use `input()` and `input.required()` for properties with proper types
-- [ ] **Output Signals**: Use `output()` for events with correct event types
-- [ ] **Template References**: Use `@ContentChild()` for all template references
-- [ ] **Template Scoping**: **CRITICAL** - Always use `descendants: false` in `@ContentChild()`
-- [ ] **Context**: Ensure template context matches PrimeNG's structure exactly
-- [ ] **Fallbacks**: Use `|| null` for template outlets to handle undefined cases
+- **Component Selector**: Use `lfx-` prefix (enforced by ESLint)
+- **Standalone Component**: Import dependencies explicitly
+- **Input Signals**: Use `input()` and `input.required()` for properties with proper types
+- **Output Signals**: Use `output()` for events with correct event types
+- **Template References**: Use `@ContentChild()` for all template references
+- **Template Scoping**: **CRITICAL** - Always use `descendants: false` in `@ContentChild()`
+- **Context**: Ensure template context matches PrimeNG’s structure exactly
+- **Fallbacks**: Use `|| null` for template outlets to handle undefined cases
 
-### Code Quality
+### Code Quality {#h_5ca9bc6cfe}
 
-- [ ] **Type Safety**: Import and use interfaces from `@lfx-one/shared` package
-- [ ] **Event Handling**: Proper event emission and parameter passing
-- [ ] **Accessibility**: Include ARIA labels and roles where applicable
-- [ ] **Nested Testing**: Test component works when nested with other wrappers
-- [ ] **Build Verification**: Ensure build passes and no TypeScript errors
-- [ ] **Documentation**: Update this documentation with usage examples
+- **Type Safety**: Import and use interfaces from `@lfx-one/shared` package
+- **Event Handling**: Proper event emission and parameter passing
+- **Accessibility**: Include ARIA labels and roles where applicable
+- **Nested Testing**: Test component works when nested with other wrappers
+- **Build Verification**: Ensure build passes and no TypeScript errors
+- **Documentation**: Update this documentation with usage examples
 
-### Integration
+### Integration {#h_9f3c3fcfdc}
 
-- [ ] **Shared Interfaces**: Add any new interfaces to `@lfx-one/shared/interfaces`
-- [ ] **Export Path**: Ensure component is exported correctly
-- [ ] **Usage Guidelines**: Update project documentation
-- [ ] **Component Hierarchy**: Verify component fits properly in app structure
+- **Shared Interfaces**: Add any new interfaces to `@lfx-one/shared/interfaces`
+- **Export Path**: Ensure component is exported correctly
+- **Usage Guidelines**: Update project documentation
+- **Component Hierarchy**: Verify component fits properly in app structure
 
-## Component Hierarchy
+## Component Hierarchy {#h_2c4683e5ea}
 
 ```text
 AppComponent
@@ -418,7 +430,7 @@ AppComponent
     └── /meetings/:id            → MeetingJoinComponent (public meeting join)
 ```
 
-## 🎯 Usage Guidelines
+## 🎯 Usage Guidelines {#h_a23a9637d2}
 
 1. **Always use LFX wrapper components** instead of PrimeNG directly
 2. **Import wrapper components directly** - no barrel exports

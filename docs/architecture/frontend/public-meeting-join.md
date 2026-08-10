@@ -1,10 +1,19 @@
-# Public Meeting Join Page
+---
+title: Public Meeting Join Page
+description: ''
+published: true
+audience: everyone
+service_agent: disabled
+copilot: disabled
+sales_agent: disabled
+---
+# Public Meeting Join Page {#h_e6ed0f3592}
 
-## 📊 Overview
+## 📊 Overview {#h_a4f6f7dd9f}
 
 The public meeting join page (`/meetings/:id`) is a public SSR route that allows both anonymous and authenticated users to view meeting details and join a meeting. It is the primary entry point for invite-link recipients who may not have an LFX account.
 
-**Location:** `apps/lfx-one/src/app/modules/meetings/meeting-join/`
+**Location:**`apps/lfx-one/src/app/modules/meetings/meeting-join/`
 
 Key files:
 
@@ -15,33 +24,33 @@ Key files:
 
 ---
 
-## 🔐 Access Model
+## 🔐 Access Model {#h_11cd3efd4a}
 
-### Current behavior
+### Current behavior {#h_d60dbcea48}
 
-| Viewer                               | Meeting type                                   | What they see                                                                |
-| ------------------------------------ | ---------------------------------------------- | ---------------------------------------------------------------------------- |
-| Anonymous                            | Public, non-restricted                         | Full title, time, recurrence, agenda; guest-join form                        |
-| Anonymous                            | Private or restricted (valid password)         | Full title, time, recurrence, agenda; guest-join form                        |
-| Anonymous                            | Private or restricted (missing/wrong password) | `→ /meetings/not-found`                                                      |
-| Anonymous                            | Any                                            | No attachments, no members list                                              |
-| Authenticated (any)                  | Any upcoming                                   | Full content; attachments if organizer/invited/member                        |
-| Authenticated (organizer or invited) | Any upcoming                                   | Members drawer enabled                                                       |
-| Any                                  | Past meeting                                   | Tiered `full_access` gate — see [backend doc](../backend/public-meetings.md) |
+| Viewer | Meeting type | What they see |
+| --- | --- | --- |
+| Anonymous | Public, non-restricted | Full title, time, recurrence, agenda; guest-join form |
+| Anonymous | Private or restricted (valid password) | Full title, time, recurrence, agenda; guest-join form |
+| Anonymous | Private or restricted (missing/wrong password) | `→ /meetings/not-found` |
+| Anonymous | Any | No attachments, no members list |
+| Authenticated (any) | Any upcoming | Full content; attachments if organizer/invited/member |
+| Authenticated (organizer or invited) | Any upcoming | Members drawer enabled |
+| Any | Past meeting | Tiered `full_access` gate — see [backend doc](../backend/public-meetings.md) |
 
-### Attachment gating
+### Attachment gating {#h_e5b42b0b1f}
 
-Attachments for upcoming meetings are fetched via a separate authenticated endpoint (`GET /api/meetings/:uid/attachments`), which is behind `authMiddleware`. The component-side gate in `initializeAttachments` additionally filters the fetch to authenticated sessions only — anonymous viewers never trigger the request, and the template shows "Sign in to view materials for this meeting" when the list is empty and the user is not authenticated.
+Attachments for upcoming meetings are fetched via a separate authenticated endpoint (`GET /api/meetings/:uid/attachments`), which is behind `authMiddleware`. The component-side gate in `initializeAttachments` additionally filters the fetch to authenticated sessions only — anonymous viewers never trigger the request, and the template shows “Sign in to view materials for this meeting” when the list is empty and the user is not authenticated.
 
-### Members / registrants gating
+### Members / registrants gating {#h_c375d298d6}
 
-The "Show Members" button is only rendered for `authenticated() && (meeting.organizer || meeting.invited)`. Anonymous viewers never see the functional button; the placeholder variant (shown when `meeting.show_meeting_attendees` is set) triggers a "Coming Soon" toast, not a real data fetch.
+The “Show Members” button is only rendered for `authenticated() && (meeting.organizer || meeting.invited)`. Anonymous viewers never see the functional button; the placeholder variant (shown when `meeting.show_meeting_attendees` is set) triggers a “Coming Soon” toast, not a real data fetch.
 
 ---
 
-## 🔄 Flows
+## 🔄 Flows {#h_7920e5142a}
 
-### Flow 1 — Anonymous, public upcoming meeting
+### Flow 1 — Anonymous, public upcoming meeting {#h_23b87cf7aa}
 
 ```text
 User opens /meetings/:id (no ?password needed)
@@ -61,7 +70,7 @@ POST /public/api/meetings/:id/join-url?password=<meeting.password>  (email/name 
 Browser opens Zoom
 ```
 
-### Flow 2 — Anonymous, private/restricted upcoming meeting with valid password
+### Flow 2 — Anonymous, private/restricted upcoming meeting with valid password {#h_c32d8ee25b}
 
 ```text
 User opens /meetings/:id?password=<uuid>  (from invite link)
@@ -80,7 +89,7 @@ Anonymous submits guest-join form
 Browser opens Zoom
 ```
 
-### Flow 3 — Anonymous, restricted meeting (email confirmation required)
+### Flow 3 — Anonymous, restricted meeting (email confirmation required) {#h_19a42a266e}
 
 ```text
 User opens /meetings/:id?password=<uuid>
@@ -95,7 +104,7 @@ Guest-join form submission → POST /public/api/meetings/:id/join-url
 Browser opens Zoom
 ```
 
-### Flow 4 — Anonymous, missing or wrong password on private/restricted
+### Flow 4 — Anonymous, missing or wrong password on private/restricted {#h_30ab58d0c7}
 
 ```text
 User opens /meetings/:id  (no password, or wrong password)
@@ -105,7 +114,7 @@ GET /public/api/meetings/:id → Server returns 400 (ServiceValidationError)
 Client catchError: status 400 → router.navigate(['/meetings/not-found'])
 ```
 
-### Flow 5 — Authenticated organizer or invited user
+### Flow 5 — Authenticated organizer or invited user {#h_5e4025d39a}
 
 ```text
 User opens /meetings/:id (with or without ?password)
@@ -121,27 +130,27 @@ Join section: "Join Meeting" primary CTA (join URL pre-fetched via meetingServic
 Members drawer available if organizer || invited
 ```
 
-### Flow 6 — Past meeting (any viewer)
+### Flow 6 — Past meeting (any viewer) {#h_841eae1ca8}
 
 Past meeting IDs are either a plain numeric ID (fallback after upcoming returns 404) or a `{meetingId}-{timestamp}` format from the occurrence. Access is governed by `checkPastMeetingAccess` — see [backend doc](../backend/public-meetings.md) for the full `full_access` tier logic.
 
 ---
 
-## 🧱 Component Structure
+## 🧱 Component Structure {#h_775ba8c002}
 
-**Location:** `apps/lfx-one/src/app/modules/meetings/meeting-join/meeting-join.component.ts`
+**Location:**`apps/lfx-one/src/app/modules/meetings/meeting-join/meeting-join.component.ts`
 
 Key signals and their gating:
 
-| Signal           | Type                            | Gate                                                                                           |
-| ---------------- | ------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `meeting`        | `Signal<Meeting & { project }>` | `toSignal` of `getPublicMeeting` / `getPublicPastMeeting` fallback chain                       |
-| `authenticated`  | `WritableSignal<boolean>`       | set from `UserService`                                                                         |
-| `password`       | `WritableSignal<string\|null>`  | set from URL `?password` query param                                                           |
-| `attachments`    | `Signal<MeetingAttachment[]>`   | `initializeAttachments` — only fetches when `authenticated()`                                  |
-| `materialFiles`  | `Signal<MeetingAttachment[]>`   | filtered from `attachments`                                                                    |
-| `registrants`    | `Signal<MeetingRegistrant[]>`   | `initializeRegistrants` — requires `authenticated && (organizer\|\|invited) && !isPastMeeting` |
-| `fetchedJoinUrl` | `Signal<string\|undefined>`     | `initializeFetchedJoinUrl` — triggers on guest form submission                                 |
+| Signal | Type | Gate |
+| --- | --- | --- |
+| `meeting` | `Signal<Meeting & { project }>` | `toSignal` of `getPublicMeeting` / `getPublicPastMeeting` fallback chain |
+| `authenticated` | `WritableSignal<boolean>` | set from `UserService` |
+| `password` | `WritableSignal<string\|null>` | set from URL `?password` query param |
+| `attachments` | `Signal<MeetingAttachment[]>` | `initializeAttachments` — only fetches when `authenticated()` |
+| `materialFiles` | `Signal<MeetingAttachment[]>` | filtered from `attachments` |
+| `registrants` | `Signal<MeetingRegistrant[]>` | `initializeRegistrants` — requires `authenticated && (organizer\|\|invited) && !isPastMeeting` |
+| `fetchedJoinUrl` | `Signal<string\|undefined>` | `initializeFetchedJoinUrl` — triggers on guest form submission |
 
 **Template structure:**
 
@@ -155,26 +164,26 @@ Key signals and their gating:
 
 ---
 
-## 🛡 Server Contract
+## 🛡 Server Contract {#h_915e3d92ac}
 
-### GET `/public/api/meetings/:id`
+### GET /public/api/meetings/:id {#h_2769a1c0c3}
 
-**Location:** `apps/lfx-one/src/server/controllers/public-meeting.controller.ts` → `getMeetingById`
+**Location:**`apps/lfx-one/src/server/controllers/public-meeting.controller.ts` → `getMeetingById`
 
 - No authentication required from the caller.
 - **Public + non-restricted:** responds immediately with the full meeting object + slim project (name, slug, logo_url, uid, parent_uid). Password not checked.
 - **Private or restricted:** validates `?password` query param against `meeting.password` via `validatePassword` (`apps/lfx-one/src/server/utils/security.util.ts`). Missing or wrong password → HTTP 400 (`ServiceValidationError`).
 - Response always includes `meeting.password` — the client uses it to build copy-link and returnTo URLs.
 
-### POST `/public/api/meetings/:id/join-url`
+### POST /public/api/meetings/:id/join-url {#h_6346f6a8d1}
 
-**Location:** `PublicMeetingController.postMeetingJoinUrl`
+**Location:**`PublicMeetingController.postMeetingJoinUrl`
 
 - Validates password unconditionally for all visibilities.
 - Validates join-time window (`isWithinJoinWindow`).
-- For restricted meetings: `restrictedMeetingCheck` looks up the registrant by email then username. Returns the registrant's stored email for the upstream join-link call.
+- For restricted meetings: `restrictedMeetingCheck` looks up the registrant by email then username. Returns the registrant’s stored email for the upstream join-link call.
 - Returns `{ link: string }` — the Zoom join URL.
 
-### GET `/public/api/meetings/past/:id`
+### GET /public/api/meetings/past/:id {#h_3274a98a13}
 
 No password check. `checkPastMeetingAccess` gates full vs. basic field response. See [backend doc](../backend/public-meetings.md).

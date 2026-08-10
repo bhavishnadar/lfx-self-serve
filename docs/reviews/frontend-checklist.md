@@ -1,19 +1,28 @@
-# Frontend Review Checklist
+---
+title: Frontend Review Checklist
+description: ''
+published: true
+audience: everyone
+service_agent: disabled
+copilot: disabled
+sales_agent: disabled
+---
+# Frontend Review Checklist {#h_7dea0b6b16}
 
 Angular 20 frontend review standards. Each item includes severity and a brief violation/fix example.
 
 ---
 
-## 1. Component organization order (SHOULD FIX)
+## 1. Component organization order (SHOULD FIX) {#h_11ffc651f7}
 
 Components must follow the 11-section structure defined in `.claude/rules/component-organization.md` (Section 4). That rule file is canonical; do not maintain the list here.
 
-**Violation:** WritableSignals declared after constructor, or injections mixed with public fields.
+**Violation:** WritableSignals declared after constructor, or injections mixed with public fields.  
 **Fix:** Reorder to match the structure in `.claude/rules/component-organization.md`.
 
 ---
 
-## 2. PrimeNG wrapper strategy (SHOULD FIX)
+## 2. PrimeNG wrapper strategy (SHOULD FIX) {#h_99a75bd66c}
 
 No direct `p-*` components in feature module templates. Must use `lfx-*` wrappers.
 
@@ -33,7 +42,7 @@ Common wrappers: `lfx-button`, `lfx-table`, `lfx-tag`, `lfx-input-text`, `lfx-se
 
 ---
 
-## 3. No `<p-dialog>` (CRITICAL)
+## 3. No <p-dialog> (CRITICAL) {#h_816d5c5118}
 
 Must use `DialogService.open()` with dynamic components. Never use `<p-dialog>` in templates.
 
@@ -60,21 +69,21 @@ openEditDialog(): void {
 
 ---
 
-## 4. No template functions (SHOULD FIX)
+## 4. No template functions (SHOULD FIX) {#h_8219718e21}
 
 Only signal reads `()`, computed values, and pipes allowed in templates. No method calls that execute logic.
 
 **Violation:**
 
 ```html
-<span>{{ formatDate(item.date) }}</span>
+<span>#{{ formatDate(item.date) }}</span>
 <div [class]="getStatusClass(item.status)"></div>
 ```
 
 **Fix:**
 
 ```html
-<span>{{ item.date | date:'MMM d, y' }}</span>
+<span>#{{ item.date | date:'MMM d, y' }}</span>
 <div [class]="item.statusClass"></div>
 ```
 
@@ -82,7 +91,7 @@ Use pipes for formatting and computed signals for derived state.
 
 ---
 
-## 5. No effect() (SHOULD FIX)
+## 5. No effect() (SHOULD FIX) {#h_a0df23ddeb}
 
 Use `toObservable()` with RxJS pipes instead. Exception: simple logging/debugging only.
 
@@ -114,7 +123,7 @@ private initResults(): Signal<Item[]> {
 
 ---
 
-## 6. No bare .subscribe() (SHOULD FIX)
+## 6. No bare .subscribe() (SHOULD FIX) {#h_2f624b3323}
 
 Must use `takeUntilDestroyed()`, `take(1)`, `firstValueFrom`, or similar lifecycle management.
 
@@ -147,7 +156,7 @@ Note: `takeUntilDestroyed()` auto-injects `DestroyRef` when called in constructo
 
 ---
 
-## 7. Model signals for two-way binding (SHOULD FIX)
+## 7. Model signals for two-way binding (SHOULD FIX) {#h_958dcadf12}
 
 Use `model()` not `signal()` for properties needing `[( )]` two-way binding.
 
@@ -167,7 +176,7 @@ public visible = model(false);
 
 ---
 
-## 8. Tailwind spacing (SHOULD FIX)
+## 8. Tailwind spacing (SHOULD FIX) {#h_fc8e9b025c}
 
 Use `flex + flex-col + gap-*` instead of `space-y-*`. Prefer standard Tailwind spacing over arbitrary values. Use `[class.invisible]` instead of `@if` for small toggle elements.
 
@@ -189,7 +198,7 @@ Use `flex + flex-col + gap-*` instead of `space-y-*`. Prefer standard Tailwind s
 
 ---
 
-## 9. License headers (SHOULD FIX)
+## 9. License headers (SHOULD FIX) {#h_eebee07350}
 
 Required on all `.ts`, `.html`, `.scss` source files.
 
@@ -209,7 +218,7 @@ Required on all `.ts`, `.html`, `.scss` source files.
 
 ---
 
-## 10. data-testid attributes (SHOULD FIX)
+## 10. data-testid attributes (SHOULD FIX) {#h_59fa5aa54c}
 
 Required on interactive elements (buttons, inputs, links, dialogs). Convention: `[section]-[component]-[element]`.
 
@@ -227,7 +236,7 @@ Required on interactive elements (buttons, inputs, links, dialogs). Convention: 
 
 ---
 
-## 11. Direct imports (NIT)
+## 11. Direct imports (NIT) {#h_94fff32ed0}
 
 Standalone components must be imported directly from their file path, not from barrel index files. However, shared package types ARE imported via subpath entrypoints (`@lfx-one/shared/interfaces`, `@lfx-one/shared/constants`).
 
@@ -248,23 +257,23 @@ import { ProjectInterface } from '@lfx-one/shared/interfaces';
 
 ---
 
-## 12. Additional rules
+## 12. Additional rules {#h_b64134f35f}
 
-| Rule                                                                     | Severity   |
-| ------------------------------------------------------------------------ | ---------- |
-| No `console.log` — use `console.warn` or `console.error`                 | SHOULD FIX |
-| No nested ternaries                                                      | SHOULD FIX |
-| Selector prefix must be `lfx-`                                           | SHOULD FIX |
-| Use `inject()` for DI — never constructor-based injection                | SHOULD FIX |
-| Use `@if`/`@for` template syntax — not `*ngIf`/`*ngFor`                  | SHOULD FIX |
-| Use `ReactiveFormsModule` always — never `[(ngModel)]` for forms         | SHOULD FIX |
-| Use `yarn` — never `npm` or `npx` in scripts/docs/CI                     | SHOULD FIX |
+| Rule | Severity |
+| --- | --- |
+| No `console.log` — use `console.warn` or `console.error` | SHOULD FIX |
+| No nested ternaries | SHOULD FIX |
+| Selector prefix must be `lfx-` | SHOULD FIX |
+| Use `inject()` for DI — never constructor-based injection | SHOULD FIX |
+| Use `@if`/`@for` template syntax — not `*ngIf`/`*ngFor` | SHOULD FIX |
+| Use `ReactiveFormsModule` always — never `[(ngModel)]` for forms | SHOULD FIX |
+| Use `yarn` — never `npm` or `npx` in scripts/docs/CI | SHOULD FIX |
 | Signals cannot use RxJS pipes (TypeScript compile error — rarely manual) | SHOULD FIX |
-| Always use `templateUrl`, never inline `template: '…'` strings           | SHOULD FIX |
+| Always use `templateUrl`, never inline `template: '…'` strings | SHOULD FIX |
 
 ---
 
-## 13. Frontend service rules (SHOULD FIX)
+## 13. Frontend service rules (SHOULD FIX) {#h_4e11415d57}
 
 - Services use `@Injectable({ providedIn: 'root' })`
 - Use `inject(HttpClient)` for HTTP — never constructor injection
@@ -298,24 +307,24 @@ export class MyService {
 
 ---
 
-## 14. High-recurrence reviewer patterns
+## 14. High-recurrence reviewer patterns {#h_89bddc2e12}
 
-These 15 audits cover the patterns most commonly flagged by reviewers across 20+ LFX PRs. They are judgment-based — not auto-fixable. Scope to changed files only. Severity is the reviewer's reaction (CRITICAL = always flagged; DISCUSS = judgment call worth surfacing). Use these in addition to sections 1-13 above; some overlap is intentional (e.g., 14.1 echoes #2 with specific raw-element coverage).
+These 15 audits cover the patterns most commonly flagged by reviewers across 20+ LFX PRs. They are judgment-based — not auto-fixable. Scope to changed files only. Severity is the reviewer’s reaction (CRITICAL = always flagged; DISCUSS = judgment call worth surfacing). Use these in addition to sections 1-13 above; some overlap is intentional (e.g., 14.1 echoes #2 with specific raw-element coverage).
 
-### 14.1 Raw HTML form elements (CRITICAL)
+### 14.1 Raw HTML form elements (CRITICAL) {#h_4a0db8dd2f}
 
 In changed `.html` files, look for raw form elements that must use LFX wrappers:
 
-| Raw element                       | Required wrapper                                  |
-| --------------------------------- | ------------------------------------------------- |
-| `<input`                          | `lfx-input-text` (or other `lfx-input-*` variant) |
-| `<select`                         | `lfx-select`                                      |
-| `<textarea`                       | `lfx-textarea`                                    |
-| `<div` with `animate-pulse` class | `<p-skeleton>` from PrimeNG                       |
+| Raw element | Required wrapper |
+| --- | --- |
+| `<input` | `lfx-input-text` (or other `lfx-input-*` variant) |
+| `<select` | `lfx-select` |
+| `<textarea` | `lfx-textarea` |
+| `<div` with `animate-pulse` class | `<p-skeleton>` from PrimeNG |
 
 Exceptions: elements inside comments, or `<input type="hidden">`. Note: LFX wrappers require `FormGroup` + `FormControl` — `ngModel` is not supported.
 
-### 14.2 Dead code (CRITICAL for unused providers/imports/unbound outputs; DISCUSS for unused methods)
+### 14.2 Dead code (CRITICAL for unused providers/imports/unbound outputs; DISCUSS for unused methods) {#h_61dec7eaee}
 
 In changed `.ts` files:
 
@@ -326,14 +335,14 @@ In changed `.ts` files:
 
 In changed `.html` templates, look for unbound component outputs — a template uses a child component (e.g. `<lfx-votes-table>`) but does not bind its emitted outputs (`viewVote`, `rowClick`, `refresh`). Missing output bindings mean user interactions silently do nothing.
 
-### 14.3 Component responsibility (DISCUSS)
+### 14.3 Component responsibility (DISCUSS) {#h_d6474dbb40}
 
 In changed `*.component.ts` files, count `inject()` calls and constructor injections:
 
 - 4+ service injections → flag for discussion. Often means the component is doing too much.
-- Multiple independent edit workflows in a single component (separate forms that don't share state) → suggest extracting sub-components.
+- Multiple independent edit workflows in a single component (separate forms that don’t share state) → suggest extracting sub-components.
 
-### 14.4 Loading states (CRITICAL for showing `0` during load; DISCUSS for missing re-fetch reset)
+### 14.4 Loading states (CRITICAL for showing 0 during load; DISCUSS for missing re-fetch reset) {#h_4e02abe43d}
 
 In changed `.html` templates and `.ts` files:
 
@@ -344,7 +353,7 @@ In changed `.html` templates and `.ts` files:
 
 Every data display that starts empty and populates asynchronously needs an explicit loading branch showing `—`, `<p-skeleton>`, or equivalent.
 
-### 14.5 Type safety (CRITICAL for `!` in templates; DISCUSS for `!` in `.ts` and `||` vs `??`)
+### 14.5 Type safety (CRITICAL for ! in templates; DISCUSS for ! in .ts and || vs ??) {#h_28bf660540}
 
 In changed `.html` templates:
 
@@ -355,16 +364,16 @@ In changed `.ts` files:
 - Non-null assertions (`!`) — in `.ts` files, `!` is also used for definite assignment (`foo!: T`) and may already be runtime-guarded. Report for manual review only.
 - Falsy `||` vs nullish `??` — `value || null` treats `0`, `""`, and `false` as falsy, hiding valid zero counts (e.g. `total_members || null` hides `0` members). Use `??` to only coalesce on `null`/`undefined`.
 
-### 14.6 Error handling (CRITICAL for silent or unreachable `catchError`; DISCUSS for inconsistent fallbacks)
+### 14.6 Error handling (CRITICAL for silent or unreachable catchError; DISCUSS for inconsistent fallbacks) {#h_03dbef98cc}
 
 In changed `.ts` files:
 
 - Silent `catchError` — `catchError(() => of([]))` or `catchError(() => EMPTY)` without any logging before the fallback. Every `catchError` should log via `logger` or `console.error` at minimum. (See also section 13 — GET requests use `catchError(() => of(defaultValue))`; that pattern still requires logging.)
 - Duplicate/layered error handling — when a service method already has `catchError` returning a default (e.g. `of([])`), a component-level `catchError` on the same stream is unreachable dead code. Handle errors in one place.
 - Inconsistent fallback values — mixing `EMPTY` and `of([])` in the same service. Pick one pattern.
-- Removed error logging — check `git diff` for removed `console.error` or `logger.error` calls that weren't replaced.
+- Removed error logging — check `git diff` for removed `console.error` or `logger.error` calls that weren’t replaced.
 
-### 14.7 Signal pattern compliance (CRITICAL for `BehaviorSubject` misuse; DISCUSS for `ChangeDetectorRef` and `model()`)
+### 14.7 Signal pattern compliance (CRITICAL for BehaviorSubject misuse; DISCUSS for ChangeDetectorRef and model()) {#h_94c5fce8c3}
 
 In changed `*.component.ts` and `*.service.ts` files:
 
@@ -373,7 +382,7 @@ In changed `*.component.ts` and `*.service.ts` files:
 - `model()` for internal state — `model()` creates a two-way bindable input/output on the public API. For internal-only state (dialog visibility, drawer toggles not exposed to parents), use `signal()`. Only use `model()` when the parent component needs two-way binding (see also section 7).
 - Signals not initialized inline — per `component-organization.md`, simple `WritableSignal`s must be initialized directly (e.g. `loading = signal(false)`), not in the constructor.
 
-### 14.8 Upstream API alignment (CRITICAL for clearly wrong parameter names; DISCUSS for fields needing upstream verification)
+### 14.8 Upstream API alignment (CRITICAL for clearly wrong parameter names; DISCUSS for fields needing upstream verification) {#h_237547ca50}
 
 In changed `.ts` files containing API calls:
 
@@ -382,11 +391,11 @@ In changed `.ts` files containing API calls:
   - Votes/Surveys APIs use `page_size` for pagination.
   - Do not mix these up.
 - No invented fields — if the code references a field in an API response, verify it exists in the upstream contract.
-- No UI for non-existent backend fields — form fields or display elements bound to data the API doesn't actually return.
+- No UI for non-existent backend fields — form fields or display elements bound to data the API doesn’t actually return.
 
 If the upstream contract cannot be verified from the local codebase, flag for manual verification.
 
-### 14.9 PR description completeness (DISCUSS)
+### 14.9 PR description completeness (DISCUSS) {#h_2f371713bf}
 
 Check the git log and diff for changes that need explicit documentation in the PR description:
 
@@ -394,7 +403,7 @@ Check the git log and diff for changes that need explicit documentation in the P
 - Permission check changes (FGA checks, role guards, auth logic).
 - Error handling behavior changes (changed fallback values, modified retry logic, altered error messages).
 
-### 14.10 Accessibility (DISCUSS)
+### 14.10 Accessibility (DISCUSS) {#h_9750eb3e05}
 
 In changed `.html` templates:
 
@@ -403,20 +412,20 @@ In changed `.html` templates:
 - Focusable elements behind overlay/blur masks — use `[attr.tabindex]="-1"`, `inert`, or conditionally render.
 - Missing `aria-label` on icon-only buttons.
 
-### 14.11 Design token compliance (DISCUSS)
+### 14.11 Design token compliance (DISCUSS) {#h_a5b4cfdeef}
 
 In changed `.html` templates, look for hardcoded Tailwind color classes that should use LFX design tokens:
 
 - Hardcoded colors — `bg-blue-50`, `text-gray-300`, `border-blue-100`, etc. Check `tailwind.config.js` for the LFX custom color palette. Raw Tailwind defaults are not design tokens.
 
-### 14.12 N+1 API patterns (DISCUSS)
+### 14.12 N+1 API patterns (DISCUSS) {#h_85cdc30fa9}
 
 In changed `.ts` files:
 
 - Per-item fetches — `.map(item => this.http.get('/api/' + item.id))` or `forkJoin(items.map(...))` where a batch endpoint exists.
 - Backend equivalent: in Express controllers, `await` inside `for` / `forEach` / `.map()` loops calling `microserviceProxy.proxyRequest()`.
 
-### 14.13 Template / config completeness (CRITICAL for missing switch cases; DISCUSS for partial wiring)
+### 14.13 Template / config completeness (CRITICAL for missing switch cases; DISCUSS for partial wiring) {#h_75466cdfdf}
 
 In changed `.html` templates and `.component.ts` files:
 
@@ -424,7 +433,7 @@ In changed `.html` templates and `.component.ts` files:
 - `activeTab` not constrained to visible set — if tabs are conditionally visible, ensure `activeTab` resets to a valid tab when the visible set changes.
 - Partial feature wiring — form controls, outputs, or config entries added but not fully connected.
 
-### 14.14 Stale data during navigation (DISCUSS)
+### 14.14 Stale data during navigation (DISCUSS) {#h_0afbb24608}
 
 In changed `*.component.ts` files:
 
@@ -432,17 +441,17 @@ In changed `*.component.ts` files:
 - Early returns that skip state reset — guard clauses that exit before resetting `loading` or `saving` signals, leaving the UI stuck.
 - `track $index` in `@for` loops — causes unnecessary DOM churn when items reorder. Prefer `track item.uid` or a stable identifier.
 
-### 14.15 Visitor / permission gating (CRITICAL for content flashing during role loading; DISCUSS for blur bypass)
+### 14.15 Visitor / permission gating (CRITICAL for content flashing during role loading; DISCUSS for blur bypass) {#h_7cc85d3e6c}
 
 In changed `.html` templates:
 
 - Content visible during role loading — `@if (!isVisitor())` evaluates to `true` while `myRoleLoading()` is still `true` (because `isVisitor()` defaults to `false`). Fix: add `!myRoleLoading()` to the guard.
-- Visitor blur bypass — blur overlays that don't prevent keyboard / screen-reader access (see also 14.10).
+- Visitor blur bypass — blur overlays that don’t prevent keyboard / screen-reader access (see also 14.10).
 - Permission changes not documented — if the diff adds/removes/changes `canEdit()`, `isVisitor()`, `hasPMOAccess()` checks, flag for PR description.
 
 ---
 
-## DO NOT FLAG
+## DO NOT FLAG {#h_f87af19526}
 
 The following are **not violations** in this codebase:
 
