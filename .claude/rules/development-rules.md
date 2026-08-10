@@ -1,12 +1,16 @@
 ---
-description: General development rules — shared package conventions, license headers, testing, formatting, layout patterns
-paths:
-  - '*'
+title: Development Rules
+description: General development rules — shared package conventions, license headers,
+  testing, formatting, layout patterns
+published: true
+audience: everyone
+service_agent: disabled
+copilot: disabled
+sales_agent: disabled
 ---
+# Development Rules {#h_3a5d4f25f6}
 
-# Development Rules
-
-## Starting New Work
+## Starting New Work {#h_2f70b4316c}
 
 Before starting any new feature or task, always start from the latest `main`:
 
@@ -16,29 +20,29 @@ git pull
 git checkout -b <type>/LFXV2-<ticket-number>
 ```
 
-If you already have a working branch, ensure it's rebased on the latest `main` before proceeding.
+If you already have a working branch, ensure it’s rebased on the latest `main` before proceeding.
 
-## Shared Package
+## Shared Package {#h_945cfb9578}
 
 - All shared types, interfaces, and constants are centralized in `@lfx-one/shared` package
 - Use TypeScript interfaces instead of union types for better maintainability
 - Shared package uses direct source imports during development for hot reloading
 - All interfaces, reusable constants, and enums should live in the shared package
 
-## AI Service
+## AI Service {#h_81b7478c13}
 
 - **AI Service Integration**: Claude Sonnet 4 model via LiteLLM proxy for AI generation features (meeting agendas and newsletter content)
 - **AI Environment Variables**: `AI_PROXY_URL` and `AI_API_KEY` required for AI functionality
 - **M2M Environment Variables**: `M2M_AUTH_CLIENT_ID`, `M2M_AUTH_CLIENT_SECRET` for machine-to-machine auth
 
-## Authentication: User Tokens vs M2M Tokens
+## Authentication: User Tokens vs M2M Tokens {#h_5e03aa6601}
 
-**Default: Prefer user bearer tokens.** The vast majority of endpoints must use the authenticated user's bearer token (`req.bearerToken` from the OIDC session). This is the normal auth flow — do NOT reach for M2M tokens unless you are in a public endpoint context or performing an explicit privileged upstream call that cannot be made with a user token.
+**Default: Prefer user bearer tokens.** The vast majority of endpoints must use the authenticated user’s bearer token (`req.bearerToken` from the OIDC session). This is the normal auth flow — do NOT reach for M2M tokens unless you are in a public endpoint context or performing an explicit privileged upstream call that cannot be made with a user token.
 
 **M2M tokens represent the application, not a user.** They should be used only for:
 
 - **Public-facing endpoints where no user session exists** (e.g. public meeting pages or public meeting registration)
-- **Explicit privileged upstream calls** from an authenticated route, _after_ the route has validated the user's access/authorization in-app, and only for the specific upstream request that requires application-level credentials (e.g. certain meeting registrant or invitation checks)
+- **Explicit privileged upstream calls** from an authenticated route, _after_ the route has validated the user’s access/authorization in-app, and only for the specific upstream request that requires application-level credentials (e.g. certain meeting registrant or invitation checks)
 
 In the authenticated-route case, always:
 
@@ -48,25 +52,25 @@ In the authenticated-route case, always:
 
 **Do NOT use M2M tokens when:**
 
-- Replacing the user's identity or permissions for normal in-app operations
+- Replacing the user’s identity or permissions for normal in-app operations
 - Building a new protected API endpoint (`/api/...`) where user identity and permissions should drive behavior
-- Skipping or weakening per-user authorization checks because "the service has M2M access"
+- Skipping or weakening per-user authorization checks because “the service has M2M access”
 - Attributing user actions in a way that cannot be tied back to the initiating user in audit logs
 
 **Why this matters:** M2M tokens lose all user identity, permissions, and audit trail. Misusing them (for example, instead of user tokens for normal authenticated flows, or without restoring the original token context) means the backend cannot reliably enforce per-user authorization, and audit logs cannot attribute actions to the correct user.
 
-## External Microservice Repos
+## External Microservice Repos {#h_b3a38ca85b}
 
 When building or modifying API integrations, always check the upstream microservice repo to verify the actual API contract before writing proxy calls or defining interfaces.
 
-See the `/lfx` skill's `references/repo-map.md` for the upstream microservice repo list (each entry includes the owning repo path, ownership scope, and default peers).
+See the `/lfx` skill’s `references/repo-map.md` for the upstream microservice repo list (each entry includes the owning repo path, ownership scope, and default peers).
 
 - These are Go microservices using the Goa framework, API contracts are in `design/` (Goa DSL) and `gen/http/` (generated OpenAPI specs)
 - To check the API contract, read the OpenAPI spec: `gh api repos/linuxfoundation/<repo>/contents/gen/http/openapi3.yaml --jq '.content' | base64 -d`
 - To browse the Goa DSL definitions: `gh api repos/linuxfoundation/<repo>/contents/design --jq '.[].name'`
 - The LFX One backend is a thin proxy layer, request/response shapes must match upstream
 
-## Code Quality
+## Code Quality {#h_69e92505d3}
 
 - **License headers are required on all source files** — run `./check-headers.sh` to verify
 - **Pre-commit hooks enforce license headers** — commits will fail without proper headers
@@ -76,7 +80,7 @@ See the `/lfx` skill's `references/repo-map.md` for the upstream microservice re
 - Do not nest ternary expressions
 - Always use `flex + flex-col + gap-*` instead of `space-y-*`
 
-## Testing
+## Testing {#h_e5abd3e73e}
 
 - **E2E tests use dual architecture** — both content-based (`*.spec.ts`) and structural (`*-robust.spec.ts`) tests
 - **Always add `data-testid` attributes** when creating new components for reliable test targeting
@@ -85,22 +89,22 @@ See the `/lfx` skill's `references/repo-map.md` for the upstream microservice re
 - **Test responsive behavior** — validate mobile, tablet, and desktop viewports appropriately
 - When running tests to validate UI tests, use `reporter=list`
 
-## Documentation Maintenance
+## Documentation Maintenance {#h_fa5cdfdaa4}
 
 When editing files in `docs/`:
 
 - **Keep all explanations** — code examples, pattern demonstrations, config snippets, checklists, implementation steps, and cross-references are explanations, not clutter
-- **Remove exhaustive per-item listings** — if the same pattern is repeated for every instance (e.g., listing every wrapper component's API individually), keep one representative example and summarize the rest
+- **Remove exhaustive per-item listings** — if the same pattern is repeated for every instance (e.g., listing every wrapper component’s API individually), keep one representative example and summarize the rest
 - **Remove true duplicates** — if the same code block or configuration appears twice in a file, keep the more detailed version
-- **Replace stale status trackers** — "Implemented / Not Implemented" checklists go stale; replace with a concise summary of what's implemented
-- **Remove aspirational schedules** — "Weekly/Monthly/Quarterly" maintenance schedules that aren't enforced by code don't belong in architecture docs
-- **Remove stale version footers** — "Last Updated" dates go stale silently
+- **Replace stale status trackers** — “Implemented / Not Implemented” checklists go stale; replace with a concise summary of what’s implemented
+- **Remove aspirational schedules** — “Weekly/Monthly/Quarterly” maintenance schedules that aren’t enforced by code don’t belong in architecture docs
+- **Remove stale version footers** — “Last Updated” dates go stale silently
 - **Keep related documentation and external resource links** — cross-references help readers navigate the docs
 - **Keep examples** — real-world examples are explanations, even if they demonstrate similar patterns; they show different use cases
 - **Keep ops debugging commands only if architecture-relevant** — kubectl/snowsql commands belong in runbooks, not architecture docs
-- **Remove specific benchmark numbers** — values like "Current: ~1.5MB ✅" go stale and are hard to maintain
+- **Remove specific benchmark numbers** — values like “Current: ~1.5MB ✅” go stale and are hard to maintain
 
-## JIRA
+## JIRA {#h_a9373f4de8}
 
 - The JIRA project key for this is `LFXV2`. All tickets associated to this repo should generally be in there.
 - JIRA sprint field is `customfield_10020`. When creating tickets, assign to the current user and current sprint.
