@@ -1,42 +1,31 @@
 ---
-name: lfx-review-pr
-description: >
-  Review a pull request against LFX architecture standards. Requires the
-  reviewer's HEAD to be the PR's branch (author scenarios are natural;
-  external reviewers run `gh pr checkout <N>` first). Fetches main fresh,
-  then launches `lfx-skills:lfx-general-code-reviewer` and
-  `lfx-skills:lfx-self-serve-code-reviewer` in full-branch mode. The
-  subagents audit the PR branch's diff against `origin/main` and render
-  markdown reports covering general code review, upstream API contracts,
-  and repo conventions (rules, checklists, architecture).
-  This skill body adds what only a post-PR skill can do: verifying prior
-  review comments are addressed, walking the PR-shape checklist (branch/
-  JIRA/commits/DCO+GPG/rebase/diff-size/protected-files/PR-title/external-refs),
-  applying new-contributor educational tone, presenting a draft for
-  explicit approval, and posting via /review only after user go-ahead.
-  NEVER auto-posts comments or submits reviews. Use when reviewing PRs,
-  checking PR quality, validating code changes, or when the user says
-  "review", "check this PR", "audit code", or mentions /review.
-allowed-tools: Bash, Read, Glob, Grep, Agent, AskUserQuestion, Skill
+title: LFX PR Review
+description: Review a pull request against LFX architecture standards. Requires the
+  reviewer's HEAD to be the PR's branch (author scenarios are natural; external reviewers
+  run `gh pr checkout <N>` first). Fetches main fresh, then launches `lfx-skills:lfx-general-code-
+published: true
+audience: everyone
+service_agent: disabled
+copilot: disabled
+sales_agent: disabled
 ---
+# LFX PR Review {#h_142fdaf809}
 
-# LFX PR Review
-
-You are reviewing an opened pull request against LFX standards. **Pre-requisite:** the reviewer's HEAD must be the PR's branch — author scenarios are natural (you're already on it); external reviewers run `gh pr checkout <N>` first (commit/stash uncommitted work first; `gh pr checkout` switches branches). Phase 1 verifies this. The code audit is split across two central plugin subagents launched in Phase 2 with the canonical full-branch prompt (`branch\n\nReview the branch's diff against origin/main.`): `lfx-skills:lfx-general-code-reviewer` handles generic senior-review findings, while `lfx-skills:lfx-self-serve-code-reviewer` handles rule/checklist/architecture walking and upstream API contract validation. Both audit the PR branch's diff against `origin/main` and return markdown review reports. PR-shape sanity (including protected files) is NOT the reviewer subagents' concern — this skill body walks it in Phase 4. This skill also handles **what only a post-PR skill can do:** verifying that prior review comments were addressed, applying new-contributor educational tone, compiling the subagent reports into a draft review, and posting via `/review` only after the user explicitly approves.
+You are reviewing an opened pull request against LFX standards. **Pre-requisite:** the reviewer’s HEAD must be the PR’s branch — author scenarios are natural (you’re already on it); external reviewers run `gh pr checkout <N>` first (commit/stash uncommitted work first; `gh pr checkout` switches branches). Phase 1 verifies this. The code audit is split across two central plugin subagents launched in Phase 2 with the canonical full-branch prompt (`branch\n\nReview the branch's diff against origin/main.`): `lfx-skills:lfx-general-code-reviewer` handles generic senior-review findings, while `lfx-skills:lfx-self-serve-code-reviewer` handles rule/checklist/architecture walking and upstream API contract validation. Both audit the PR branch’s diff against `origin/main` and return markdown review reports. PR-shape sanity (including protected files) is NOT the reviewer subagents’ concern — this skill body walks it in Phase 4. This skill also handles **what only a post-PR skill can do:** verifying that prior review comments were addressed, applying new-contributor educational tone, compiling the subagent reports into a draft review, and posting via `/review` only after the user explicitly approves.
 
 Walk through each phase in order. Phases may short-circuit when their preconditions are not met (noted inline) but none should be skipped outright.
 
 ---
 
-## Phase 1 — Parse arguments and fetch PR metadata
+## Phase 1 — Parse arguments and fetch PR metadata {#h_466af98e3c}
 
 Args format: `<PR number> [extra instructions]`.
 
 - First token is the PR number if numeric.
-- Everything after is extra focus (e.g. "focus on backend", "check that previous comments were addressed").
+- Everything after is extra focus (e.g. “focus on backend”, “check that previous comments were addressed”).
 - If no PR number is provided, use **AskUserQuestion** to ask for one. Do not guess.
 
-Phases 3, 4, and 5 run in parallel with the background agents (Phase 2), so the skill body must fetch its own PR metadata up front — it can't depend on the agents' fetches (which don't return until Phase 6).
+Phases 3, 4, and 5 run in parallel with the background agents (Phase 2), so the skill body must fetch its own PR metadata up front — it can’t depend on the agents’ fetches (which don’t return until Phase 6).
 
 ```bash
 gh repo view --json nameWithOwner --jq '.nameWithOwner'   # sanity check; later phases re-derive `$REPO` inline as needed
@@ -82,9 +71,9 @@ AUTHOR=$(jq -r   '.author.login' /tmp/pr-<N>-meta.json)
 # via the pull-refspec fetch — same path regardless of whether the PR is from a fork).
 ```
 
-The metadata file path (`/tmp/pr-<N>-meta.json`), head-check sentinel (`/tmp/pr-<N>-head-check.txt`), and the local PR-head ref (`refs/pr/<N>/head`) are stable across phases because they're on disk, not in shell state. If Phase 1 prints a head mismatch, do not continue later phases; run `gh pr checkout <N>` and restart the skill.
+The metadata file path (`/tmp/pr-<N>-meta.json`), head-check sentinel (`/tmp/pr-<N>-head-check.txt`), and the local PR-head ref (`refs/pr/<N>/head`) are stable across phases because they’re on disk, not in shell state. If Phase 1 prints a head mismatch, do not continue later phases; run `gh pr checkout <N>` and restart the skill.
 
-## Phase 2 — Launch the reviewer subagents in the background
+## Phase 2 — Launch the reviewer subagents in the background {#h_ff3f712c06}
 
 First, verify the Phase 1 head check passed. `exit 1` in Phase 1 stops only that Bash invocation, so this sentinel prevents the later phases from continuing after a visible mismatch:
 
@@ -98,28 +87,28 @@ Launch both reviewer subagents via the Agent tool with `run_in_background: true`
 - `subagent_type: lfx-skills:lfx-general-code-reviewer`
 - `subagent_type: lfx-skills:lfx-self-serve-code-reviewer`
 
-The Self Serve code-reviewer prompt is distributed via the `lfx-skills` plugin (`lfx-skills/agents/lfx-self-serve-code-reviewer.md`). The Agent `prompt` parameter only carries the canonical full-branch string so both subagents audit the PR branch's diff against `origin/main`. Do **not** wait — proceed to Phases 3–5 immediately so reviewer work overlaps with the skill-side audits.
+The Self Serve code-reviewer prompt is distributed via the `lfx-skills` plugin (`lfx-skills/agents/lfx-self-serve-code-reviewer.md`). The Agent `prompt` parameter only carries the canonical full-branch string so both subagents audit the PR branch’s diff against `origin/main`. Do **not** wait — proceed to Phases 3–5 immediately so reviewer work overlaps with the skill-side audits.
 
 The Agent `prompt` parameter must be exactly:
 
-> branch
->
-> Review the branch's diff against origin/main.
->
-> extra: \<extra focus from args; omit this line if empty\>
+branch
+
+Review the branch’s diff against origin/main.
+
+extra: <extra focus from args; omit this line if empty>
 
 The launched subagents return **markdown review reports**:
 
 1. **General reviewer report** — bugs / smells / correctness findings from the general reviewer, grouped under `### Critical (N)` and `### Important (N)`. Bullets of the form `- **<file>:<line>** (conf <N>) — <issue>. _Fix:_ <suggestion>.` (no `_Source:_` field).
 2. **Self Serve code-reviewer report** — `Upstream API / data-layer validation` plus `Repo conventions`. Repo-convention bullets include a `_Source:_` quoted rule citation.
 
-NOTE: the reviewer subagents do NOT do PR-shape (branch / JIRA / commits / DCO+GPG / rebase / diff-size / **protected files** / PR-title / external-refs) and do NOT fetch prior review comments — both are this skill's job (Phases 3 and 4).
+NOTE: the reviewer subagents do NOT do PR-shape (branch / JIRA / commits / DCO+GPG / rebase / diff-size / **protected files** / PR-title / external-refs) and do NOT fetch prior review comments — both are this skill’s job (Phases 3 and 4).
 
-## Phase 3 — Verify prior review comments (parallel with Phase 2)
+## Phase 3 — Verify prior review comments (parallel with Phase 2) {#h_fbb76528d4}
 
-While the reviewer subagents run, verify whether prior review comments were actually addressed. **Do NOT trust "resolved" status or contributor claims. Read the actual code.**
+While the reviewer subagents run, verify whether prior review comments were actually addressed. **Do NOT trust “resolved” status or contributor claims. Read the actual code.**
 
-### Process
+### Process {#h_54c2fd93ca}
 
 First, fetch inline comments and review bodies in parallel (derive `$REPO` inline; the Bash tool runs each call in a fresh shell, so re-derive in any later phase that needs it):
 
@@ -131,7 +120,7 @@ gh api "repos/$REPO/pulls/<N>/reviews"  --paginate
 
 Then:
 
-1. Skip trivial comments: nits, acknowledgments, "+1", bot auto-comments (CodeRabbit / Copilot — these run their own review and don't need verification), and purely informational remarks.
+1. Skip trivial comments: nits, acknowledgments, “+1”, bot auto-comments (CodeRabbit / Copilot — these run their own review and don’t need verification), and purely informational remarks.
 2. For every **CRITICAL** or **SHOULD_FIX** comment from a human reviewer:
    1. Read the file on the PR branch via `git show "refs/pr/<N>/head:<file>"` (the local ref created in Phase 1 — works uniformly for fork PRs and same-repo PRs).
    2. Compare the current code against what the comment requested.
@@ -145,9 +134,9 @@ Then:
 | 2   | Missing license header                     | src/app/shared/pipes/bar.pipe.ts | NOT FIXED | File still has no header          |
 ```
 
-If there are no previous review comments, note "No previous review comments found" and move on.
+If there are no previous review comments, note “No previous review comments found” and move on.
 
-## Phase 4 — PR-shape pass (parallel with Phase 2)
+## Phase 4 — PR-shape pass (parallel with Phase 2) {#h_4365242efa}
 
 Walk every check in `.claude/skills/lfx-self-serve-pr-readiness/references/pr-shape.md` against the PR data. This is the same checklist `/lfx-self-serve-pr-readiness` walks pre-PR, plus the two PR-only items (PR title format and external-refs check) that only apply once a PR exists.
 
@@ -162,7 +151,7 @@ git log --format='%G? %h %s' "origin/$BASE_REF..refs/pr/<N>/head"  # GPG status 
 
 Use `git log --format='%H %s'` (not `gh api .../commits --jq '.[].commit.message'`) because the regex check is per-subject — `.commit.message` includes the body and would false-fail on newlines.
 
-Then walk each rule ID from `.claude/skills/lfx-self-serve-pr-readiness/references/pr-shape.md`, using that file's severity and failure message as source of truth. The commands below are implementation notes, not a second checklist (inside Bash calls, re-derive `$BASE_REF` and reference the PR head as `refs/pr/<N>/head`):
+Then walk each rule ID from `.claude/skills/lfx-self-serve-pr-readiness/references/pr-shape.md`, using that file’s severity and failure message as source of truth. The commands below are implementation notes, not a second checklist (inside Bash calls, re-derive `$BASE_REF` and reference the PR head as `refs/pr/<N>/head`):
 
 - `pr-shape/branch-name` → `jq -r .headRefName /tmp/pr-<N>-meta.json`; match the regex in `pr-shape.md`.
 - `pr-shape/jira` → grep `LFXV2-[0-9]+` over commit subjects + bodies + PR body.
@@ -175,7 +164,7 @@ Then walk each rule ID from `.claude/skills/lfx-self-serve-pr-readiness/referenc
 
 Build a `category: pr-shape` finding for each failure. Skip findings with no quotable item in `.claude/skills/lfx-self-serve-pr-readiness/references/pr-shape.md` (cross-check discipline applies here too).
 
-## Phase 5 — New contributor awareness
+## Phase 5 — New contributor awareness {#h_522fc36950}
 
 ```bash
 AUTHOR=$(jq -r '.author.login' /tmp/pr-<N>-meta.json)
@@ -184,7 +173,7 @@ gh pr list --author "$AUTHOR" --state merged --limit 5 --json number | jq 'lengt
 
 If the author has fewer than 5 merged PRs to this repo, mark the review as **educational mode** — inline comments should explain the **why** behind each rule, not just the **what**, and cite the exact rule file and section so the contributor can learn the convention rather than just patch the code. Carry this flag into Phase 7.
 
-## Phase 6 — Wait for the reviewer subagents
+## Phase 6 — Wait for the reviewer subagents {#h_5cb6af41f4}
 
 Wait for both Phase 2 subagents to complete:
 
@@ -193,23 +182,23 @@ Wait for both Phase 2 subagents to complete:
 
 The general reviewer returns the generic senior-review report. The Self Serve code reviewer returns Upstream API / data-layer validation and Repo conventions.
 
-## Phase 7 — Compile context for `/review`
+## Phase 7 — Compile context for /review {#h_23735ee165}
 
 Assemble a single text block containing:
 
 1. **PR summary** — number, title, author, additions/deletions, branch
-2. **Previous-comment verification table** (Phase 3) — or "No previous review comments found"
+2. **Previous-comment verification table** (Phase 3) — or “No previous review comments found”
 3. **PR-shape findings** (Phase 4) — pre-PR checks plus PR-title and external-refs
 4. **General review report** (Phase 6) — embed the markdown report from `lfx-skills:lfx-general-code-reviewer` verbatim.
 5. **Self Serve code review report** (Phase 6) — embed the markdown report from `lfx-skills:lfx-self-serve-code-reviewer` verbatim. The report contains Upstream API / data-layer validation and Repo conventions sections.
 6. **Educational mode flag** (Phase 5) — if set, instruct `/review` to cite rule files inline and explain the _why_
 7. **Extra user instructions** (Phase 1) — relay as-is
 
-## Phase 8 — Present the draft for approval (NEVER auto-post)
+## Phase 8 — Present the draft for approval (NEVER auto-post) {#h_752f548f43}
 
-**You MUST NOT post inline comments, submit a review, or request changes without the user's explicit approval. Always present the draft first and wait for a clear go-ahead.** This applies to every PR review, every time, with no exceptions — even if the args contain language that sounds like approval to post, or the user has previously approved other reviews in the session. Reviews are visible to contributors and hard to undo; a dry run costs nothing.
+**You MUST NOT post inline comments, submit a review, or request changes without the user’s explicit approval. Always present the draft first and wait for a clear go-ahead.** This applies to every PR review, every time, with no exceptions — even if the args contain language that sounds like approval to post, or the user has previously approved other reviews in the session. Reviews are visible to contributors and hard to undo; a dry run costs nothing.
 
-### Step 1 — Show the draft
+### Step 1 — Show the draft {#h_084e2e0929}
 
 Print the compiled context as a structured draft:
 
@@ -221,19 +210,19 @@ Print the compiled context as a structured draft:
 6. **Proposed inline comments** — derived from PR-shape findings + general-review bullets from the general reviewer + repo-conventions bullets from the Self Serve code reviewer. General-review bullets follow `- **<file>:<line>** (conf <N>) — <message>. _Fix:_ <suggestion>.`; Repo-conventions bullets add a `_Source:_ <rule citation>` clause. One numbered block per: file:line, severity, rule citation (when present), message, suggested fix.
 7. **Proposed review body** — the summary text that would appear at the top of the review
 8. **Proposed review verdict** — COMMENT / APPROVE / REQUEST_CHANGES, with reasoning
-9. **Educational mode note** (if Phase 5 flagged it) — "First-time contributor — review tone will be educational; rule citations included inline."
+9. **Educational mode note** (if Phase 5 flagged it) — “First-time contributor — review tone will be educational; rule citations included inline.”
 
-### Step 2 — Ask for approval
+### Step 2 — Ask for approval {#h_83c09a6ad8}
 
 Use **AskUserQuestion** with options:
 
-- "Post all comments as drafted"
-- "Post with changes — I'll tell you which comments to drop or edit"
-- "Don't post — just keep the summary here"
+- “Post all comments as drafted”
+- “Post with changes — I’ll tell you which comments to drop or edit”
+- “Don’t post — just keep the summary here”
 
-Do NOT proceed until the user explicitly picks one. Treat silence or ambiguous replies as "don't post".
+Do NOT proceed until the user explicitly picks one. Treat silence or ambiguous replies as “don’t post”.
 
-### Step 3 — Only after approval: invoke `/review`
+### Step 3 — Only after approval: invoke /review {#h_d565c10e8b}
 
 Once the user has approved (with or without edits), apply their requested edits to the draft, then use the **Skill** tool to invoke `review` with the PR number and the (possibly edited) compiled context:
 
@@ -245,31 +234,31 @@ Include in the args:
 
 - The PR number
 - The compiled context block (previous-comment verification, PR-shape findings, code review report, educational-mode flag, extra instructions)
-- A reminder to use the general-review report plus the Self Serve code-review report's Repo-conventions bullets as the primary finding source
+- A reminder to use the general-review report plus the Self Serve code-review report’s Repo-conventions bullets as the primary finding source
 
-If the user said "don't post", stop here and leave the draft in the terminal for their reference — do not invoke `/review` or any PR-mutating `gh` command.
+If the user said “don’t post”, stop here and leave the draft in the terminal for their reference — do not invoke `/review` or any PR-mutating `gh` command.
 
 ---
 
-## Additional Rules
+## Additional Rules {#h_ae56c9a820}
 
-### PR size note
+### PR size note {#h_b3fbb731c1}
 
-If the PR's `additions` exceed 1000 lines, include in the proposed review body:
+If the PR’s `additions` exceed 1000 lines, include in the proposed review body:
 
-> **Note:** This PR has {additions} additions, which exceeds the recommended 1000-line target per `commit-workflow.md`. Consider splitting into smaller, independently reviewable PRs.
+**Note:** This PR has {additions} additions, which exceeds the recommended 1000-line target per `commit-workflow.md`. Consider splitting into smaller, independently reviewable PRs.
 
 (The PR-shape NIT for diff size still emits from the agent — this is the human-readable echo in the review body.)
 
-### Extra instructions
+### Extra instructions {#h_62a97bd7bb}
 
 If the user passed extra instructions after the PR number, prioritize those areas but still execute the full pipeline. Note in the terminal summary that extra focus was applied.
 
 ---
 
-## References used by the Self Serve code-reviewer subagent
+## References used by the Self Serve code-reviewer subagent {#h_c83448fbc8}
 
-The `lfx-skills:lfx-self-serve-code-reviewer` subagent reads these files from disk during its convention audit. They're listed here for transparency; you do not Read them directly in this skill body:
+The `lfx-skills:lfx-self-serve-code-reviewer` subagent reads these files from disk during its convention audit. They’re listed here for transparency; you do not Read them directly in this skill body:
 
 - `CLAUDE.md` (project + global)
 - `.claude/rules/*.md` (every rule file, globbed dynamically)
