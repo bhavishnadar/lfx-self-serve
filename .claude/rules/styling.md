@@ -1,14 +1,16 @@
 ---
-description: Styling and brand-color rules — lfxColors scales, Tailwind config, no hard-coded hex
-paths:
-  - '**/*.html'
-  - '**/*.scss'
-  - '**/*.component.ts'
+title: Styling
+description: Styling and brand-color rules — lfxColors scales, Tailwind config, no
+  hard-coded hex
+published: true
+audience: everyone
+service_agent: disabled
+copilot: disabled
+sales_agent: disabled
 ---
+# Styling {#h_acc5be69b9}
 
-# Styling
-
-## Brand colors
+## Brand colors {#h_760f6ec9c3}
 
 Brand palette lives in `@linuxfoundation/lfx-ui-core`, exported via `packages/shared/src/constants/colors.constants.ts` as `lfxColors`. Tailwind picks scales up automatically via `apps/lfx-one/tailwind.config.js` (there is no root-level Tailwind config).
 
@@ -23,12 +25,12 @@ Available scales:
 
 **Never hard-code hex values.** Reference scale names so brand updates propagate without code changes.
 
-## Layout primitives
+## Layout primitives {#h_aff42664a7}
 
 - Use `flex + flex-col + gap-*` for vertical stacking, never `space-y-*`
 - Never nest ternary expressions inside templates — extract a computed or pipe instead
 
-## Tailwind & PrimeNG wrappers
+## Tailwind & PrimeNG wrappers {#h_aca3359ca6}
 
 - Tailwind first; reach for custom SCSS only for PrimeNG overrides, complex animations, or pseudo-elements
-- All PrimeNG components are accessed through LFX wrapper components in `shared/components/` — don't reach for raw `<p-*>` components directly in feature module templates if a wrapper exists
+- All PrimeNG components are accessed through LFX wrapper components in `shared/components/` — don’t reach for raw `<p-*>` components directly in feature module templates if a wrapper exists
