@@ -1,33 +1,32 @@
 ---
-description: Commit conventions, branch naming, PR format, PR size guidelines, sign-off + GPG signing, and JIRA tracking workflow
-paths:
-  - '*'
+title: Commit &amp; PR Workflow
+description: Commit conventions, branch naming, PR format, PR size guidelines, sign-off
+  + GPG signing, and JIRA tracking workflow
+published: true
+audience: everyone
+service_agent: disabled
+copilot: disabled
+sales_agent: disabled
 ---
+# Commit & PR Workflow {#h_7f2821397f}
 
-# Commit & PR Workflow
-
-## Commit Conventions
+## Commit Conventions {#h_f8b5b231e0}
 
 - Follow Angular commit conventions: `type(scope): description`
 - Valid types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `revert` — `chore` is **not** accepted (commitlint uses `@commitlint/config-angular`; use the closest specific type instead: `build` for deps/tooling, `ci` for pipelines, `refactor` for cleanup, `docs` for doc-only changes)
 - Scope should be lowercase and describe the affected area (e.g., `auth`, `ui`, `api`, `docs`) following Angular scope conventions
-- Use present tense, imperative mood: "add feature" not "added feature"
+- Use present tense, imperative mood: “add feature” not “added feature”
 - **No Claude co-author trailers** — do NOT append `Co-Authored-By: Claude ...` (or any Claude variant) to commit messages. Repo policy treats authorship as human-only; AI-assistance is implicit in the workflow and does not get a Git trailer.
 - Examples:
   - `feat(auth): add OAuth2 integration`
   - `fix(ui): resolve mobile button alignment`
 
-## Commit Signing
+## Commit Signing {#h_2c9ed474df}
 
 All commits must be both DCO-signed and GPG-signed:
 
 - **DCO sign-off (`--signoff`)** — required by repo policy; validated by the Probot DCO check in CI. The `Signed-off-by: Name <email>` trailer is appended automatically when you pass `--signoff` (or `-s`).
 - **GPG signature (`-S`)** — required by repo policy; commits must have a valid GPG signature attached. Configure a signing key once and Git will pick it up for every commit:
-
-  ```bash
-  git config --global user.signingkey <KEY_ID>
-  git config --global commit.gpgsign true
-  ```
 
 Standard commit command:
 
@@ -35,33 +34,33 @@ Standard commit command:
 git commit --signoff -S -m "<type>(<scope>): <subject>"
 ```
 
-If signing fails, fix the underlying issue — do not push unsigned commits. To verify signature status on a branch's commits:
+If signing fails, fix the underlying issue — do not push unsigned commits. To verify signature status on a branch’s commits:
 
 ```bash
 git log --format='%G? %h %s' origin/main..HEAD
 ```
 
-Acceptable `%G?` codes: `G` (good signature) or `U` (good signature, signing key isn't in your local trust db — fine for policy purposes). Codes `N` (no signature), `B` (bad signature), or `E` (cannot check — e.g., missing public key locally) need investigation. Note that the authoritative GPG check is GitHub's **Verified** badge on each commit after push — if your signing key isn't registered with GitHub, the local check can pass while GitHub still marks the commit as unverified.
+Acceptable `%G?` codes: `G` (good signature) or `U` (good signature, signing key isn’t in your local trust db — fine for policy purposes). Codes `N` (no signature), `B` (bad signature), or `E` (cannot check — e.g., missing public key locally) need investigation. Note that the authoritative GPG check is GitHub’s **Verified** badge on each commit after push — if your signing key isn’t registered with GitHub, the local check can pass while GitHub still marks the commit as unverified.
 
-## Branch Naming
+## Branch Naming {#h_ced3921aa9}
 
 - Branch names follow commit types followed by the JIRA ticket number
 - Format: `feat/LFXV2-123` or `ci/LFXV2-456`
 
-## PR Titles
+## PR Titles {#h_bf83b0514a}
 
 - PR titles must follow conventional commit format: `type(scope): description`
 - The scope follows the Angular config for conventional commits
 - Do not include the JIRA ticket in the title
 - Everything should be in lowercase
 
-## PR Size & Focus
+## PR Size & Focus {#h_a8c5b56e47}
 
 - **Target under 1000 lines of diff** — one feature, one bug fix, or one refactor per PR
-- **Don't bundle unrelated changes** — keeps reviews focused and rollbacks clean
-- PR sizing should be planned upfront during development — see the `/self-serve-dev` skill's "Scope for PR Size" section for detailed guidance on splitting work
+- **Don’t bundle unrelated changes** — keeps reviews focused and rollbacks clean
+- PR sizing should be planned upfront during development — see the `/self-serve-dev` skill’s “Scope for PR Size” section for detailed guidance on splitting work
 
-## External References
+## External References {#h_327ee38582}
 
 When a PR depends on or relates to work in other repos (e.g., upstream microservice changes), include links in the PR description so reviewers have full context:
 
@@ -69,7 +68,7 @@ When a PR depends on or relates to work in other repos (e.g., upstream microserv
 - **Related PRs in other repos** — link any PRs that were part of the same feature effort (e.g., a committee-service PR that this frontend PR builds on)
 - **Deployed dependencies** — if the PR requires an upstream change to be deployed first, call that out explicitly so reviewers and mergers know the ordering
 
-## JIRA Tracking
+## JIRA Tracking {#h_2ae87c033a}
 
 Before starting any work or commits:
 
