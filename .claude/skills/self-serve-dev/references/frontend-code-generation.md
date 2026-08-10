@@ -1,36 +1,45 @@
-# Self Serve Frontend Code Generation
+---
+title: Self Serve Frontend Code Generation
+description: ''
+published: true
+audience: everyone
+service_agent: disabled
+copilot: disabled
+sales_agent: disabled
+---
+# Self Serve Frontend Code Generation {#h_f48dfb4757}
 
-Use this reference with `/self-serve-dev` when building or modifying Self Serve Angular
-components, services, templates, drawers, pagination UI, and styling. If this
-reference conflicts with `CLAUDE.md`, `.claude/rules/`, or
+Use this reference with `/self-serve-dev` when building or modifying Self Serve Angular  
+components, services, templates, drawers, pagination UI, and styling. If this  
+reference conflicts with `CLAUDE.md`, `.claude/rules/`, or  
 `docs/architecture/frontend/`, the more specific repo-local source wins.
 
 Generate Angular 20 frontend code that is PR-ready. Use these conventions for components, services, drawers, pagination, and templates.
 
 **Prerequisites:** Backend endpoints must already exist. No mock data, no placeholder APIs.
 
-## Input Validation
+## Input Validation {#h_26eed1c139}
 
 Before generating any code, verify the task context includes:
 
-| Required                                  | If Missing                                                                        |
-| ----------------------------------------- | --------------------------------------------------------------------------------- |
-| Specific task (what to build/modify)      | Stop and ask — do not guess                                                       |
-| Which module (committees, meetings, etc.) | Infer from context or ask                                                         |
-| Type definitions being used               | Must be found in this repo or in the owning upstream contract before writing code |
+| Required | If Missing |
+| --- | --- |
+| Specific task (what to build/modify) | Stop and ask — do not guess |
+| Which module (committees, meetings, etc.) | Infer from context or ask |
+| Type definitions being used | Must be found in this repo or in the owning upstream contract before writing code |
 
-## Read Before Generating — MANDATORY
+## Read Before Generating — MANDATORY {#h_e646b11334}
 
 Before writing ANY code, you MUST:
 
 1. **Read `.claude/skills/self-serve-dev/SKILL.md`** — it defines the active Self Serve workflow
-2. **Read the target file** (if modifying) — understand what's already there
+2. **Read the target file** (if modifying) — understand what’s already there
 3. **Read one example file** in the same module — match the exact current patterns
 4. **Read the relevant interface/type file** — ensure types match
 
 Do NOT generate code from memory alone. The codebase may have evolved since your training data.
 
-## License Header
+## License Header {#h_1ca6198fd8}
 
 Every new `.ts`, `.html`, and `.scss` file MUST start with the appropriate license header:
 
@@ -55,7 +64,7 @@ Every new `.ts`, `.html`, and `.scss` file MUST start with the appropriate licen
 // SPDX-License-Identifier: MIT
 ```
 
-## Completion Report
+## Completion Report {#h_4ca1f6f571}
 
 When you finish, output a clear summary so the `/self-serve-dev` workflow and the user can see what happened:
 
@@ -86,18 +95,18 @@ Errors:
 
 **Always include the Validation section.** Run `yarn format` after modifying files. Report the result.
 
-## 1. Component Generation
+## 1. Component Generation {#h_99b750f0ba}
 
-### Placement Decision
+### Placement Decision {#h_e6c5c39acb}
 
-| Category                  | Location                                        |
-| ------------------------- | ----------------------------------------------- |
-| Route/page component      | `modules/<module>/<component-name>/`            |
+| Category | Location |
+| --- | --- |
+| Route/page component | `modules/<module>/<component-name>/` |
 | Module-specific component | `modules/<module>/components/<component-name>/` |
-| Shared (cross-module)     | `shared/components/<component-name>/`           |
-| PrimeNG wrapper           | `shared/components/<component-name>/`           |
+| Shared (cross-module) | `shared/components/<component-name>/` |
+| PrimeNG wrapper | `shared/components/<component-name>/` |
 
-### Files to Generate
+### Files to Generate {#h_09206e2367}
 
 Every component creates three files, each with the license header:
 
@@ -105,7 +114,7 @@ Every component creates three files, each with the license header:
 - `<name>.component.html`
 - `<name>.component.scss`
 
-### Component Class Structure
+### Component Class Structure {#h_2fdf93b70d}
 
 The 11-section ordering is canonical in `.claude/rules/component-organization.md` (Section 4 - structure order; Sections 1-3 cover signal initialization patterns). Read that rule before generating; the skeleton below is illustrative only.
 
@@ -143,19 +152,19 @@ export class MyComponentComponent {
 }
 ```
 
-### Signal Types Quick Reference
+### Signal Types Quick Reference {#h_ae2e067ca0}
 
-| Signal Type        | Usage                      | Example                                       |
-| ------------------ | -------------------------- | --------------------------------------------- |
-| `signal()`         | Simple writable state      | `loading = signal(false)`                     |
-| `input()`          | Parent -> child data       | `label = input<string>('Default')`            |
-| `input.required()` | Required parent -> child   | `itemId = input.required<string>()`           |
-| `output()`         | Child -> parent events     | `saved = output<Item>()`                      |
-| `computed()`       | Derived from other signals | `total = computed(() => this.items().length)` |
-| `model()`          | Two-way binding            | `visible = model(false)`                      |
-| `toSignal()`       | Observable -> signal       | `data = toSignal(obs$, { initialValue: [] })` |
+| Signal Type | Usage | Example |
+| --- | --- | --- |
+| `signal()` | Simple writable state | `loading = signal(false)` |
+| `input()` | Parent -> child data | `label = input<string>('Default')` |
+| `input.required()` | Required parent -> child | `itemId = input.required<string>()` |
+| `output()` | Child -> parent events | `saved = output<Item>()` |
+| `computed()` | Derived from other signals | `total = computed(() => this.items().length)` |
+| `model()` | Two-way binding | `visible = model(false)` |
+| `toSignal()` | Observable -> signal | `data = toSignal(obs$, { initialValue: [] })` |
 
-### Template Rules
+### Template Rules {#h_e11098778a}
 
 ```html
 <!-- Use @if / @for (not *ngIf / *ngFor) -->
@@ -164,18 +173,18 @@ export class MyComponentComponent {
 } @else {
 <div class="flex flex-col gap-4" data-testid="items-section">
   @for (item of items(); track item.id) {
-  <div data-testid="item-card">{{ item.name }}</div>
+  <div data-testid="item-card">#{{ item.name }}</div>
   }
 </div>
 }
 ```
 
-- **Layout:** `flex + flex-col + gap-*` — never `space-y-*`
-- **Test IDs:** `data-testid="[section]-[component]-[element]"` on all key elements
+- **Layout:**`flex + flex-col + gap-*` — never `space-y-*`
+- **Test IDs:**`data-testid="[section]-[component]-[element]"` on all key elements
 - **No nested ternaries** in templates or TypeScript
 - **Pipes for transforms** — never methods in templates (performance + caching)
 
-### PrimeNG Wrapper Pattern
+### PrimeNG Wrapper Pattern {#h_ecb527833c}
 
 All PrimeNG components are wrapped for UI library independence:
 
@@ -201,25 +210,25 @@ export class LfxMyWrapperComponent {
 - Use `descendants: false` on `@ContentChild` — this is critical
 - Use template projection (`<ng-content />`) to pass through content
 
-### Common Anti-Patterns — DO NOT DO THESE
+### Common Anti-Patterns — DO NOT DO THESE {#h_8adf87bbce}
 
-| Anti-Pattern                            | Correct Pattern                                 |
-| --------------------------------------- | ----------------------------------------------- |
-| `*ngIf="condition"`                     | `@if (condition()) { ... }`                     |
-| `*ngFor="let item of items"`            | `@for (item of items(); track item.id) { ... }` |
-| `class="space-y-4"`                     | `class="flex flex-col gap-4"`                   |
-| `{{ getLabel() }}` (method in template) | `{{ label \| myPipe }}` (use pipe)              |
-| `constructor(private svc: MyService)`   | `private readonly svc = inject(MyService);`     |
-| `@Input() name: string`                 | `public readonly name = input<string>()`        |
-| `@Output() save = new EventEmitter()`   | `public save = output<Item>()`                  |
-| Importing from barrel `index.ts`        | Direct import from the component file           |
-| `condition ? (a ? b : c) : d`           | Break into computed signals or @if blocks       |
+| Anti-Pattern | Correct Pattern |
+| --- | --- |
+| `*ngIf="condition"` | `@if (condition()) { ... }` |
+| `*ngFor="let item of items"` | `@for (item of items(); track item.id) { ... }` |
+| `class="space-y-4"` | `class="flex flex-col gap-4"` |
+| `{{ getLabel() }}` (method in template) | `{{ label \| myPipe }}` (use pipe) |
+| `constructor(private svc: MyService)` | `private readonly svc = inject(MyService);` |
+| `@Input() name: string` | `public readonly name = input<string>()` |
+| `@Output() save = new EventEmitter()` | `public save = output<Item>()` |
+| Importing from barrel `index.ts` | Direct import from the component file |
+| `condition ? (a ? b : c) : d` | Break into computed signals or @if blocks |
 
-## 2. Service Generation
+## 2. Service Generation {#h_db74d92690}
 
-**Location:** `apps/lfx-one/src/app/shared/services/<name>.service.ts`
+**Location:**`apps/lfx-one/src/app/shared/services/<name>.service.ts`
 
-### Service Pattern
+### Service Pattern {#h_f723f216bf}
 
 ```typescript
 // Copyright The Linux Foundation and each contributor to LFX.
@@ -259,7 +268,7 @@ export class MyService {
 }
 ```
 
-### Service Rules
+### Service Rules {#h_465f700f79}
 
 - `@Injectable({ providedIn: 'root' })` — always tree-shakeable
 - `inject(HttpClient)` — never constructor-based DI
@@ -268,11 +277,11 @@ export class MyService {
 - Interfaces from `@lfx-one/shared/interfaces` — never define locally
 - API paths are relative: `/api/<resource>`
 
-## 3. Drawer Pattern
+## 3. Drawer Pattern {#h_4394c1c235}
 
 Drawers are slide-in detail panels.
 
-### Visibility
+### Visibility {#h_24a7f32628}
 
 ```typescript
 public readonly visible = model<boolean>(false);
@@ -282,7 +291,7 @@ protected onClose(): void {
 }
 ```
 
-### Lazy Data Loading
+### Lazy Data Loading {#h_ac504d12c7}
 
 Load data only when the drawer opens:
 
@@ -315,7 +324,7 @@ private initDrawerData(): Signal<DrawerData> {
 }
 ```
 
-### Drawer Template
+### Drawer Template {#h_0f4360b909}
 
 ```html
 <p-drawer
@@ -352,9 +361,9 @@ private initDrawerData(): Signal<DrawerData> {
 </p-drawer>
 ```
 
-## 4. Pagination UI
+## 4. Pagination UI {#h_f99be9e24f}
 
-### Infinite Scroll (Scrollable Lists)
+### Infinite Scroll (Scrollable Lists) {#h_dbf2f1e10f}
 
 ```typescript
 private pageToken = signal<string | undefined>(undefined);
@@ -392,42 +401,42 @@ private initItems(): Signal<Item[]> {
 }
 ```
 
-## 5. Styling Quick Reference
+## 5. Styling Quick Reference {#h_ea0c8aa6f0}
 
-- **CSS Layers:** `@layer tailwind-base, primeng, tailwind-utilities`
+- **CSS Layers:**`@layer tailwind-base, primeng, tailwind-utilities`
 - **Utility-first:** Use Tailwind classes, avoid custom CSS unless necessary
 - **LFX Colors:** Import from `@lfx-one/shared/constants` (`lfxColors`)
 - **Icons:** Font Awesome Pro — `fa-light` default, `fa-solid` for emphasis
-- **Layout:** `flex + flex-col + gap-*` — never `space-y-*`
+- **Layout:**`flex + flex-col + gap-*` — never `space-y-*`
 - **Responsive:** Mobile-first breakpoints (`sm:`, `md:`, `lg:`, `xl:`)
 
-## 6. Checklists
+## 6. Checklists {#h_7e55571ca0}
 
-### Component Checklist
+### Component Checklist {#h_4996c04e8a}
 
-- [ ] Standalone with direct imports (no barrel exports)
-- [ ] Correct placement per category table
-- [ ] Three files (`.ts`, `.html`, `.scss`) with license headers
-- [ ] Class structure follows 11-section order
-- [ ] Selector prefixed with `lfx-`
-- [ ] Uses `@if`/`@for` (not `*ngIf`/`*ngFor`)
-- [ ] Uses `flex + gap-*` (not `space-y-*`)
-- [ ] Has `data-testid` attributes on key elements
-- [ ] No nested ternary expressions
-- [ ] Pipes for template transforms (never methods)
+- Standalone with direct imports (no barrel exports)
+- Correct placement per category table
+- Three files (`.ts`, `.html`, `.scss`) with license headers
+- Class structure follows 11-section order
+- Selector prefixed with `lfx-`
+- Uses `@if`/`@for` (not `*ngIf`/`*ngFor`)
+- Uses `flex + gap-*` (not `space-y-*`)
+- Has `data-testid` attributes on key elements
+- No nested ternary expressions
+- Pipes for template transforms (never methods)
 
-### Service Checklist
+### Service Checklist {#h_af484973ab}
 
-- [ ] `@Injectable({ providedIn: 'root' })`
-- [ ] `inject(HttpClient)` (not constructor DI)
-- [ ] GET requests have `catchError` with sensible default
-- [ ] POST/PUT/DELETE use `take(1)`
-- [ ] Interfaces from `@lfx-one/shared/interfaces`
-- [ ] API paths are relative (`/api/...`)
-- [ ] No mock data or placeholder URLs
-- [ ] File has license header
+- `@Injectable({ providedIn: 'root' })`
+- `inject(HttpClient)` (not constructor DI)
+- GET requests have `catchError` with sensible default
+- POST/PUT/DELETE use `take(1)`
+- Interfaces from `@lfx-one/shared/interfaces`
+- API paths are relative (`/api/...`)
+- No mock data or placeholder URLs
+- File has license header
 
-## Scope Boundaries
+## Scope Boundaries {#h_e0789ddeb7}
 
 **This reference covers:**
 
@@ -439,5 +448,5 @@ private initItems(): Signal<Item[]> {
 
 - Generate backend code; route service implementation work to the owning backend repo.
 - Modify shared API or service contracts without reading the owning contract docs.
-- Make architectural decisions without following the repo's architecture docs and code-owner guidance.
+- Make architectural decisions without following the repo’s architecture docs and code-owner guidance.
 - Modify routing or build config (`app.routes.ts` for route registration, the hook-protected `apps/lfx-one/angular.json`) — flag for code owner
