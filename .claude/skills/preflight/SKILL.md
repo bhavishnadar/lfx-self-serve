@@ -1,22 +1,21 @@
 ---
-name: preflight
-description: >
-  Mechanical pre-PR pipeline, license headers, format, lint, build, protected
-  file check, commit verification, and PR change summary. Run after the
-  post-commit reviewer trio has been drained and `/lfx-self-serve-pr-readiness`
-  has passed. Pattern/convention auditing is owned by the central reviewer
-  trio (see `.claude/rules/skill-guidance.md` for canonical post-commit
-  reviewer-trio launch instructions), not by this skill.
-allowed-tools: Bash, Read, Glob, Grep, AskUserQuestion
+title: Pre-Submission Preflight Check
+description: Mechanical pre-PR pipeline, license headers, format, lint, build, protected
+  file check, commit verification, and PR change summary. Run after the post-commit
+  reviewer trio has been drained and `/lfx-self-serve-pr-readiness` has passed. Pattern/convention
+published: true
+audience: everyone
+service_agent: disabled
+copilot: disabled
+sales_agent: disabled
 ---
-
-# Pre-Submission Preflight Check
+# Pre-Submission Preflight Check {#h_c8a513304e}
 
 You are running the mechanical pre-PR pipeline before the contributor submits a pull request. Every check here is shell-driven or hook-driven, no judgment calls. Convention and pattern audits live in `docs/reviews/frontend-checklist.md` (sections 1-14) and run via the post-commit reviewer trio (see `.claude/rules/skill-guidance.md` for canonical post-commit reviewer-trio launch instructions).
 
 Run each check in order, report results clearly, and help fix any issues found.
 
-## Check 0: Working Tree Status
+## Check 0: Working Tree Status {#h_ffdf8851f2}
 
 Before running any validation, check the state of the working tree:
 
@@ -29,13 +28,13 @@ git log --format="%h %s%n%b" origin/main...HEAD
 **Evaluate:**
 
 - **Uncommitted changes?** — Ask the contributor: commit now or stash?
-- **No commits ahead of main?** — The branch has nothing to validate. Ask if they're on the right branch.
-- **Commit messages missing JIRA ticket?** — Flag commits that don't include `LFXV2-` references in subject or body.
+- **No commits ahead of main?** — The branch has nothing to validate. Ask if they’re on the right branch.
+- **Commit messages missing JIRA ticket?** — Flag commits that don’t include `LFXV2-` references in subject or body.
 - **Commits missing `--signoff`?** — Flag any commits without `Signed-off-by:` lines (visible in the full commit body above).
 
 Resolve any issues before proceeding to the checks below.
 
-## Check 1: License Headers
+## Check 1: License Headers {#h_f83c7cee53}
 
 ```bash
 ./check-headers.sh
@@ -48,7 +47,7 @@ Every source file (`.ts`, `.html`, `.scss`) must have the license header:
 
 If any files are missing headers, add them.
 
-## Check 2: Formatting
+## Check 2: Formatting {#h_576addd021}
 
 ```bash
 yarn format
@@ -56,9 +55,9 @@ yarn format
 
 This applies Prettier formatting with Tailwind class sorting. It modifies files in place.
 
-> **Why format before lint:** Prettier auto-fixes whitespace, import ordering, and line-length issues that would otherwise appear as lint errors. Running format first eliminates noise from the lint step.
+**Why format before lint:** Prettier auto-fixes whitespace, import ordering, and line-length issues that would otherwise appear as lint errors. Running format first eliminates noise from the lint step.
 
-## Check 3: Linting
+## Check 3: Linting {#h_f580ead98d}
 
 ```bash
 yarn lint
@@ -71,7 +70,7 @@ If there are lint errors, fix them. Common issues:
 - Component selector prefix (must be `lfx-`)
 - Import ordering
 
-### Re-validation
+### Re-validation {#h_2037018082}
 
 If any fixes were applied in Checks 1-3, re-run lint to confirm the fixes are clean:
 
@@ -81,7 +80,7 @@ yarn lint
 
 If lint still fails, fix and repeat until clean.
 
-## Check 4: Build Verification
+## Check 4: Build Verification {#h_465db1934a}
 
 ```bash
 yarn build
@@ -93,7 +92,7 @@ The build must succeed. If it fails:
 - Verify shared package exports are correct
 - Check for circular dependencies
 
-## Check 5: Protected Files Check
+## Check 5: Protected Files Check {#h_e5ca0d0764}
 
 The canonical protected-file list is the `.claude/hooks/guard-protected-files.sh` hook — it owns every protected path and the reason text. Extract the list from the hook rather than maintaining a duplicate:
 
@@ -111,7 +110,7 @@ Any warning the hook prints to stderr identifies a protected file in the diff. F
 
 (The same `/lfx-self-serve-pr-readiness` skill already parses this hook the same way — keep them in sync by editing the hook, not by adding new inline lists.)
 
-## Check 6: Commit Verification
+## Check 6: Commit Verification {#h_a8021bad17}
 
 Before the final report, verify all changes are properly committed:
 
@@ -125,7 +124,7 @@ git log --format="%h %s%n%b" origin/main...HEAD
 - **`--signoff` on all commits?** — Every commit must have `Signed-off-by:` (check in the full body output above).
 - **JIRA ticket referenced?** — Commit messages should include `LFXV2-` references.
 
-## Check 7: Change Summary
+## Check 7: Change Summary {#h_cf169bf401}
 
 Generate a summary of all changes for the PR description:
 
@@ -141,7 +140,7 @@ List:
 4. **Backend changes** — any new controllers/services/routes
 5. **Frontend changes** — any new components/services
 
-## Results Report
+## Results Report {#h_a31d06b1a2}
 
 Present a clear report:
 
@@ -175,8 +174,8 @@ PREFLIGHT RESULTS
 ISSUES FOUND — Fix before submitting
 ```
 
-### If All Checks Pass
+### If All Checks Pass {#h_e6daa96534}
 
 Suggest creating the PR:
 
-> "All preflight checks passed! Ready to create a PR. Would you like me to create it with `gh pr create`?"
+“All preflight checks passed! Ready to create a PR. Would you like me to create it with `gh pr create`?”
