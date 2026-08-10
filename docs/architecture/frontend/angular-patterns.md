@@ -1,12 +1,21 @@
-# Angular Patterns
+---
+title: Angular Patterns
+description: ''
+published: true
+audience: everyone
+service_agent: disabled
+copilot: disabled
+sales_agent: disabled
+---
+# Angular Patterns {#h_a1f5a2fa2a}
 
-## ⚡ Zoneless Change Detection
+## ⚡ Zoneless Change Detection {#h_b9348c548a}
 
 Angular 20 provides zoneless change detection as a stable feature, which this application uses for improved performance.
 
-> **Note**: Zoneless change detection is now stable in Angular 20. The experimental API `provideExperimentalZonelessChangeDetection()` has been replaced with `provideZonelessChangeDetection()`.
+**Note**: Zoneless change detection is now stable in Angular 20. The experimental API `provideExperimentalZonelessChangeDetection()` has been replaced with `provideZonelessChangeDetection()`.
 
-### Configuration
+### Configuration {#h_db9d8f97f7}
 
 ```typescript
 // app.config.ts
@@ -22,25 +31,25 @@ export const appConfig: ApplicationConfig = {
 };
 ```
 
-### Key Benefits
+### Key Benefits {#h_491dc532d7}
 
 - **No Zone.js dependency**: Reduces bundle size and improves startup performance
 - **Better performance**: Manual change detection triggering when needed
 - **Signal-first**: Encourages use of Angular Signals for reactive programming
-- **Future-ready**: Prepares codebase for Angular's direction
+- **Future-ready**: Prepares codebase for Angular’s direction
 
-### Implications for Development
+### Implications for Development {#h_ce32409abb}
 
 1. **Use Angular Signals** for state management instead of RxJS for simple data
 2. **Manual change detection** may be needed for some third-party integrations
 3. **Testing adjustments** may be required for components that rely on automatic change detection
-4. **Event handling** works as expected with Angular's event system
+4. **Event handling** works as expected with Angular’s event system
 
-## 🎯 Angular Signals
+## 🎯 Angular Signals {#h_9485ee6571}
 
 Angular Signals are the preferred way to manage state in this application.
 
-### Component Patterns
+### Component Patterns {#h_27d7130573}
 
 ```typescript
 @Component({
@@ -50,10 +59,10 @@ Angular Signals are the preferred way to manage state in this application.
     @if (loading()) {
       <div>Loading...</div>
     } @else if (error()) {
-      <div>Error: {{ error() }}</div>
+      <div>Error: #{{ error() }}</div>
     } @else {
       @for (item of data(); track item.id) {
-        <div>{{ item.name }}</div>
+        <div>#{{ item.name }}</div>
       }
     }
   `,
@@ -68,7 +77,7 @@ export class ExampleComponent {
 }
 ```
 
-### Service Patterns
+### Service Patterns {#h_c80a6b8c9e}
 
 ```typescript
 @Injectable({ providedIn: 'root' })
@@ -88,9 +97,9 @@ export class DataService {
 }
 ```
 
-## 🌐 Server-Side Rendering (SSR)
+## 🌐 Server-Side Rendering (SSR) {#h_1b559c9910}
 
-### SSR Configuration
+### SSR Configuration {#h_79af809277}
 
 ```typescript
 // app.config.server.ts
@@ -99,7 +108,7 @@ export const config = mergeApplicationConfig(appConfig, {
 });
 ```
 
-### Server Routes
+### Server Routes {#h_906dfa604f}
 
 ```typescript
 // app.routes.server.ts
@@ -111,16 +120,16 @@ export const serverRoutes: ServerRoute[] = [
 ];
 ```
 
-### SSR Benefits
+### SSR Benefits {#h_944dbfc7b9}
 
 - **Improved SEO**: Pre-rendered content for search engines
 - **Faster initial load**: Content visible before JavaScript loads
 - **Better UX**: Reduced time to first contentful paint
 - **Progressive enhancement**: Works without JavaScript enabled
 
-## 🔧 Standalone Components
+## 🔧 Standalone Components {#h_78f1f53612}
 
-All components use Angular's standalone component pattern:
+All components use Angular’s standalone component pattern:
 
 ```typescript
 @Component({
@@ -133,14 +142,14 @@ export class ExampleComponent {
 }
 ```
 
-### Benefits
+### Benefits {#h_a12dadfd34}
 
 - **Explicit dependencies**: Clear import requirements
 - **Tree-shakable**: Only imported code is bundled
 - **Modular**: Components are self-contained
-- **Future-ready**: Angular's recommended approach
+- **Future-ready**: Angular’s recommended approach
 
-## 📝 Template Syntax
+## 📝 Template Syntax {#h_0c668e249d}
 
 Modern Angular template syntax used throughout:
 
@@ -154,23 +163,23 @@ Modern Angular template syntax used throughout:
 
 <!-- For loops with track -->
 @for (item of items(); track item.id) {
-<div>{{ item.name }}</div>
+<div>#{{ item.name }}</div>
 }
 
 <!-- Signal interpolation -->
-{{ signalValue() }}
+#{{ signalValue() }}
 ```
 
-## 🔄 Data Transformation Best Practices
+## 🔄 Data Transformation Best Practices {#h_b7910aa757}
 
-### Use Pipes Instead of Methods
+### Use Pipes Instead of Methods {#h_4c4ab68952}
 
 For data transformation in templates, always use Angular pipes instead of component methods:
 
 ```typescript
 // ❌ BAD: Using methods in templates
 @Component({
-  template: `<span>{{ formatDate(item.created_at) }}</span>`,
+  template: `<span>#{{ formatDate(item.created_at) }}</span>`,
 })
 export class BadComponent {
   formatDate(date: string): string {
@@ -180,14 +189,14 @@ export class BadComponent {
 
 // ✅ GOOD: Using pipes in templates
 @Component({
-  template: `<span>{{ item.created_at | date: 'MMM d, y' }}</span>`,
+  template: `<span>#{{ item.created_at | date: 'MMM d, y' }}</span>`,
 })
 export class GoodComponent {
   // No method needed - use Angular's built-in date pipe
 }
 ```
 
-### Benefits of Using Pipes
+### Benefits of Using Pipes {#h_06469bdef6}
 
 1. **Performance**: Pipes are pure by default and cached - they only re-execute when inputs change
 2. **Reusability**: Pipes can be shared across components
@@ -195,25 +204,25 @@ export class GoodComponent {
 4. **Separation of Concerns**: Keeps components focused on logic, not formatting
 5. **Change Detection**: Methods are called on every change detection cycle, pipes only when needed
 
-### Common Built-in Pipes
+### Common Built-in Pipes {#h_2951bf1b09}
 
 ```html
 <!-- Date formatting -->
-{{ dateValue | date: 'MMM d, y' }} {{ dateValue | date: 'MMM d, yyyy @ h:mm a' }}
+#{{ dateValue | date: 'MMM d, y' }} #{{ dateValue | date: 'MMM d, yyyy @ h:mm a' }}
 
 <!-- Number formatting -->
-{{ numberValue | number: '1.2-2' }} {{ price | currency: 'USD' }}
+#{{ numberValue | number: '1.2-2' }} #{{ price | currency: 'USD' }}
 
 <!-- Text transformation -->
-{{ text | uppercase }} {{ text | lowercase }} {{ text | titlecase }}
+#{{ text | uppercase }} #{{ text | lowercase }} #{{ text | titlecase }}
 
 <!-- Array/Object manipulation -->
-{{ items | slice: 0:10 }} {{ object | json }}
+#{{ items | slice: 0:10 }} #{{ object | json }}
 ```
 
-## 🎨 Component Input/Output Patterns
+## 🎨 Component Input/Output Patterns {#h_b41d6e54b6}
 
-### Input Signals
+### Input Signals {#h_a99a474b91}
 
 ```typescript
 export class ExampleComponent {
@@ -227,7 +236,7 @@ export class ExampleComponent {
 }
 ```
 
-### Output Signals
+### Output Signals {#h_5bb55c31f0}
 
 ```typescript
 export class ExampleComponent {
@@ -242,7 +251,7 @@ export class ExampleComponent {
 }
 ```
 
-## 🔄 Change Detection Strategy
+## 🔄 Change Detection Strategy {#h_720bea679a}
 
 With zoneless change detection:
 
@@ -251,7 +260,7 @@ With zoneless change detection:
 3. **Async operations** may need manual triggering
 4. **Third-party libraries** may require integration adjustments
 
-## 📊 Performance Considerations
+## 📊 Performance Considerations {#h_cfa593b290}
 
 - **Use signals** for all reactive state
 - **Avoid RxJS** for simple data flows

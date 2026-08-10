@@ -1,8 +1,15 @@
-<!-- cspell:ignore rollouts -->
+---
+title: Feature Flags
+description: ''
+published: true
+audience: everyone
+service_agent: disabled
+copilot: disabled
+sales_agent: disabled
+---
+# Feature Flags {#h_fc108d2636}
 
-# Feature Flags
-
-## 📋 Table of Contents
+## 📋 Table of Contents {#h_5e4f02f4b8}
 
 - [Overview](#-overview)
 - [Architecture](#-architecture)
@@ -16,7 +23,7 @@
 - [Troubleshooting](#-troubleshooting)
 - [Related Documentation](#-related-documentation)
 
-## 🎯 Overview
+## 🎯 Overview {#h_0f9e002b17}
 
 Feature flags (also known as feature toggles) are a software development technique that allows you to enable or disable features at runtime without deploying new code. This provides powerful capabilities for:
 
@@ -26,7 +33,7 @@ Feature flags (also known as feature toggles) are a software development techniq
 - **Environment-specific features**: Enable features in dev/staging but not production
 - **Dark launches**: Deploy code to production but keep features hidden until ready
 
-### Why OpenFeature + LaunchDarkly?
+### Why OpenFeature + LaunchDarkly? {#h_dd9b88a473}
 
 LFX One uses **OpenFeature** as a vendor-agnostic abstraction layer with **LaunchDarkly** as the feature flag provider:
 
@@ -34,17 +41,17 @@ LFX One uses **OpenFeature** as a vendor-agnostic abstraction layer with **Launc
 - **LaunchDarkly**: Enterprise-grade feature flag platform with real-time updates, targeting rules, and analytics
 - **Signal-based integration**: Native Angular 20 signals provide automatic reactivity without manual change detection
 
-### Benefits for LFX One
+### Benefits for LFX One {#h_c304d7633f}
 
-1. **Zoneless Compatibility**: Fully compatible with Angular 20's stable zoneless change detection
+1. **Zoneless Compatibility**: Fully compatible with Angular 20’s stable zoneless change detection
 2. **Real-time Updates**: Flag changes in LaunchDarkly propagate instantly to the UI without refresh
 3. **Type Safety**: TypeScript interfaces ensure compile-time safety for flag values
 4. **SSR Support**: Graceful handling of server-side rendering with browser-only initialization
 5. **Developer Experience**: Simple signal-based API requires no manual subscriptions or change detection
 
-## 🏗 Architecture
+## 🏗 Architecture {#h_e87bc667b5}
 
-### System Overview
+### System Overview {#h_8ad58c98e1}
 
 The feature flag system consists of three main components:
 
@@ -104,7 +111,7 @@ The feature flag system consists of three main components:
 └─────────────────────────────────────────────────────────────┘
 ```
 
-### Signal-Based Reactivity
+### Signal-Based Reactivity {#h_4c6aa340dd}
 
 The service uses Angular signals for automatic reactivity:
 
@@ -119,12 +126,12 @@ This design provides:
 
 - **Zero Subscriptions**: No manual subscribe/unsubscribe management
 - **Automatic Cleanup**: Signals are garbage collected with components
-- **Zoneless Compatible**: Works perfectly with Angular 20's zoneless change detection
+- **Zoneless Compatible**: Works perfectly with Angular 20’s zoneless change detection
 - **Referential Stability**: Same signal instance is returned across calls (use computed() for derived logic)
 
-## 🔧 Implementation Details
+## 🔧 Implementation Details {#h_ea047e260c}
 
-### Service Configuration
+### Service Configuration {#h_3cc8a5c9df}
 
 The `FeatureFlagService` is located at `src/app/shared/services/feature-flag.service.ts`:
 
@@ -176,10 +183,10 @@ export class FeatureFlagService {
 - **Singleton Service**: `providedIn: 'root'` ensures single instance across application
 - **Private State**: `client`, `isInitialized`, and `context` are private for encapsulation
 - **Public Readonly Signals**: Exposed signals use `asReadonly()` to prevent external mutation
-- **Lazy Initialization**: Service doesn't initialize in constructor; waits for explicit `initialize()` call
+- **Lazy Initialization**: Service doesn’t initialize in constructor; waits for explicit `initialize()` call
 - **Idempotent**: Multiple `initialize()` calls are safe (checks `isInitialized()` first)
 
-### Provider Setup
+### Provider Setup {#h_a58663c2d9}
 
 The feature flag system uses two providers working together:
 
@@ -281,8 +288,8 @@ export const appConfig: ApplicationConfig = {
 
 **Provider Configuration:**
 
-- **provideAppInitializer**: Angular 20's modern API for app initialization, runs during application bootstrap before components render
-- **Runtime Config via TransferState**: Client IDs are passed from server to browser via Angular's TransferState mechanism
+- **provideAppInitializer**: Angular 20’s modern API for app initialization, runs during application bootstrap before components render
+- **Runtime Config via TransferState**: Client IDs are passed from server to browser via Angular’s TransferState mechanism
 - **SSR Guard**: `typeof window === 'undefined'` check prevents server-side execution of LaunchDarkly
 - **Graceful Degradation**: Missing configuration or errors allow app to continue with default flag values
 - **Streaming Mode**: Real-time flag updates from LaunchDarkly
@@ -290,7 +297,7 @@ export const appConfig: ApplicationConfig = {
 
 For more details on the runtime configuration architecture, see [Runtime Configuration](../../runtime-configuration.md).
 
-### Event Handling
+### Event Handling {#h_4a7e1a7d3e}
 
 The service sets up event handlers for real-time flag updates:
 
@@ -337,14 +344,14 @@ private refreshFlags(): void {
 
 The `refreshFlags()` method creates a new context reference (`{ ...current }`), which:
 
-1. Triggers Angular's signal change detection
+1. Triggers Angular’s signal change detection
 2. Causes all computed flag signals to re-evaluate
 3. Updates the UI automatically
 4. Maintains referential integrity for computed signals
 
-## 🚀 Usage Patterns
+## 🚀 Usage Patterns {#h_9a5173280a}
 
-### Basic Boolean Flags
+### Basic Boolean Flags {#h_c7ab5c4343}
 
 The most common pattern is boolean flags for feature toggles:
 
@@ -373,13 +380,13 @@ getBooleanFlag(key: string, defaultValue: boolean = false): Signal<boolean>
 **Parameters:**
 
 - `key`: String identifier for the flag (matches LaunchDarkly flag key)
-- `defaultValue`: Value returned when flag doesn't exist or service isn't initialized
+- `defaultValue`: Value returned when flag doesn’t exist or service isn’t initialized
 
 **Returns:** A reactive `Signal<boolean>` that updates automatically
 
-### Conditional Rendering
+### Conditional Rendering {#h_69c4f5666e}
 
-Use feature flags to show/hide UI elements with Angular's `@if` syntax:
+Use feature flags to show/hide UI elements with Angular’s `@if` syntax:
 
 **Example from `board-member-dashboard.component.ts`:**
 
@@ -423,7 +430,7 @@ export class BoardMemberDashboardComponent {
 - **Type-Safe**: TypeScript ensures signal invocation with `()`
 - **Reactive**: Changes in LaunchDarkly instantly show/hide element
 
-### Array Filtering
+### Array Filtering {#h_4e24515e74}
 
 Use feature flags with `computed()` signals to dynamically filter arrays:
 
@@ -483,11 +490,11 @@ export class MainLayoutComponent {
 - **Reactive**: Computed signal automatically updates when any dependency changes
 - **Performance**: Only recomputes when flag values change
 
-### Additional Flag Types
+### Additional Flag Types {#h_2e6ac6d4af}
 
 Beyond booleans, the service supports string, number, and object flags:
 
-#### String Flags
+#### String Flags {#h_31f167a4ff}
 
 ```typescript
 // Get a string configuration value
@@ -502,7 +509,7 @@ getStringFlag(key: string, defaultValue: string = ''): Signal<string>
 
 **Use Cases:** API endpoints, theme names, configuration strings
 
-#### Number Flags
+#### Number Flags {#h_805cda682d}
 
 ```typescript
 // Get a numeric configuration value
@@ -517,7 +524,7 @@ getNumberFlag(key: string, defaultValue: number = 0): Signal<number>
 
 **Use Cases:** Pagination limits, timeout values, thresholds
 
-#### Object Flags
+#### Object Flags {#h_a7f1929a3c}
 
 ```typescript
 // Get a complex configuration object
@@ -544,9 +551,9 @@ getObjectFlag<T extends JsonValue = JsonValue>(key: string, defaultValue: T): Si
 
 **Important:** Object flags must be JSON-serializable (primitives, arrays, objects only - no functions or class instances)
 
-## 🔄 Reactivity & Change Detection
+## 🔄 Reactivity & Change Detection {#h_43322128b0}
 
-### Signal-Based Updates
+### Signal-Based Updates {#h_d2e9d95772}
 
 The feature flag system uses Angular signals for automatic reactivity:
 
@@ -584,7 +591,7 @@ public getBooleanFlag(key: string, defaultValue: boolean = false): Signal<boolea
 - No need to use `async` pipe
 - Works seamlessly with zoneless change detection
 
-### Real-Time Flag Updates
+### Real-Time Flag Updates {#h_602ce0d46e}
 
 When flags change in LaunchDarkly:
 
@@ -625,19 +632,19 @@ The LaunchDarkly provider uses Server-Sent Events (SSE) for real-time updates:
 - **Automatic Reconnection**: Provider handles connection failures
 - **Graceful Degradation**: Falls back to polling if SSE unavailable
 
-## ⚙️ Configuration
+## ⚙️ Configuration {#h_c8ba3afc53}
 
-### Runtime Environment Variables
+### Runtime Environment Variables {#h_74081f17eb}
 
 Feature flags use **runtime configuration injection** instead of build-time environment files. This allows a single Docker image to be deployed to any environment with different client IDs.
 
 **Required Environment Variables:**
 
-| Variable                | Description                         | Example                    |
-| ----------------------- | ----------------------------------- | -------------------------- |
-| `LD_CLIENT_ID`          | LaunchDarkly client-side ID         | `691b727361cbf309e9d74468` |
-| `DD_RUM_CLIENT_ID`      | DataDog RUM client token (future)   | `pub123456789`             |
-| `DD_RUM_APPLICATION_ID` | DataDog RUM application ID (future) | `app-uuid-here`            |
+| Variable | Description | Example |
+| --- | --- | --- |
+| `LD_CLIENT_ID` | LaunchDarkly client-side ID | `691b727361cbf309e9d74468` |
+| `DD_RUM_CLIENT_ID` | DataDog RUM client token (future) | `pub123456789` |
+| `DD_RUM_APPLICATION_ID` | DataDog RUM application ID (future) | `app-uuid-here` |
 
 **Local Development:**
 
@@ -682,17 +689,17 @@ env:
 1. Log in to LaunchDarkly dashboard
 2. Navigate to Account Settings → Projects
 3. Select your project and environment (Development, Staging, Production)
-4. Copy the "Client-side ID" (not the SDK key)
+4. Copy the “Client-side ID” (not the SDK key)
 5. Set as `LD_CLIENT_ID` environment variable
 
 **Important:**
 
 - Use **different client IDs** for each environment via environment variables
-- Client-side IDs are safe to use in runtime configuration (they're public)
+- Client-side IDs are safe to use in runtime configuration (they’re public)
 - Server-side SDK keys should **never** be in client code
 - See [Runtime Configuration](../../runtime-configuration.md) for complete architecture details
 
-### LaunchDarkly Provider Options
+### LaunchDarkly Provider Options {#h_5ef26b33a5}
 
 The provider is configured in `feature-flag.provider.ts`:
 
@@ -708,13 +715,13 @@ Note: `clientId` comes from runtime configuration via TransferState, not from en
 
 **Configuration Options:**
 
-| Option                       | Type    | Default | Description                                     |
-| ---------------------------- | ------- | ------- | ----------------------------------------------- |
-| `initializationTimeout`      | number  | 5       | Max seconds to wait for initial flag fetch      |
-| `streaming`                  | boolean | true    | Enable real-time updates via Server-Sent Events |
-| `logger`                     | object  | none    | LaunchDarkly logger for debugging               |
-| `bootstrap`                  | object  | -       | Pre-populate flags (useful for SSR)             |
-| `sendEventsOnlyForVariation` | boolean | false   | Reduce analytics events sent to LaunchDarkly    |
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `initializationTimeout` | number | 5 | Max seconds to wait for initial flag fetch |
+| `streaming` | boolean | true | Enable real-time updates via Server-Sent Events |
+| `logger` | object | none | LaunchDarkly logger for debugging |
+| `bootstrap` | object | - | Pre-populate flags (useful for SSR) |
+| `sendEventsOnlyForVariation` | boolean | false | Reduce analytics events sent to LaunchDarkly |
 
 **Logger Levels:**
 
@@ -743,7 +750,7 @@ Note: `clientId` comes from runtime configuration via TransferState, not from en
 }
 ```
 
-### User Context
+### User Context {#h_ecfbeda1bd}
 
 User context enables targeted flag delivery based on user attributes:
 
@@ -758,13 +765,13 @@ const userContext: EvaluationContext = {
 
 **Context Structure:**
 
-| Field             | Type   | Required | Description                         |
-| ----------------- | ------ | -------- | ----------------------------------- |
-| `kind`            | string | Yes      | Always 'user' for user contexts     |
-| `targetingKey`    | string | Yes      | Unique identifier for the user      |
-| `name`            | string | No       | Display name for LaunchDarkly UI    |
-| `email`           | string | No       | Email for targeting rules           |
-| Custom attributes | any    | No       | Additional attributes for targeting |
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `kind` | string | Yes | Always ‘user’ for user contexts |
+| `targetingKey` | string | Yes | Unique identifier for the user |
+| `name` | string | No | Display name for LaunchDarkly UI |
+| `email` | string | No | Email for targeting rules |
+| Custom attributes | any | No | Additional attributes for targeting |
 
 **Targeting Use Cases:**
 
@@ -791,9 +798,9 @@ const userContext: EvaluationContext = {
 
 Custom attributes can then be used in LaunchDarkly targeting rules.
 
-## 📝 Best Practices
+## 📝 Best Practices {#h_4c2d8a6a15}
 
-### Service Initialization
+### Service Initialization {#h_393d053f0f}
 
 ✅ **DO: Initialize in app.component after authentication**
 
@@ -810,7 +817,7 @@ export class AppComponent implements OnInit {
 }
 ```
 
-❌ **DON'T: Initialize in service constructor**
+❌ **DON’T: Initialize in service constructor**
 
 ```typescript
 // BAD: Service doesn't have access to user during construction
@@ -821,7 +828,7 @@ constructor() {
 
 **Why:** The service needs user context for targeting rules. User information is only available after authentication completes.
 
-### Component Patterns
+### Component Patterns {#h_6484618a04}
 
 ✅ **DO: Inject service at component level**
 
@@ -832,16 +839,16 @@ export class MyComponent {
 }
 ```
 
-❌ **DON'T: Create service instances manually**
+❌ **DON’T: Create service instances manually**
 
 ```typescript
 // BAD: Bypasses dependency injection
 const service = new FeatureFlagService();
 ```
 
-**Why:** Angular's dependency injection ensures proper singleton behavior and lifecycle management.
+**Why:** Angular’s dependency injection ensures proper singleton behavior and lifecycle management.
 
-### Default Values
+### Default Values {#h_28a3c2fb57}
 
 ✅ **DO: Provide sensible defaults matching current behavior**
 
@@ -850,7 +857,7 @@ const service = new FeatureFlagService();
 protected readonly showOrganizationSelector = this.featureFlagService.getBooleanFlag('organization-selector', true);
 ```
 
-❌ **DON'T: Use false as default for existing features**
+❌ **DON’T: Use false as default for existing features**
 
 ```typescript
 // BAD: Existing feature will disappear if flag not found
@@ -859,14 +866,14 @@ protected readonly showExistingFeature = this.featureFlagService.getBooleanFlag(
 
 **Why:** Default values are used when:
 
-- Flag doesn't exist in LaunchDarkly
+- Flag doesn’t exist in LaunchDarkly
 - Service initialization fails
 - Network is offline
 - LaunchDarkly is unreachable
 
 Choose defaults that maintain current application behavior to avoid breaking changes during outages.
 
-### Signal Usage
+### Signal Usage {#h_91f509181e}
 
 ✅ **DO: Use computed() for derived flag logic**
 
@@ -882,7 +889,7 @@ protected readonly sidebarItems = computed(() => {
 });
 ```
 
-❌ **DON'T: Use effect() to update other signals**
+❌ **DON’T: Use effect() to update other signals**
 
 ```typescript
 // BAD: Creates unnecessary complexity and potential infinite loops
@@ -893,14 +900,14 @@ effect(() => {
 });
 ```
 
-**Why:** `computed()` signals:
+**Why:**`computed()` signals:
 
 - Automatically track dependencies
 - Only recompute when dependencies change
 - Are easier to test and reason about
 - Avoid potential infinite loops
 
-### Template Patterns
+### Template Patterns {#h_34887eef8e}
 
 ✅ **DO: Invoke signals in templates with ()**
 
@@ -910,7 +917,7 @@ effect(() => {
 }
 ```
 
-❌ **DON'T: Pass signals without invoking**
+❌ **DON’T: Pass signals without invoking**
 
 ```html
 <!-- BAD: Type error - Signal<boolean> is not assignable to boolean -->
@@ -921,7 +928,7 @@ effect(() => {
 
 **Why:** Signals are functions that return values. You must invoke them to get the current value.
 
-### Flag Key Management
+### Flag Key Management {#h_edc84c37e2}
 
 ✅ **DO: Use inline string literals for flag keys**
 
@@ -949,7 +956,7 @@ protected readonly showFeature = this.featureFlagService.getBooleanFlag(FEATURE_
 - Single source of truth
 - Type safety for flag keys
 
-### Performance Considerations
+### Performance Considerations {#h_f93abe8436}
 
 ✅ **DO: Create flag signals at component initialization**
 
@@ -960,7 +967,7 @@ export class MyComponent {
 }
 ```
 
-❌ **DON'T: Create flag signals in methods or templates**
+❌ **DON’T: Create flag signals in methods or templates**
 
 ```typescript
 // BAD: Creates new signal on every method call
@@ -975,7 +982,7 @@ public get showFeature() {
 - Loss of referential stability for computed signals
 - Potential performance issues in templates
 
-### Error Handling
+### Error Handling {#h_f1372223a6}
 
 ✅ **DO: Handle initialization failures gracefully**
 
@@ -994,19 +1001,19 @@ async ngOnInit() {
 
 ```typescript
 @if (isLoading()) {
-  <lfx-skeleton></lfx-skeleton>
+  <lfx-skeleton/>
 } @else if (showNewDashboard()) {
-  <app-new-dashboard></app-new-dashboard>
+  <app-new-dashboard/>
 } @else {
-  <app-legacy-dashboard></app-legacy-dashboard>
+  <app-legacy-dashboard/>
 }
 ```
 
 **Why:** Graceful degradation ensures users can still use the application even when feature flags are unavailable.
 
-## 🚨 Error Handling & Fallbacks
+## 🚨 Error Handling & Fallbacks {#h_b9fc2cf3bd}
 
-### Initialization Failures
+### Initialization Failures {#h_791d2c82b4}
 
 The service handles initialization failures gracefully:
 
@@ -1038,7 +1045,7 @@ try {
 - No user-facing errors or broken UI
 - Console logs provide debugging information
 
-### Runtime Errors
+### Runtime Errors {#h_5747022698}
 
 Individual flag evaluations are wrapped in try-catch:
 
@@ -1053,7 +1060,7 @@ try {
 
 **Error Scenarios:**
 
-- Flag key doesn't exist in LaunchDarkly
+- Flag key doesn’t exist in LaunchDarkly
 - Type mismatch (requesting boolean for string flag)
 - Evaluation context invalid
 - Client disconnected
@@ -1065,7 +1072,7 @@ try {
 3. Continue application execution
 4. No user-facing error messages
 
-### Network Resilience
+### Network Resilience {#h_f12ab03567}
 
 The LaunchDarkly provider handles network issues:
 
@@ -1092,7 +1099,7 @@ The LaunchDarkly provider handles network issues:
 6. UI updates with latest values
 ```
 
-### Console Logging
+### Console Logging {#h_6d2304531c}
 
 The system logs errors at appropriate levels:
 
@@ -1112,17 +1119,17 @@ logger: basicLogger({ level: 'none' });
 
 **Error Types:**
 
-| Severity | Message                                     | When                          |
-| -------- | ------------------------------------------- | ----------------------------- |
-| WARN     | "LaunchDarkly client ID not configured"     | Missing environment variable  |
-| ERROR    | "Failed to initialize OpenFeature"          | Provider initialization fails |
-| ERROR    | "Failed to initialize feature flag service" | User context setup fails      |
-| ERROR    | "Error evaluating [type] flag '[key]'"      | Individual flag error         |
-| ERROR    | "Feature flag provider error"               | Provider runtime error        |
+| Severity | Message | When |
+| --- | --- | --- |
+| WARN | “LaunchDarkly client ID not configured” | Missing environment variable |
+| ERROR | “Failed to initialize OpenFeature” | Provider initialization fails |
+| ERROR | “Failed to initialize feature flag service” | User context setup fails |
+| ERROR | “Error evaluating [type] flag ‘[key]’” | Individual flag error |
+| ERROR | “Feature flag provider error” | Provider runtime error |
 
-## 🎨 Real-World Examples
+## 🎨 Real-World Examples {#h_05904942cb}
 
-### Example 1: Conditional Feature Access
+### Example 1: Conditional Feature Access {#h_2630ff0510}
 
 Show or hide the organization selector in the board member dashboard:
 
@@ -1187,7 +1194,7 @@ export class BoardMemberDashboardComponent {
 - **Quick Rollback**: Disable immediately if performance issues occur
 - **Environment Control**: Hide in production but show in staging
 
-### Example 2: Navigation Filtering
+### Example 2: Navigation Filtering {#h_7135e6fe8c}
 
 Dynamically filter sidebar navigation items based on feature flags:
 
@@ -1271,7 +1278,7 @@ export class MainLayoutComponent {
 - Sidebar component receives clean, filtered array
 - No awareness of feature flags in child components
 
-### Example 3: Multi-Flag Composition
+### Example 3: Multi-Flag Composition {#h_3625b6773f}
 
 Combine multiple feature flags with complex logic:
 
@@ -1327,14 +1334,14 @@ export class DashboardComponent {
 ```html
 @for (section of dashboardSections(); track section.id) {
 <div class="dashboard-section">
-  <h2>{{ section.title }}</h2>
+  <h2>#{{ section.title }}</h2>
 
   @switch (section.id) { @case ('overview') {
-  <app-overview></app-overview>
+  <app-overview/>
   } @case ('analytics') {
-  <app-analytics [config]="chartConfig()"></app-analytics>
+  <app-analytics/>
   } @case ('reports') {
-  <app-reports></app-reports>
+  <app-reports/>
   } }
 </div>
 }
@@ -1347,28 +1354,24 @@ export class DashboardComponent {
 - **Dynamic Layouts**: Build dashboard sections based on multiple flags
 - **Gradual Rollouts**: Enable features incrementally with dependent flags
 
-## 🔍 Troubleshooting
+## 🔍 Troubleshooting {#h_88d5e648be}
 
-### Flags Not Updating in Real-Time
+### Flags Not Updating in Real-Time {#h_f6bf0aec47}
 
-**Symptom:** Flag changes in LaunchDarkly dashboard don't reflect in the application
+**Symptom:** Flag changes in LaunchDarkly dashboard don’t reflect in the application
 
 **Possible Causes:**
 
 1. **Streaming Disabled:**
-
    ```typescript
    // Check provider configuration
    streaming: true; // Must be true for real-time updates
    ```
-
 2. **Browser Not Connected:**
    - Open browser DevTools → Network tab
    - Look for SSE connection to `clientstream.launchdarkly.com`
-   - Should show "pending" status (persistent connection)
-
+   - Should show “pending” status (persistent connection)
 3. **Event Handlers Not Set Up:**
-
    ```typescript
    // Verify setupEventHandlers() was called
    console.log('Initialized:', this.featureFlagService.initialized());
@@ -1381,26 +1384,22 @@ export class DashboardComponent {
 - Verify user context was set correctly
 - Test with network throttling disabled
 
-### LaunchDarkly Client ID Not Configured
+### LaunchDarkly Client ID Not Configured {#h_1f5c029c25}
 
-**Symptom:** Console warning "LaunchDarkly client ID not configured - feature flags disabled"
+**Symptom:** Console warning “LaunchDarkly client ID not configured - feature flags disabled”
 
 **Possible Causes:**
 
 1. **Missing Environment Variable:**
-
    ```bash
    # Check if LD_CLIENT_ID is set
    echo $LD_CLIENT_ID
    ```
-
 2. **Local Development - Missing .env File:**
    - Create `.env` file in project root
    - Add `LD_CLIENT_ID=your-client-id`
-
 3. **Docker - Missing Runtime Variable:**
    - Pass `-e LD_CLIENT_ID=xxx` when running container
-
 4. **TransferState Not Hydrating:**
    - Check that `provideRuntimeConfig()` is before `provideFeatureFlags()` in `app.config.ts`
    - Verify server is passing config via `REQUEST_CONTEXT`
@@ -1414,21 +1413,19 @@ export class DashboardComponent {
 
 See [Runtime Configuration Troubleshooting](../../runtime-configuration.md#troubleshooting) for more details.
 
-### SSR vs Client-Side Initialization Timing
+### SSR vs Client-Side Initialization Timing {#h_2a5ea08777}
 
 **Symptom:** Service initialized on server but not client, or vice versa
 
 **Possible Causes:**
 
 1. **Missing Browser Check:**
-
    ```typescript
    // Provider must check for browser environment
    if (typeof window === 'undefined') {
      return;
    }
    ```
-
 2. **Initialization Too Early:**
    - Service must initialize **after** authentication
    - User context required for targeting
@@ -1439,19 +1436,17 @@ See [Runtime Configuration Troubleshooting](../../runtime-configuration.md#troub
 - Initialize in `app.component` constructor, not earlier
 - Confirm user object exists before calling `initialize()`
 
-### Context Not Set Properly for Targeting
+### Context Not Set Properly for Targeting {#h_733accc88c}
 
-**Symptom:** Targeting rules in LaunchDarkly don't work as expected
+**Symptom:** Targeting rules in LaunchDarkly don’t work as expected
 
 **Possible Causes:**
 
 1. **Missing Targeting Key:**
-
    ```typescript
    // targetingKey is required for user identification
    targetingKey: user.preferred_username || user.username || user.sub || '';
    ```
-
 2. **Incorrect Attribute Names:**
    - LaunchDarkly is case-sensitive
    - Custom attributes must match targeting rules exactly
@@ -1463,23 +1458,20 @@ See [Runtime Configuration Troubleshooting](../../runtime-configuration.md#troub
 3. Test targeting rules in LaunchDarkly dashboard
 4. Use LaunchDarkly debugger to see evaluation results
 
-### Flags Return Default Values
+### Flags Return Default Values {#h_f6dfe90dbb}
 
 **Symptom:** All flags return default values, never true values from LaunchDarkly
 
 **Possible Causes:**
 
 1. **Service Not Initialized:**
-
    ```typescript
    // Check initialization status
    console.log('Initialized:', this.featureFlagService.initialized());
    ```
-
 2. **Wrong Flag Key:**
    - Flag keys are case-sensitive
    - Must match exactly in LaunchDarkly dashboard
-
 3. **Initialization Failed:**
    - Check browser console for errors
    - Network issues during initialization
@@ -1491,7 +1483,7 @@ See [Runtime Configuration Troubleshooting](../../runtime-configuration.md#troub
 - Look for initialization errors in console
 - Test with simplified flag (no targeting rules)
 
-### Debugging Tips
+### Debugging Tips {#h_6b69705b72}
 
 **Enable Debug Logging (Development):**
 
@@ -1536,11 +1528,11 @@ console.log('Flag value:', value);
 **LaunchDarkly Dashboard Debugging:**
 
 1. Navigate to your project in LaunchDarkly
-2. Click on a flag → "Debugger" tab
+2. Click on a flag → “Debugger” tab
 3. See real-time evaluation results for each user
 4. Verify targeting rules are evaluating correctly
 
-## 🔗 Related Documentation
+## 🔗 Related Documentation {#h_c3f403cb97}
 
 - **[Runtime Configuration](../../runtime-configuration.md)** - How client IDs are injected at runtime
 - **[State Management](./state-management.md)** - Angular signals and reactive patterns
@@ -1549,7 +1541,7 @@ console.log('Flag value:', value);
 - **[Authentication](../backend/authentication.md)** - User context and Auth0 integration
 - **Deployment** - Chart README at `charts/lfx-self-serve/README.md`; deployed values in `lfx-v2-argocd` (`values/<env>/lfx-v2-ui.yaml`).
 
-### External Resources
+### External Resources {#h_413fb10823}
 
 - **[OpenFeature Documentation](https://openfeature.dev/)** - OpenFeature specification and SDKs
 - **[LaunchDarkly JavaScript SDK](https://docs.launchdarkly.com/sdk/client-side/javascript)** - LaunchDarkly client SDK

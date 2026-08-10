@@ -1,10 +1,19 @@
-# Backend Review Checklist
+---
+title: Backend Review Checklist
+description: ''
+published: true
+audience: everyone
+service_agent: disabled
+copilot: disabled
+sales_agent: disabled
+---
+# Backend Review Checklist {#h_94f859af8f}
 
 Express.js backend review standards. Each item includes severity and a brief violation/fix example.
 
 ---
 
-## 1. Three-file pattern (SHOULD FIX)
+## 1. Three-file pattern (SHOULD FIX) {#h_11c32ed0c2}
 
 Every endpoint needs three files: service, controller, route.
 
@@ -12,12 +21,12 @@ Every endpoint needs three files: service, controller, route.
 - `controllers/<name>.controller.ts` — HTTP handling (parse req, validate, send res)
 - `routes/<name>.route.ts` — route definitions wiring controllers to paths
 
-**Violation:** Business logic in controller or HTTP handling in service.
+**Violation:** Business logic in controller or HTTP handling in service.  
 **Fix:** Split into the three-file pattern above.
 
 ---
 
-## 2. Controller-Service separation (SHOULD FIX)
+## 2. Controller-Service separation (SHOULD FIX) {#h_14a230d2c4}
 
 Controllers handle HTTP concerns only. Services handle business logic only.
 
@@ -57,9 +66,9 @@ public async getUserById(req: Request, userId: string): Promise<User> {
 
 ---
 
-## 3. Logging: bare next(error) (CRITICAL)
+## 3. Logging: bare next(error) (CRITICAL) {#h_efc9fffdd4}
 
-Controller catch blocks must use bare `next(error)`. NEVER call `logger.error()` before `next(error)` -- `apiErrorHandler` middleware logs centrally.
+Controller catch blocks must use bare `next(error)`. NEVER call `logger.error()` before `next(error)`–`apiErrorHandler` middleware logs centrally.
 
 **Violation:**
 
@@ -82,7 +91,7 @@ catch (error) {
 
 ---
 
-## 4. Logger service usage (SHOULD FIX)
+## 4. Logger service usage (SHOULD FIX) {#h_616a08db93}
 
 Always use `logger` from `logger.service.ts`. Never import `serverLogger` directly. Never use `console.log`.
 
@@ -103,11 +112,11 @@ logger.info(req, 'operation', 'Something happened', { data });
 
 ---
 
-## 5. Controller logging lifecycle (SHOULD FIX)
+## 5. Controller logging lifecycle (SHOULD FIX) {#h_f0cdb3d81d}
 
 Controllers must follow this pattern:
 
-1. `logger.startOperation(req, 'operation_name', metadata)` at start -- returns `startTime`
+1. `logger.startOperation(req, 'operation_name', metadata)` at start – returns `startTime`
 2. `logger.success(req, 'operation_name', startTime, metadata)` on success
 3. Operation names in `snake_case` matching HTTP semantics
 
@@ -143,15 +152,15 @@ export const createMeeting = async (req, res, next) => {
 
 ---
 
-## 6. Service logging (SHOULD FIX)
+## 6. Service logging (SHOULD FIX) {#h_e4fe572907}
 
 Services use different log levels for different purposes:
 
-| Method                     | When to use                                                                     |
-| -------------------------- | ------------------------------------------------------------------------------- |
-| `logger.debug(req, ...)`   | Step-by-step tracing, method entry/exit, internal lookups                       |
-| `logger.info(req, ...)`    | Significant operations: transformations, enrichments, multi-step orchestrations |
-| `logger.warning(req, ...)` | Graceful errors: returning null/empty, fallback behavior                        |
+| Method | When to use |
+| --- | --- |
+| `logger.debug(req, ...)` | Step-by-step tracing, method entry/exit, internal lookups |
+| `logger.info(req, ...)` | Significant operations: transformations, enrichments, multi-step orchestrations |
+| `logger.warning(req, ...)` | Graceful errors: returning null/empty, fallback behavior |
 
 **Violation:**
 
@@ -169,7 +178,7 @@ logger.debug(req, 'get_meetings', 'Fetching meetings from upstream', {});
 
 ---
 
-## 7. getEffectiveEmail(req) (CRITICAL)
+## 7. getEffectiveEmail(req) (CRITICAL) {#h_7cdeaa005d}
 
 For user identity, always use `getEffectiveEmail(req)` from `auth-helper`. Never access the OIDC user email directly.
 
@@ -187,13 +196,13 @@ import { getEffectiveEmail } from '../utils/auth-helper';
 const email = getEffectiveEmail(req);
 ```
 
-This is required for impersonation support -- `getEffectiveEmail` checks for impersonation context before falling back to the OIDC session email.
+This is required for impersonation support –`getEffectiveEmail` checks for impersonation context before falling back to the OIDC session email.
 
 ---
 
-## 8. Custom error classes (SHOULD FIX)
+## 8. Custom error classes (SHOULD FIX) {#h_e641d0616e}
 
-Use the project's custom error classes from `server/errors/`. No raw `new Error()` or manual `res.status().json()` for errors.
+Use the project’s custom error classes from `server/errors/`. No raw `new Error()` or manual `res.status().json()` for errors.
 
 **Violation:**
 
@@ -216,20 +225,20 @@ throw MicroserviceError.fromMicroserviceResponse(response);
 
 ---
 
-## 9. User bearer tokens vs M2M tokens (CRITICAL)
+## 9. User bearer tokens vs M2M tokens (CRITICAL) {#h_00bb2cbab4}
 
-**Default is the user bearer token.** Most endpoints must use the authenticated user's bearer token (`req.bearerToken` from the OIDC session). M2M tokens represent the _application_, not a user — using them for normal authenticated flows loses user identity, bypasses per-user authorization, and breaks the audit trail.
+**Default is the user bearer token.** Most endpoints must use the authenticated user’s bearer token (`req.bearerToken` from the OIDC session). M2M tokens represent the _application_, not a user — using them for normal authenticated flows loses user identity, bypasses per-user authorization, and breaks the audit trail.
 
 **M2M tokens are allowed in exactly two cases:**
 
 1. **Public-facing endpoints** where no user session exists (e.g. public meeting pages or public meeting registration).
-2. **Explicit privileged upstream calls** from an authenticated route — only _after_ the route has validated the user's access in-app, and only for the specific upstream request that requires application-level credentials. The original user bearer token / auth context MUST be restored immediately after the privileged call.
+2. **Explicit privileged upstream calls** from an authenticated route — only _after_ the route has validated the user’s access in-app, and only for the specific upstream request that requires application-level credentials. The original user bearer token / auth context MUST be restored immediately after the privileged call.
 
 **Do NOT use M2M tokens when:**
 
-- Replacing the user's identity or permissions for normal in-app operations
+- Replacing the user’s identity or permissions for normal in-app operations
 - Building a new protected `/api/...` endpoint where user identity drives behavior
-- Skipping per-user authorization because "the service has M2M access"
+- Skipping per-user authorization because “the service has M2M access”
 - Attributing user actions in a way that cannot be tied back to the initiating user
 
 **Violation:**
@@ -255,7 +264,7 @@ export const updateMeeting = async (req, res, next) => {
 
 ---
 
-## 10. Upstream API contract validation (CRITICAL)
+## 10. Upstream API contract validation (CRITICAL) {#h_0e984a3f58}
 
 The LFX One backend is a thin proxy layer. New or modified proxy endpoints MUST match the upstream microservice contract.
 
@@ -267,29 +276,29 @@ gh api repos/linuxfoundation/<repo>/contents/gen/http/openapi3.yaml --jq '.conte
 
 **Check that:** paths exist, HTTP methods match, request/response shapes match, query params are correct.
 
-**Upstream repo map:** see the `/lfx` skill's `references/repo-map.md` for the canonical upstream microservice list (Queries, Projects, Meetings, Mailing Lists, Committees, Voting, Surveys) with owning repo paths and default peers. Do not duplicate the table here — `/lfx` owns it.
+**Upstream repo map:** see the `/lfx` skill’s `references/repo-map.md` for the canonical upstream microservice list (Queries, Projects, Meetings, Mailing Lists, Committees, Voting, Surveys) with owning repo paths and default peers. Do not duplicate the table here — `/lfx` owns it.
 
 ---
 
-## 11. Protected files (NIT — flag for awareness)
+## 11. Protected files (NIT — flag for awareness) {#h_e8a14e4201}
 
-**Source of truth:** `.claude/hooks/guard-protected-files.sh`. At review time, parse that hook and flag any changed file it matches. Do NOT mirror the list by hand — the hook is the canonical list and mirroring it here would drift.
+**Source of truth:**`.claude/hooks/guard-protected-files.sh`. At review time, parse that hook and flag any changed file it matches. Do NOT mirror the list by hand — the hook is the canonical list and mirroring it here would drift.
 
 Broad categories the hook protects (non-exhaustive, see the hook for the authoritative list):
 
-- **Server core:** `server.ts`, `server-logger.ts`, `middleware/*`
-- **Singleton services:** `logger.service.ts`, `microservice-proxy.service.ts`, `nats.service.ts`, `snowflake.service.ts`, `supabase.service.ts`, `ai.service.ts`, `etag.service.ts`
-- **Helpers:** `helpers/error-serializer.ts`
-- **Git hooks / lint / format:** `.husky/*`, `eslint.config.*`, `.prettierrc*`, `check-headers.sh`
-- **Build config:** `turbo.json`, `angular.json`
-- **Package files:** `package.json`, `yarn.lock`
-- **AI guidance:** `CLAUDE.md`
+- **Server core:**`server.ts`, `server-logger.ts`, `middleware/*`
+- **Singleton services:**`logger.service.ts`, `microservice-proxy.service.ts`, `nats.service.ts`, `snowflake.service.ts`, `supabase.service.ts`, `ai.service.ts`, `etag.service.ts`
+- **Helpers:**`helpers/error-serializer.ts`
+- **Git hooks / lint / format:**`.husky/*`, `eslint.config.*`, `.prettierrc*`, `check-headers.sh`
+- **Build config:**`turbo.json`, `angular.json`
+- **Package files:**`package.json`, `yarn.lock`
+- **AI guidance:**`CLAUDE.md`
 
-When a PR modifies any of these, flag as NIT with the hook's warning reason attached so the reviewer knows this file affects core infrastructure.
+When a PR modifies any of these, flag as NIT with the hook’s warning reason attached so the reviewer knows this file affects core infrastructure.
 
 ---
 
-## 12. MicroserviceProxyService for external calls (SHOULD FIX)
+## 12. MicroserviceProxyService for external calls (SHOULD FIX) {#h_91ad73f779}
 
 All external API calls from server services must go through `MicroserviceProxyService.proxyRequest()`. Never use raw `fetch`, `axios`, or `http` for upstream microservice calls.
 
@@ -325,7 +334,7 @@ await this.microserviceProxy.proxyRequest(req, `/itx/meetings/${id}`, 'PUT', bod
 
 ---
 
-## 13. AI service environment variables (SHOULD FIX)
+## 13. AI service environment variables (SHOULD FIX) {#h_370a7cc32f}
 
 The AI service requires specific env vars for the LiteLLM proxy and M2M auth:
 

@@ -1,12 +1,21 @@
-# State Management
+---
+title: State Management
+description: ''
+published: true
+audience: everyone
+service_agent: disabled
+copilot: disabled
+sales_agent: disabled
+---
+# State Management {#h_cde02a918a}
 
-## 🎯 Angular Signals Architecture
+## 🎯 Angular Signals Architecture {#h_d53f0b266a}
 
 The application uses Angular Signals as the primary state management solution, providing reactive programming without the complexity of RxJS for simple data flows.
 
-## 🔄 Service-Based State Pattern
+## 🔄 Service-Based State Pattern {#h_16d3c78149}
 
-### Core Pattern
+### Core Pattern {#h_8bda80014a}
 
 ```typescript
 @Injectable({ providedIn: 'root' })
@@ -41,7 +50,7 @@ export class DataService {
 }
 ```
 
-### Benefits
+### Benefits {#h_9b882f6b42}
 
 - **Reactive Updates**: Components automatically re-render when signals change
 - **Type Safety**: Full TypeScript support with proper typing
@@ -49,9 +58,9 @@ export class DataService {
 - **Simplicity**: Easier to understand than RxJS for simple state
 - **Debugging**: Clear state flow and mutations
 
-## 👤 User State Management
+## 👤 User State Management {#h_204d0edb69}
 
-### UserService Pattern
+### UserService Pattern {#h_bef9c5b6ee}
 
 ```typescript
 @Injectable({ providedIn: 'root' })
@@ -95,9 +104,9 @@ export class UserService {
 }
 ```
 
-## 🧩 Component Integration
+## 🧩 Component Integration {#h_f84b8a08a0}
 
-### Signal Consumption
+### Signal Consumption {#h_efe05e9cd3}
 
 ```typescript
 @Component({
@@ -108,8 +117,8 @@ export class UserService {
         <lfx-avatar [image]="userService.user()?.picture" [label]="userService.userDisplayName()" [shape]="'circle'"> </lfx-avatar>
 
         <div class="user-info">
-          <h3>{{ userService.user()?.name }}</h3>
-          <p>{{ userService.user()?.email }}</p>
+          <h3>#{{ userService.user()?.name }}</h3>
+          <p>#{{ userService.user()?.email }}</p>
         </div>
       </div>
     } @else {
@@ -122,7 +131,7 @@ export class UserProfileComponent {
 }
 ```
 
-### Local Component State
+### Local Component State {#h_97c6de30a7}
 
 ```typescript
 @Component({
@@ -131,7 +140,7 @@ export class UserProfileComponent {
     @if (loading()) {
       <div>Loading projects...</div>
     } @else if (error()) {
-      <div class="error">{{ error() }}</div>
+      <div class="error">#{{ error() }}</div>
     } @else {
       <div class="project-grid">
         @for (project of filteredProjects(); track project.id) {
@@ -175,17 +184,17 @@ export class ProjectListComponent {
 }
 ```
 
-## 🔄 Data Flow Patterns
+## 🔄 Data Flow Patterns {#h_55afe30000}
 
-### Unidirectional Data Flow
+### Unidirectional Data Flow {#h_26ca9e510c}
 
 ```text
 User Action → Component Method → Service Action → Signal Update → UI Update
 ```
 
-### Example Flow
+### Example Flow {#h_d783249727}
 
-1. User clicks "Load Projects" button
+1. User clicks “Load Projects” button
 2. Component calls `projectService.loadProjects()`
 3. Service sets `loading.set(true)`
 4. Service makes HTTP request
@@ -193,9 +202,9 @@ User Action → Component Method → Service Action → Signal Update → UI Upd
 6. On error: `error.set(message)`, `loading.set(false)`
 7. Components automatically re-render with new state
 
-## 📡 Async State Management
+## 📡 Async State Management {#h_f47f150668}
 
-### HTTP Requests with Signals
+### HTTP Requests with Signals {#h_fdd5bce21d}
 
 ```typescript
 @Injectable({ providedIn: 'root' })
@@ -227,7 +236,7 @@ export class ProjectService {
 }
 ```
 
-### Signal + RxJS Integration (when needed)
+### Signal + RxJS Integration (when needed) {#h_d8ab4b14ed}
 
 ```typescript
 @Injectable({ providedIn: 'root' })
@@ -261,9 +270,9 @@ export class RealtimeService {
 }
 ```
 
-## 🎛 State Composition
+## 🎛 State Composition {#h_77f1b63a11}
 
-### Combining Multiple Services
+### Combining Multiple Services {#h_9e9cc64713}
 
 ```typescript
 @Component({
@@ -271,14 +280,14 @@ export class RealtimeService {
   template: `
     <div class="dashboard">
       @if (userService.authenticated()) {
-        <div class="welcome">Welcome, {{ userService.user()?.name }}!</div>
+        <div class="welcome">Welcome, #{{ userService.user()?.name }}!</div>
 
         @if (projectService.loading()) {
           <div>Loading projects...</div>
         } @else {
           <div class="stats">
-            <div>Total Projects: {{ projectService.projectCount() }}</div>
-            <div>Active Projects: {{ projectService.activeProjectCount() }}</div>
+            <div>Total Projects: #{{ projectService.projectCount() }}</div>
+            <div>Active Projects: #{{ projectService.activeProjectCount() }}</div>
           </div>
         }
       }
@@ -298,9 +307,9 @@ export class DashboardComponent {
 }
 ```
 
-## 🔧 Advanced Patterns
+## 🔧 Advanced Patterns {#h_2439b9e688}
 
-### Signal Effects
+### Signal Effects {#h_c662f45c1b}
 
 ```typescript
 export class ComponentWithEffects {
@@ -320,7 +329,7 @@ export class ComponentWithEffects {
 }
 ```
 
-### Cross-Component Communication
+### Cross-Component Communication {#h_df1c27aa22}
 
 ```typescript
 // Event bus service for complex component communication
@@ -340,7 +349,7 @@ export class EventBusService {
 }
 ```
 
-## 📊 Best Practices
+## 📊 Best Practices {#h_d80c724a77}
 
 1. **Keep signals simple**: Use signals for straightforward state, RxJS for complex async operations
 2. **Use readonly signals**: Expose only readonly versions of signals from services

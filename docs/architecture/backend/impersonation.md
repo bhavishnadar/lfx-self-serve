@@ -1,29 +1,38 @@
-# User Impersonation
+---
+title: User Impersonation
+description: ''
+published: true
+audience: everyone
+service_agent: disabled
+copilot: disabled
+sales_agent: disabled
+---
+# User Impersonation {#h_93c490d4f9}
 
-## Overview
+## Overview {#h_c6427a3a96}
 
-User impersonation allows authorized LF staff to view the application as another user. This is a debugging and support tool — the impersonator sees the target user's dashboard, meetings, committees, and other data as if they were logged in as that user.
+User impersonation allows authorized LF staff to view the application as another user. This is a debugging and support tool — the impersonator sees the target user’s dashboard, meetings, committees, and other data as if they were logged in as that user.
 
-Impersonation uses Auth0's Custom Token Exchange (CTE) feature (RFC 8693) to obtain an access token with the target user's identity while keeping the impersonator's OIDC session intact.
+Impersonation uses Auth0’s Custom Token Exchange (CTE) feature (RFC 8693) to obtain an access token with the target user’s identity while keeping the impersonator’s OIDC session intact.
 
-**JIRA:** [LFXV2-1463](https://linuxfoundation.atlassian.net/browse/LFXV2-1463)
+**JIRA:**[LFXV2-1463](https://linuxfoundation.atlassian.net/browse/LFXV2-1463)
 
-## Architecture
+## Architecture {#h_2daf13ea33}
 
-### Auth0 Infrastructure
+### Auth0 Infrastructure {#h_e81dee1a8a}
 
 The Auth0 side is managed in the `auth0-terraform` repo:
 
 - **CTE Action** (`lfx_impersonation_token_exchange.js`) — validates the requestor, looks up the target user via Management API, and calls `api.authentication.setUserById()` to issue a new token
 - **`can_impersonate` claim** — added to LFX v2 access tokens via `custom_claims.js` for users matching an email allow-list
 - **Token Exchange Profile** — maps the LFX v2 API `subject_token_type` to the impersonation CTE action
-- **Auth Service Client** — the "LFX V2 Auth Service" client has `token_exchange` enabled with `allow_any_profile_of_type: ["custom_authentication"]`
+- **Auth Service Client** — the “LFX V2 Auth Service” client has `token_exchange` enabled with `allow_any_profile_of_type: ["custom_authentication"]`
 
-### Authorization
+### Authorization {#h_c17bd6d796}
 
 Only users whose email matches the allow-list regex in the Auth0 action receive the `can_impersonate` claim. The allow-list is maintained in `src/includes/impersonation.js` in the `auth0-terraform` repo.
 
-### Token Exchange Flow
+### Token Exchange Flow {#h_4828bc674f}
 
 ```text
 ┌──────────┐     ┌──────────────┐     ┌──────────────┐     ┌───────────┐     ┌─────────┐
@@ -80,7 +89,7 @@ Only users whose email matches the allow-list regex in the Auth0 action receive 
      │<─────────────────│                   │                 │
 ```
 
-### Token Exchange via NATS
+### Token Exchange via NATS {#h_abd119d96c}
 
 The CTE is performed by the **lfx-v2-auth-service** via NATS request-reply on subject `lfx.auth-service.impersonation.token_exchange`. The auth service handles all Auth0 client authentication (private key JWT, RFC 7523) internally — the UI server only sends the subject token and target user.
 
@@ -95,11 +104,11 @@ The CTE is performed by the **lfx-v2-auth-service** via NATS request-reply on su
 { success: false, error: "target_user_not_found: Target user 'jdoe' not found" }
 ```
 
-Profile enrichment (fetching the target user's name and picture) also uses NATS via the `lfx.auth-service.user_metadata.read` subject — no direct Auth0 Management API calls are made from the UI server.
+Profile enrichment (fetching the target user’s name and picture) also uses NATS via the `lfx.auth-service.user_metadata.read` subject — no direct Auth0 Management API calls are made from the UI server.
 
-## Implementation Layers
+## Implementation Layers {#h_d4fd31ce2e}
 
-### 1. Shared Interfaces
+### 1. Shared Interfaces {#h_34354d9fd9}
 
 **`packages/shared/src/interfaces/impersonation.interface.ts`**
 
@@ -111,32 +120,32 @@ Profile enrichment (fetching the target user's name and picture) also uses NATS 
 
 - `canImpersonate?: boolean` — whether the user has the `can_impersonate` claim
 - `impersonating?: boolean` — whether an impersonation session is active
-- `impersonator?: Impersonator` — the real user's identity during impersonation
+- `impersonator?: Impersonator` — the real user’s identity during impersonation
 
-### 2. Backend Service
+### 2. Backend Service {#h_05924a533c}
 
 **`apps/lfx-one/src/server/services/impersonation.service.ts`**
 
-| Method                                                    | Purpose                                                          |
-| --------------------------------------------------------- | ---------------------------------------------------------------- |
-| `exchangeToken(req, targetUser)`                          | Performs CTE via NATS to `lfx-v2-auth-service`                   |
-| `fetchTargetUserProfile(req, userId)`                     | Fetches target user's name/picture via NATS `user_metadata.read` |
-| `startImpersonation(req, tokenResponse, claims, profile)` | Stores impersonation state in `appSession`                       |
-| `stopImpersonation(req)`                                  | Clears impersonation state from `appSession`                     |
-| `getImpersonationToken(req)`                              | Returns active impersonation token or null (clears if expired)   |
-| `getImpersonationStatus(req)`                             | Returns current impersonation status                             |
+| Method | Purpose |
+| --- | --- |
+| `exchangeToken(req, targetUser)` | Performs CTE via NATS to `lfx-v2-auth-service` |
+| `fetchTargetUserProfile(req, userId)` | Fetches target user’s name/picture via NATS `user_metadata.read` |
+| `startImpersonation(req, tokenResponse, claims, profile)` | Stores impersonation state in `appSession` |
+| `stopImpersonation(req)` | Clears impersonation state from `appSession` |
+| `getImpersonationToken(req)` | Returns active impersonation token or null (clears if expired) |
+| `getImpersonationStatus(req)` | Returns current impersonation status |
 
-### 3. API Endpoints
+### 3. API Endpoints {#h_d58b2e812c}
 
 **`apps/lfx-one/src/server/routes/impersonation.route.ts`** — mounted at `/api/impersonate`
 
-| Endpoint                  | Method | Purpose                                                           |
-| ------------------------- | ------ | ----------------------------------------------------------------- |
-| `/api/impersonate`        | POST   | Start impersonation (body: `{ targetUser: "email-or-username" }`) |
-| `/api/impersonate/stop`   | POST   | Stop impersonation, clear session                                 |
-| `/api/impersonate/status` | GET    | Check current impersonation state                                 |
+| Endpoint | Method | Purpose |
+| --- | --- | --- |
+| `/api/impersonate` | POST | Start impersonation (body: `{ targetUser: "email-or-username" }`) |
+| `/api/impersonate/stop` | POST | Stop impersonation, clear session |
+| `/api/impersonate/status` | GET | Check current impersonation state |
 
-### 4. Auth Middleware Override
+### 4. Auth Middleware Override {#h_5f8d311d22}
 
 **`apps/lfx-one/src/server/middleware/auth.middleware.ts`**
 
@@ -150,41 +159,41 @@ if (impersonationToken && !expired) {
 // ... normal OIDC token extraction follows
 ```
 
-This is the single choke point — every controller and service uses `req.bearerToken` for upstream API calls, so all microservices automatically see the target user's identity.
+This is the single choke point — every controller and service uses `req.bearerToken` for upstream API calls, so all microservices automatically see the target user’s identity.
 
-### 5. Identity Helpers
+### 5. Identity Helpers {#h_ba2e50e99c}
 
 **`apps/lfx-one/src/server/utils/auth-helper.ts`**
 
-Many controllers and services read the user's email/username from `req.oidc.user` for server-side filtering (e.g., "get my meetings"). During impersonation, `req.oidc.user` is still the real user. Three helpers resolve the correct identity:
+Many controllers and services read the user’s email/username from `req.oidc.user` for server-side filtering (e.g., “get my meetings”). During impersonation, `req.oidc.user` is still the real user. Three helpers resolve the correct identity:
 
-| Helper                      | Returns                                       |
-| --------------------------- | --------------------------------------------- |
-| `getEffectiveEmail(req)`    | Impersonated email or OIDC email (lowercased) |
-| `getEffectiveUsername(req)` | Impersonated username or OIDC nickname        |
-| `getEffectiveSub(req)`      | Impersonated sub or OIDC sub                  |
+| Helper | Returns |
+| --- | --- |
+| `getEffectiveEmail(req)` | Impersonated email or OIDC email (lowercased) |
+| `getEffectiveUsername(req)` | Impersonated username or OIDC nickname |
+| `getEffectiveSub(req)` | Impersonated sub or OIDC sub |
 
 These check `req.appSession['impersonationUser']` first, falling back to `req.oidc.user`. All controllers/services that filter by user identity use these helpers (meetings, events, committees, votes, surveys, mailing lists, documents, analytics, badges, persona detection).
 
-**Exception:** The profile controller always uses `req.oidc.user` directly because profile operations (change password, update metadata, link identities) must act on the real user's account.
+**Exception:** The profile controller always uses `req.oidc.user` directly because profile operations (change password, update metadata, link identities) must act on the real user’s account.
 
-### 6. SSR Handler
+### 6. SSR Handler {#h_36b26ea92d}
 
 **`apps/lfx-one/src/server/server.ts`**
 
 During SSR, the handler:
 
 1. Populates `auth.canImpersonate` by decoding the `can_impersonate` claim from the access token
-2. When impersonation is active, overrides `auth.user` with the target user's claims (sub, email, username, name, picture)
-3. Sets `auth.impersonating = true` and `auth.impersonator` with the real user's identity
+2. When impersonation is active, overrides `auth.user` with the target user’s claims (sub, email, username, name, picture)
+3. Sets `auth.impersonating = true` and `auth.impersonator` with the real user’s identity
 
-Persona detection (`resolvePersonaForSsr`) runs after the override, so it resolves the target user's persona.
+Persona detection (`resolvePersonaForSsr`) runs after the override, so it resolves the target user’s persona.
 
-### 7. Frontend
+### 7. Frontend {#h_c23676ceb3}
 
 **Components:**
 
-- **Impersonation banner** (`main-layout.component.html`) — fixed yellow bar at the top showing who is being impersonated and a "Stop" button
+- **Impersonation banner** (`main-layout.component.html`) — fixed yellow bar at the top showing who is being impersonated and a “Stop” button
 - **Impersonation trigger** (`lens-switcher.component.html`) — user-secret icon in the sidebar footer (visible only when `canImpersonate` is true), opens a dialog to enter a target email/username
 
 **Services:**
@@ -192,9 +201,9 @@ Persona detection (`resolvePersonaForSsr`) runs after the override, so it resolv
 - `ImpersonationService` — frontend HTTP client for start/stop/status endpoints
 - `UserService` — signals: `canImpersonate`, `impersonating`, `impersonator`
 
-**Hydration:** `AppComponent` reads impersonation state from `AuthContext` via `TransferState` and populates `UserService` signals.
+**Hydration:**`AppComponent` reads impersonation state from `AuthContext` via `TransferState` and populates `UserService` signals.
 
-## Session Storage
+## Session Storage {#h_2b17102ea0}
 
 All impersonation state is stored in the `express-openid-connect` session cookie (encrypted, chunked):
 
@@ -215,15 +224,15 @@ All impersonation state is stored in the `express-openid-connect` session cookie
 
 This is cookie-based (no server-side session store), so it works across replicas without sticky sessions.
 
-## Environment Variables
+## Environment Variables {#h_e87d75d476}
 
 No impersonation-specific environment variables are required. Both the token exchange and profile enrichment use NATS to communicate with the auth service. The only requirement is `NATS_URL`.
 
-## Token Expiry
+## Token Expiry {#h_32645bb46a}
 
-When the impersonation token expires, the auth middleware clears the session and falls through to the real user's token. The user is silently returned to their own identity. To re-impersonate, they must initiate a new session.
+When the impersonation token expires, the auth middleware clears the session and falls through to the real user’s token. The user is silently returned to their own identity. To re-impersonate, they must initiate a new session.
 
-## Audit Trail
+## Audit Trail {#h_5f4f01d5ac}
 
 Every request made under impersonation is logged at DEBUG level with opaque identifiers:
 
@@ -244,23 +253,18 @@ impersonation_granted: Impersonation session started
 impersonation_stopped: Impersonation session ended
 ```
 
-## Limitations
+## Limitations {#h_3a13a0d771}
 
-1. **Profile operations are not impersonated** — the profile controller always operates on the real user's account. Viewing another user's profile page during impersonation shows the real user's profile data, not the target's.
-
-2. **Write operations use the target's identity** — creating meetings, committees, or votes while impersonating will attribute them to the target user (via the bearer token). The `created_by_name` field on committees is an exception (uses the real user's name).
-
-3. **Local dev (Authelia) not supported** — CTE is an Auth0-specific feature. Impersonation won't work with the Authelia dev auth provider.
-
+1. **Profile operations are not impersonated** — the profile controller always operates on the real user’s account. Viewing another user’s profile page during impersonation shows the real user’s profile data, not the target’s.
+2. **Write operations use the target’s identity** — creating meetings, committees, or votes while impersonating will attribute them to the target user (via the bearer token). The `created_by_name` field on committees is an exception (uses the real user’s name).
+3. **Local dev (Authelia) not supported** — CTE is an Auth0-specific feature. Impersonation won’t work with the Authelia dev auth provider.
 4. **Target user must exist in LFID connection** — the Auth0 CTE action looks up users in the `Username-Password-Authentication` connection only. Social-only or enterprise SSO users cannot be impersonated.
-
 5. **Persona cookie stale during impersonation** — if the real user has a cached persona cookie, the first page load after starting impersonation may briefly show the wrong persona until the cookie is refreshed via NATS.
+6. **No impersonation of impersonators** — if user A impersonates user B, user B’s `can_impersonate` claim is not evaluated. Nested impersonation is not supported.
 
-6. **No impersonation of impersonators** — if user A impersonates user B, user B's `can_impersonate` claim is not evaluated. Nested impersonation is not supported.
+## Future Work {#h_df8eef956c}
 
-## Future Work
-
-- **Read-only profile viewing** — allow impersonators to view (but not modify) the target user's profile page
+- **Read-only profile viewing** — allow impersonators to view (but not modify) the target user’s profile page
 - **Impersonation audit dashboard** — a dedicated UI for reviewing impersonation logs
 - **Session duration controls** — configurable max impersonation duration, auto-expiry notifications
 - **Impersonation notifications** — optionally notify the target user when they are being impersonated

@@ -1,15 +1,21 @@
-<!-- Copyright The Linux Foundation and each contributor to LFX. -->
-<!-- SPDX-License-Identifier: MIT -->
+---
+title: Drawer Component Pattern
+description: ''
+published: true
+audience: everyone
+service_agent: disabled
+copilot: disabled
+sales_agent: disabled
+---
+# Drawer Component Pattern {#h_1a78d0ecec}
 
-# Drawer Component Pattern
-
-## Overview
+## Overview {#h_bf206a9889}
 
 Drawer components provide detail panels that slide in from the right side of the screen. They are used extensively in the dashboards module for drill-down views that display charts, lists, and summary data.
 
-All drawer components follow a consistent pattern built on PrimeNG's `p-drawer` with Angular signals for state management.
+All drawer components follow a consistent pattern built on PrimeNG’s `p-drawer` with Angular signals for state management.
 
-## Visibility Management
+## Visibility Management {#h_b91b0e2554}
 
 Drawers use `model<boolean>(false)` for two-way binding with the parent component:
 
@@ -21,9 +27,9 @@ public readonly visible = model<boolean>(false);
 <lfx-my-drawer [(visible)]="drawerVisible"></lfx-my-drawer>
 ```
 
-The `model()` approach is preferred over split `[visible]` + `(visibleChange)` bindings. It provides cleaner syntax and aligns with Angular 20's recommended patterns.
+The `model()` approach is preferred over split `[visible]` + `(visibleChange)` bindings. It provides cleaner syntax and aligns with Angular 20’s recommended patterns.
 
-### Close Handler
+### Close Handler {#h_c07fa4950f}
 
 ```typescript
 protected onClose(): void {
@@ -31,7 +37,7 @@ protected onClose(): void {
 }
 ```
 
-## Lazy Data Loading
+## Lazy Data Loading {#h_caea3c8560}
 
 Drawers load data only when opened, not on component initialization. This is achieved by converting the `visible` model signal to an observable and reacting to changes:
 
@@ -79,7 +85,7 @@ private initDrawerData(): Signal<DrawerData> {
 - Error handling returns sensible defaults rather than throwing
 - A `WritableSignal<boolean>` tracks loading state
 
-## Parallel API Calls with forkJoin
+## Parallel API Calls with forkJoin {#h_77776ee1a2}
 
 When a drawer needs data from multiple endpoints, use `forkJoin` inside the `switchMap`:
 
@@ -99,7 +105,7 @@ return forkJoin({
 
 All requests execute in parallel. A single `catchError` handles failure from any request.
 
-## Chart Integration
+## Chart Integration {#h_774a6b108c}
 
 Chart data is derived from the loaded data using computed signals:
 
@@ -131,7 +137,7 @@ private initChartData(): Signal<ChartData<'line'>> {
 
 Chart options are static objects (not signals) defined as `protected readonly` class properties.
 
-## Input-Based Drawers
+## Input-Based Drawers {#h_1041f7fa2f}
 
 Some drawers receive data via inputs rather than fetching it. These skip the lazy loading pattern:
 
@@ -154,9 +160,9 @@ export class OrgDependencyDrawerComponent {
 }
 ```
 
-## Template Structure
+## Template Structure {#h_11926290e7}
 
-### Standard Layout
+### Standard Layout {#h_ccb2081ac4}
 
 ```html
 <p-drawer
@@ -219,7 +225,7 @@ export class OrgDependencyDrawerComponent {
 </p-drawer>
 ```
 
-### Key Template Conventions
+### Key Template Conventions {#h_86c195826e}
 
 - **Responsive width**: `xl:w-[45%] lg:w-[55%] md:w-[70%] sm:w-[90%] w-full`
 - **Header**: Uses `ng-template #header` for PrimeNG drawer customization
@@ -228,7 +234,7 @@ export class OrgDependencyDrawerComponent {
 - **Empty state**: Icon + descriptive text in a bordered container
 - **Test IDs**: `data-testid` on the drawer and key sections
 
-## List Display
+## List Display {#h_e50fd8b242}
 
 For member lists or item lists inside drawers, use `@for` with track:
 
@@ -246,7 +252,7 @@ For member lists or item lists inside drawers, use `@for` with track:
 
 Use `let last = $last` to conditionally render borders between items.
 
-## Component Structure Order
+## Component Structure Order {#h_84fee91c0f}
 
 Drawer components follow the standard component organization:
 
@@ -259,11 +265,11 @@ Drawer components follow the standard component organization:
 7. Protected methods (`onClose()`)
 8. Private initializer functions (`initDrawerData()`, `initChartData()`)
 
-## Insights Handoff & Deep-Linking
+## Insights Handoff & Deep-Linking {#h_d9702fe5b2}
 
-Several analytics drawers expose an "Open in LFX Insights" CTA that links out to the Insights app with the current foundation or project pre-selected. The URL is **lens-aware** — it resolves to a collection page in Foundation lens and a project page in Project lens. This branching lives in one helper so every drawer handoff stays consistent.
+Several analytics drawers expose an “Open in LFX Insights” CTA that links out to the Insights app with the current foundation or project pre-selected. The URL is **lens-aware** — it resolves to a collection page in Foundation lens and a project page in Project lens. This branching lives in one helper so every drawer handoff stays consistent.
 
-### `buildLensAwareInsightsUrl` (`packages/shared/src/utils/insights.utils.ts`)
+### buildLensAwareInsightsUrl (packages/shared/src/utils/insights.utils.ts) {#h_ccb646ea79}
 
 ```typescript
 buildLensAwareInsightsUrl(
@@ -279,7 +285,7 @@ buildLensAwareInsightsUrl(
 
 Widget-specific params (`contributors-leaderboard`, `organization-dependency`, etc.) are passed via `projectParams` — the underlying `buildInsightsUrl(path, params?)` helper URL-encodes path segments and filters undefined/empty params.
 
-### Pattern in a drawer component
+### Pattern in a drawer component {#h_c6d5cc63e9}
 
 ```typescript
 // apps/lfx-one/src/app/modules/dashboards/components/active-contributors-drawer/active-contributors-drawer.component.ts (sketch)
@@ -303,24 +309,24 @@ The template wires the signal into the handoff component:
 <lfx-insights-handoff-section [link]="insightsUrl()" />
 ```
 
-Because `insightsUrl` is a computed signal, the URL re-evaluates automatically when the user switches lens or selects a different foundation/project. Centralizing the foundation-vs-project branching means drawers don't re-implement URL logic and stay in sync if the Insights URL map ever changes.
+Because `insightsUrl` is a computed signal, the URL re-evaluates automatically when the user switches lens or selects a different foundation/project. Centralizing the foundation-vs-project branching means drawers don’t re-implement URL logic and stay in sync if the Insights URL map ever changes.
 
-## Common Utilities
+## Common Utilities {#h_e9116b802a}
 
 - `hexToRgba(color, alpha)` — Converts hex colors to RGBA for chart transparency
 - `wrapLabel(text, maxLength)` — Wraps long labels for chart axes
 - `lfxColors` — Color palette from `@lfx-one/shared/constants`
 - `buildInsightsUrl(path, params?)` / `buildLensAwareInsightsUrl(slug, isFoundationContext, opts?)` — Insights handoff URL builders
 
-## RxJS Operators Used
+## RxJS Operators Used {#h_a049703af9}
 
-| Operator         | Purpose                                              |
-| ---------------- | ---------------------------------------------------- |
-| `toObservable()` | Convert signal to observable for reactive pipeline   |
-| `toSignal()`     | Convert observable back to signal with initial value |
-| `skip(1)`        | Skip initial emission to prevent load on init        |
-| `switchMap()`    | Cancel previous request on new trigger               |
-| `forkJoin()`     | Execute parallel requests                            |
-| `tap()`          | Side effects (update loading state)                  |
-| `catchError()`   | Return defaults on error                             |
-| `of()`           | Emit default/fallback values                         |
+| Operator | Purpose |
+| --- | --- |
+| `toObservable()` | Convert signal to observable for reactive pipeline |
+| `toSignal()` | Convert observable back to signal with initial value |
+| `skip(1)` | Skip initial emission to prevent load on init |
+| `switchMap()` | Cancel previous request on new trigger |
+| `forkJoin()` | Execute parallel requests |
+| `tap()` | Side effects (update loading state) |
+| `catchError()` | Return defaults on error |
+| `of()` | Emit default/fallback values |

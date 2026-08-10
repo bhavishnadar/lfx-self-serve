@@ -1,16 +1,25 @@
-# Architecture Documentation
+---
+title: Architecture Documentation
+description: ''
+published: true
+audience: everyone
+service_agent: disabled
+copilot: disabled
+sales_agent: disabled
+---
+# Architecture Documentation {#h_872a886825}
 
-## 🏗 System Overview
+## 🏗 System Overview {#h_9b8f8437df}
 
 LFX One is a modern Angular 20 SSR application built with stable zoneless change detection, featuring a sophisticated backend architecture and comprehensive design system integration.
 
-## 📖 Architecture Documentation Guide
+## 📖 Architecture Documentation Guide {#h_fc2a4d9584}
 
-### 🧭 Placement Decisions
+### 🧭 Placement Decisions {#h_c8ab91ff8b}
 
 - **[Placement Decision Trees](./placement.md)** — where new components, modules, types, backend services go; user-token vs M2M; when to push work upstream first.
 
-### 🎨 Frontend Architecture
+### 🎨 Frontend Architecture {#h_2e0b5904bd}
 
 - **[Frontend Overview](./frontend/README.md)** - Angular 20 architecture with zoneless change detection
 - **[Angular Patterns](./frontend/angular-patterns.md)** - Modern Angular 20 development patterns with signals
@@ -24,7 +33,7 @@ LFX One is a modern Angular 20 SSR application built with stable zoneless change
 - **[Lazy Loading Strategy](./frontend/lazy-loading-preloading-strategy.md)** - Route optimization and code splitting
 - **[Public Meeting Join](./frontend/public-meeting-join.md)** - Anonymous and authenticated join flows, access model, attachment gating
 
-### 🖥 Backend Architecture
+### 🖥 Backend Architecture {#h_6ac7ee73d4}
 
 - **[Backend Overview](./backend/README.md)** - Express.js with Controller-Service pattern
 - **[SSR Server](./backend/ssr-server.md)** - Angular Universal and Express.js configuration
@@ -41,76 +50,76 @@ LFX One is a modern Angular 20 SSR application built with stable zoneless change
 - **[Public Meetings](./backend/public-meetings.md)** - Unauthenticated meeting access, M2M tokens
 - **[Error Handling](./backend/error-handling-architecture.md)** - Comprehensive error handling patterns
 
-### 📦 Shared Package Architecture
+### 📦 Shared Package Architecture {#h_1dc85bd2fb}
 
 - **[Shared Package Overview](./shared/README.md)** - Centralized types and constants
 - **[Package Architecture](./shared/package-architecture.md)** - Interface patterns and module design
 - **[Development Workflow](./shared/development-workflow.md)** - Hot reloading and build processes
 
-### 🧪 Testing Architecture
+### 🧪 Testing Architecture {#h_98fda85b7e}
 
 - **[E2E Testing](./testing/e2e-testing.md)** - Comprehensive end-to-end testing with dual architecture
 - **[Testing Best Practices](./testing/testing-best-practices.md)** - Testing patterns and implementation guide
 
-## 🎯 Quick Navigation by Use Case
+## 🎯 Quick Navigation by Use Case {#h_04d9531696}
 
-### New Developer Onboarding
+### New Developer Onboarding {#h_f667b65741}
 
 1. **[System Overview](../architecture.md)** - Start here for complete technical overview
 2. **[Development Setup](../../CLAUDE.md)** - Environment setup and development patterns
 3. **[Frontend Overview](./frontend/README.md)** - Frontend architecture and patterns
 4. **[Backend Overview](./backend/README.md)** - Backend architecture and services
 
-### Frontend Development
+### Frontend Development {#h_ec0bbfb298}
 
 1. **[Angular Patterns](./frontend/angular-patterns.md)** - Modern Angular 20 patterns
 2. **[Component Architecture](./frontend/component-architecture.md)** - Component patterns and wrappers
 3. **[Styling System](./frontend/styling-system.md)** - CSS, Tailwind, and design system
 4. **[State Management](./frontend/state-management.md)** - Angular Signals patterns
 
-### Backend Development
+### Backend Development {#h_0bf8817b62}
 
 1. **[Backend Overview](./backend/README.md)** - Architecture and patterns
 2. **[SSR Server](./backend/ssr-server.md)** - Express.js and SSR setup
 3. **[Authentication](./backend/authentication.md)** - Auth0 integration
 4. **[AI Service](./backend/ai-service.md)** - AI integration patterns
 
-### Testing & Quality
+### Testing & Quality {#h_df3b434575}
 
 1. **[E2E Testing](./testing/e2e-testing.md)** - Playwright testing with dual architecture
 2. **[Testing Best Practices](./testing/testing-best-practices.md)** - Testing patterns and guidelines
 3. **[Performance](./frontend/performance.md)** - Performance optimization strategies
 
-### DevOps & Deployment
+### DevOps & Deployment {#h_a5ad6507dc}
 
 1. **Deployment** — Chart source: `charts/lfx-self-serve/README.md` (in the repo root, outside this docs site). Deployed values, environment promotion, image tags, and ApplicationSets: `lfx-v2-argocd` (`values/dev/lfx-v2-ui.yaml`, staging, prod).
 2. **[Logging & Monitoring](./backend/logging-monitoring.md)** - Production monitoring
 3. **[Error Handling](./backend/error-handling-architecture.md)** - Error management
 
-## 🔧 Technology Stack Summary
+## 🔧 Technology Stack Summary {#h_080d582c3e}
 
-### Frontend
+### Frontend {#h_b5a6760d61}
 
 - **Angular 20** with stable zoneless change detection
 - **Angular Signals** for reactive state management
 - **PrimeNG 20** with custom LFX UI Core preset
 - **Tailwind CSS v3** with CSS layers architecture
 
-### Backend
+### Backend {#h_ae15edac91}
 
 - **Express.js** server with Angular Universal SSR
 - **Auth0** authentication integration
 - **Pino** structured JSON logging
 - **PM2** production process management
 
-### Development Tools
+### Development Tools {#h_b719604e9a}
 
 - **Turborepo** monorepo build system
 - **TypeScript** strict mode with path mappings
 - **ESLint** with Angular-specific rules
 - **Playwright** for E2E testing
 
-## 📚 Related Documentation
+## 📚 Related Documentation {#h_98e2ef936b}
 
 - **[Main Project README](../../README.md)** - Project overview and getting started
 - **[Development Guide](../../CLAUDE.md)** - Claude Code assistant and development patterns
@@ -119,4 +128,4 @@ LFX One is a modern Angular 20 SSR application built with stable zoneless change
 
 ---
 
-_This documentation reflects the current state of the LFX v2 UI application architecture. For questions or updates, please refer to the project's JIRA board using project key LFXV2._
+_This documentation reflects the current state of the LFX v2 UI application architecture. For questions or updates, please refer to the project’s JIRA board using project key LFXV2._

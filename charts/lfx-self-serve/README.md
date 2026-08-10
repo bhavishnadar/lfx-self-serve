@@ -1,19 +1,28 @@
-# LFX One UI Helm Chart
+---
+title: LFX One UI Helm Chart
+description: ''
+published: true
+audience: everyone
+service_agent: disabled
+copilot: disabled
+sales_agent: disabled
+---
+# LFX One UI Helm Chart {#h_6579c4041f}
 
 This Helm chart deploys the LFX One UI application, which is an Angular SSR application with Express backend for LFX One.
 
-> **Agents:** Self Serve is an Angular/Express SSR app, not a Go service, so
-> the chart pattern differs from the V2 Go services. The V2 Go cross-service
-> chart conventions (HTTPRoute, Heimdall RuleSet, NATS KV, ExternalSecret
-> wrapper-vs-native split) are documented in
-> `lfx-v2-helm/docs/service-chart-patterns.md`; only the
-> ExternalSecrets section below maps to the same pattern. Deployed image
-> tags, chart pins, and environment values live in `lfx-v2-argocd` (note
-> that current deployment artifacts may still be named `lfx-v2-ui`).
+**Agents:** Self Serve is an Angular/Express SSR app, not a Go service, so  
+the chart pattern differs from the V2 Go services. The V2 Go cross-service  
+chart conventions (HTTPRoute, Heimdall RuleSet, NATS KV, ExternalSecret  
+wrapper-vs-native split) are documented in  
+`lfx-v2-helm/docs/service-chart-patterns.md`; only the  
+ExternalSecrets section below maps to the same pattern. Deployed image  
+tags, chart pins, and environment values live in `lfx-v2-argocd` (note  
+that current deployment artifacts may still be named `lfx-v2-ui`).
 
-## Configuration
+## Configuration {#h_321830cb93}
 
-### Required Configuration
+### Required Configuration {#h_077bf0523d}
 
 The following secret values must be configured before deployment:
 
@@ -74,7 +83,7 @@ environment:
     value: 'sufficiently-long-random-string'
 ```
 
-#### Using Kubernetes Secrets
+#### Using Kubernetes Secrets {#h_b6e07c90b0}
 
 Environment variables can also be set from Kubernetes secrets for better security:
 
@@ -99,135 +108,135 @@ environment:
         key: api_key
 ```
 
-### Global Parameters
+### Global Parameters {#h_74f7d1ae50}
 
-| Parameter                 | Description                         | Default |
-| ------------------------- | ----------------------------------- | ------- |
-| `global.imageRegistry`    | Global Docker image registry        | `""`    |
-| `global.imagePullSecrets` | Global Docker registry secret names | `[]`    |
+| Parameter | Description | Default |
+| --- | --- | --- |
+| `global.imageRegistry` | Global Docker image registry | `""` |
+| `global.imagePullSecrets` | Global Docker registry secret names | `[]` |
 
-### Application Parameters
+### Application Parameters {#h_eb944bcd34}
 
-| Parameter                        | Description                                                                                                    | Default                                                                       |
-| -------------------------------- | -------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `replicaCount`                   | Number of replicas                                                                                             | `3`                                                                           |
-| `strategy`                       | Kubernetes rolling update strategy. Default spins up a full new replica set before terminating any old pods.   | `{type: RollingUpdate, rollingUpdate: {maxSurge: "100%", maxUnavailable: 0}}` |
-| `terminationGracePeriodSeconds`  | Seconds Kubernetes waits before SIGKILL after SIGTERM. Must exceed `preStop.sleep` + PM2 `kill_timeout` (70s). | `75`                                                                          |
-| `lifecycle.preStop.exec.command` | Command run inside the container before SIGTERM. Allows kube-proxy/Traefik to deregister the endpoint.         | `["/bin/sh", "-c", "sleep 10"]`                                               |
-| `image.registry`                 | Image registry                                                                                                 | `""`                                                                          |
-| `image.repository`               | Image repository                                                                                               | `ghcr.io/linuxfoundation/lfx-self-serve`                                      |
-| `image.tag`                      | Image tag                                                                                                      | `"latest"`                                                                    |
-| `image.pullPolicy`               | Image pull policy                                                                                              | `IfNotPresent`                                                                |
-| `imagePullSecrets`               | Image pull secrets                                                                                             | `[]`                                                                          |
+| Parameter | Description | Default |
+| --- | --- | --- |
+| `replicaCount` | Number of replicas | `3` |
+| `strategy` | Kubernetes rolling update strategy. Default spins up a full new replica set before terminating any old pods. | `{type: RollingUpdate, rollingUpdate: {maxSurge: "100%", maxUnavailable: 0}}` |
+| `terminationGracePeriodSeconds` | Seconds Kubernetes waits before SIGKILL after SIGTERM. Must exceed `preStop.sleep` + PM2 `kill_timeout` (70s). | `75` |
+| `lifecycle.preStop.exec.command` | Command run inside the container before SIGTERM. Allows kube-proxy/Traefik to deregister the endpoint. | `["/bin/sh", "-c", "sleep 10"]` |
+| `image.registry` | Image registry | `""` |
+| `image.repository` | Image repository | `ghcr.io/linuxfoundation/lfx-self-serve` |
+| `image.tag` | Image tag | `"latest"` |
+| `image.pullPolicy` | Image pull policy | `IfNotPresent` |
+| `imagePullSecrets` | Image pull secrets | `[]` |
 
-### Environment Variables
+### Environment Variables {#h_88d2284d06}
 
-#### Application Configuration
+#### Application Configuration {#h_7bc653e534}
 
-| Parameter              | Description                                  | Required | Default      |
-| ---------------------- | -------------------------------------------- | -------- | ------------ |
-| `environment.NODE_ENV` | Node.js environment (development/production) | No       | `production` |
-| `environment.PORT`     | Application HTTP port                        | No       | `4000`       |
-| `environment.ENV`      | Environment identifier for configuration     | No       | `production` |
+| Parameter | Description | Required | Default |
+| --- | --- | --- | --- |
+| `environment.NODE_ENV` | Node.js environment (development/production) | No | `production` |
+| `environment.PORT` | Application HTTP port | No | `4000` |
+| `environment.ENV` | Environment identifier for configuration | No | `production` |
 
-#### Cache and System Directories
+#### Cache and System Directories {#h_8fbcfc2adb}
 
-| Parameter                    | Description                       | Required | Default                              |
-| ---------------------------- | --------------------------------- | -------- | ------------------------------------ |
-| `environment.COREPACK_HOME`  | Corepack cache directory          | No       | `/home/appuser/.cache/node/corepack` |
-| `environment.XDG_CACHE_HOME` | XDG cache directory for user data | No       | `/home/appuser/.cache`               |
-| `environment.TMPDIR`         | Temporary files directory         | No       | `/tmp`                               |
+| Parameter | Description | Required | Default |
+| --- | --- | --- | --- |
+| `environment.COREPACK_HOME` | Corepack cache directory | No | `/home/appuser/.cache/node/corepack` |
+| `environment.XDG_CACHE_HOME` | XDG cache directory for user data | No | `/home/appuser/.cache` |
+| `environment.TMPDIR` | Temporary files directory | No | `/tmp` |
 
-#### PCC Application Configuration
+#### PCC Application Configuration {#h_7869273efa}
 
-| Parameter                  | Description                                  | Required | Default                     |
-| -------------------------- | -------------------------------------------- | -------- | --------------------------- |
-| `environment.PCC_BASE_URL` | Base URL for PCC app (callbacks & redirects) | **Yes**  | `https://pcc.k8s.orb.local` |
+| Parameter | Description | Required | Default |
+| --- | --- | --- | --- |
+| `environment.PCC_BASE_URL` | Base URL for PCC app (callbacks & redirects) | **Yes** | `https://pcc.k8s.orb.local` |
 
-#### Auth0 Configuration (User Authentication)
+#### Auth0 Configuration (User Authentication) {#h_b44f2a02db}
 
-| Parameter                               | Description                              | Required | Default                                            |
-| --------------------------------------- | ---------------------------------------- | -------- | -------------------------------------------------- |
-| `environment.PCC_AUTH0_ISSUER_BASE_URL` | Auth0 issuer base URL                    | No       | `https://linuxfoundation-dev.auth0.com/`           |
-| `environment.PCC_AUTH0_AUDIENCE`        | Auth0 API audience identifier            | No       | `https://api-gw.dev.platform.linuxfoundation.org/` |
-| `environment.PCC_AUTH0_CLIENT_ID`       | Auth0 client ID (secret)                 | **Yes**  | -                                                  |
-| `environment.PCC_AUTH0_CLIENT_SECRET`   | Auth0 client secret (secret)             | **Yes**  | -                                                  |
-| `environment.PCC_AUTH0_SECRET`          | Auth0 session secret (sufficiently long) | **Yes**  | -                                                  |
+| Parameter | Description | Required | Default |
+| --- | --- | --- | --- |
+| `environment.PCC_AUTH0_ISSUER_BASE_URL` | Auth0 issuer base URL | No | `https://linuxfoundation-dev.auth0.com/` |
+| `environment.PCC_AUTH0_AUDIENCE` | Auth0 API audience identifier | No | `https://api-gw.dev.platform.linuxfoundation.org/` |
+| `environment.PCC_AUTH0_CLIENT_ID` | Auth0 client ID (secret) | **Yes** | - |
+| `environment.PCC_AUTH0_CLIENT_SECRET` | Auth0 client secret (secret) | **Yes** | - |
+| `environment.PCC_AUTH0_SECRET` | Auth0 session secret (sufficiently long) | **Yes** | - |
 
-#### LFX Auth Configuration (Service-to-Service)
+#### LFX Auth Configuration (Service-to-Service) {#h_2c007c0439}
 
-| Parameter                              | Description                                   | Required | Default                                            |
-| -------------------------------------- | --------------------------------------------- | -------- | -------------------------------------------------- |
-| `environment.M2M_AUTH_ISSUER_BASE_URL` | LFX Auth issuer base URL                      | No       | `https://linuxfoundation-dev.auth0.com/`           |
-| `environment.M2M_AUTH_AUDIENCE`        | LFX Auth API audience identifier              | No       | `https://api-gw.dev.platform.linuxfoundation.org/` |
-| `environment.M2M_AUTH_CLIENT_ID`       | LFX Auth client ID for M2M authentication     | **Yes**  | -                                                  |
-| `environment.M2M_AUTH_CLIENT_SECRET`   | LFX Auth client secret for M2M authentication | **Yes**  | -                                                  |
+| Parameter | Description | Required | Default |
+| --- | --- | --- | --- |
+| `environment.M2M_AUTH_ISSUER_BASE_URL` | LFX Auth issuer base URL | No | `https://linuxfoundation-dev.auth0.com/` |
+| `environment.M2M_AUTH_AUDIENCE` | LFX Auth API audience identifier | No | `https://api-gw.dev.platform.linuxfoundation.org/` |
+| `environment.M2M_AUTH_CLIENT_ID` | LFX Auth client ID for M2M authentication | **Yes** | - |
+| `environment.M2M_AUTH_CLIENT_SECRET` | LFX Auth client secret for M2M authentication | **Yes** | - |
 
-#### Database Configuration
+#### Database Configuration {#h_da8d78ef46}
 
-| Parameter                      | Description                                              | Required | Default |
-| ------------------------------ | -------------------------------------------------------- | -------- | ------- |
-| `environment.SUPABASE_URL`     | Supabase project URL (for user profile email management) | **Yes**  | -       |
-| `environment.POSTGRES_API_KEY` | Supabase Postgres API key (anon/service role)            | **Yes**  | -       |
+| Parameter | Description | Required | Default |
+| --- | --- | --- | --- |
+| `environment.SUPABASE_URL` | Supabase project URL (for user profile email management) | **Yes** | - |
+| `environment.POSTGRES_API_KEY` | Supabase Postgres API key (anon/service role) | **Yes** | - |
 
-#### External Services
+#### External Services {#h_b2ada631b8}
 
-| Parameter                       | Description                            | Required | Default                                                          |
-| ------------------------------- | -------------------------------------- | -------- | ---------------------------------------------------------------- |
-| `environment.LFX_V2_SERVICE`    | LFX V2 API service endpoint            | **Yes**  | -                                                                |
-| `environment.QUERY_SERVICE_URL` | Query service URL for resource queries | No       | `http://query-service.default.svc.cluster.local/query/resources` |
-| `environment.NATS_URL`          | NATS messaging server URL              | **Yes**  | -                                                                |
+| Parameter | Description | Required | Default |
+| --- | --- | --- | --- |
+| `environment.LFX_V2_SERVICE` | LFX V2 API service endpoint | **Yes** | - |
+| `environment.QUERY_SERVICE_URL` | Query service URL for resource queries | No | `http://query-service.default.svc.cluster.local/query/resources` |
+| `environment.NATS_URL` | NATS messaging server URL | **Yes** | - |
 
-#### AI Service Configuration
+#### AI Service Configuration {#h_ee7ce809d8}
 
-| Parameter                  | Description                              | Required | Default |
-| -------------------------- | ---------------------------------------- | -------- | ------- |
-| `environment.AI_PROXY_URL` | AI service proxy URL (OpenAI compatible) | **Yes**  | -       |
-| `environment.AI_API_KEY`   | API key for AI service                   | **Yes**  | -       |
+| Parameter | Description | Required | Default |
+| --- | --- | --- | --- |
+| `environment.AI_PROXY_URL` | AI service proxy URL (OpenAI compatible) | **Yes** | - |
+| `environment.AI_API_KEY` | API key for AI service | **Yes** | - |
 
-#### Guild AI Integration
+#### Guild AI Integration {#h_c578ea7170}
 
 Server-side credentials for the Marketing OS agents proxy. Consumed only by the SSR server — never exposed to the browser.
 
-| Parameter                           | Description                            | Required | Default                |
-| ----------------------------------- | -------------------------------------- | -------- | ---------------------- |
-| `environment.GUILD_API_URL`         | Guild API base URL                     | No       | `https://app.guild.ai` |
-| `environment.GUILD_API_KEY`         | API key for Guild workspace operations | **Yes**  | -                      |
-| `environment.GUILD_WORKSPACE_OWNER` | Guild workspace owner identifier       | **Yes**  | -                      |
-| `environment.GUILD_WORKSPACE_NAME`  | Guild workspace name                   | **Yes**  | -                      |
+| Parameter | Description | Required | Default |
+| --- | --- | --- | --- |
+| `environment.GUILD_API_URL` | Guild API base URL | No | `https://app.guild.ai` |
+| `environment.GUILD_API_KEY` | API key for Guild workspace operations | **Yes** | - |
+| `environment.GUILD_WORKSPACE_OWNER` | Guild workspace owner identifier | **Yes** | - |
+| `environment.GUILD_WORKSPACE_NAME` | Guild workspace name | **Yes** | - |
 
-#### Runtime Client Configuration
+#### Runtime Client Configuration {#h_160c751200}
 
-| Parameter                     | Description                                                                                                                                                             | Required | Default           |
-| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ----------------- |
-| `environment.INTERCOM_APP_ID` | Public Intercom Messenger workspace App ID. Messenger loads only when set; identity verification uses the `http://lfx.dev/claims/intercom` Auth0 claim, not this value. | No       | - (Messenger off) |
+| Parameter | Description | Required | Default |
+| --- | --- | --- | --- |
+| `environment.INTERCOM_APP_ID` | Public Intercom Messenger workspace App ID. Messenger loads only when set; identity verification uses the `http://lfx.dev/claims/intercom` Auth0 claim, not this value. | No | - (Messenger off) |
 
-#### Snowflake Analytics Configuration
+#### Snowflake Analytics Configuration {#h_665e9bcbd8}
 
 Required for analytics endpoints (active-weeks-streak, pull-requests-merged, code-commits):
 
-| Parameter                               | Description                                      | Required | Default  |
-| --------------------------------------- | ------------------------------------------------ | -------- | -------- |
-| `environment.SNOWFLAKE_ACCOUNT`         | Snowflake account identifier (org-account)       | **Yes**  | -        |
-| `environment.SNOWFLAKE_USER`            | Snowflake service user for read-only queries     | **Yes**  | -        |
-| `environment.SNOWFLAKE_ROLE`            | Snowflake user role with SELECT-only permissions | **Yes**  | -        |
-| `environment.SNOWFLAKE_DATABASE`        | Snowflake analytics database name                | **Yes**  | -        |
-| `environment.SNOWFLAKE_WAREHOUSE`       | Snowflake warehouse for query execution          | **Yes**  | -        |
-| `environment.SNOWFLAKE_API_KEY`         | Snowflake private key for authentication         | **Yes**  | -        |
-| `environment.SNOWFLAKE_LOG_LEVEL`       | Snowflake SDK log level                          | No       | `ERROR`  |
-| `environment.SNOWFLAKE_LOCK_STRATEGY`   | Lock strategy for query deduplication            | No       | `memory` |
-| `environment.SNOWFLAKE_MIN_CONNECTIONS` | Minimum connection pool size                     | No       | `2`      |
-| `environment.SNOWFLAKE_MAX_CONNECTIONS` | Maximum connection pool size                     | No       | `10`     |
+| Parameter | Description | Required | Default |
+| --- | --- | --- | --- |
+| `environment.SNOWFLAKE_ACCOUNT` | Snowflake account identifier (org-account) | **Yes** | - |
+| `environment.SNOWFLAKE_USER` | Snowflake service user for read-only queries | **Yes** | - |
+| `environment.SNOWFLAKE_ROLE` | Snowflake user role with SELECT-only permissions | **Yes** | - |
+| `environment.SNOWFLAKE_DATABASE` | Snowflake analytics database name | **Yes** | - |
+| `environment.SNOWFLAKE_WAREHOUSE` | Snowflake warehouse for query execution | **Yes** | - |
+| `environment.SNOWFLAKE_API_KEY` | Snowflake private key for authentication | **Yes** | - |
+| `environment.SNOWFLAKE_LOG_LEVEL` | Snowflake SDK log level | No | `ERROR` |
+| `environment.SNOWFLAKE_LOCK_STRATEGY` | Lock strategy for query deduplication | No | `memory` |
+| `environment.SNOWFLAKE_MIN_CONNECTIONS` | Minimum connection pool size | No | `2` |
+| `environment.SNOWFLAKE_MAX_CONNECTIONS` | Maximum connection pool size | No | `10` |
 
-#### Logging Configuration
+#### Logging Configuration {#h_f3730227e1}
 
-| Parameter               | Description                                | Required | Default |
-| ----------------------- | ------------------------------------------ | -------- | ------- |
-| `environment.LOG_LEVEL` | Application log level (info, debug, error) | No       | `info`  |
+| Parameter | Description | Required | Default |
+| --- | --- | --- | --- |
+| `environment.LOG_LEVEL` | Application log level (info, debug, error) | No | `info` |
 
-### Configuration Examples
+### Configuration Examples {#h_af96e6e88d}
 
-#### Development Environment
+#### Development Environment {#h_3585c139e7}
 
 ```yaml
 environment:
@@ -247,7 +256,7 @@ environment:
     value: 'nats://localhost:4222'
 ```
 
-#### Production Environment
+#### Production Environment {#h_0e9186c9b5}
 
 ```yaml
 environment:
@@ -267,15 +276,15 @@ environment:
     value: 'nats://nats-cluster:4222'
 ```
 
-### Security Considerations
+### Security Considerations {#h_b51ce39c97}
 
 - **Always use Kubernetes secrets** for sensitive values like API keys, client secrets, and database credentials
 - **Never commit secrets** to version control or include them in plain text in values files
 - **Use separate Auth0 tenants** for different environments (dev, staging, production)
 - **Rotate secrets regularly** and use different credentials for each environment
-- **Limit API key permissions** to only what's necessary for the application to function
+- **Limit API key permissions** to only what’s necessary for the application to function
 
-### Troubleshooting Environment Variables
+### Troubleshooting Environment Variables {#h_1b103c83a4}
 
 Common issues and solutions:
 
@@ -285,62 +294,53 @@ Common issues and solutions:
 4. **NATS connection issues**: Ensure `NATS_URL` points to a reachable NATS server
 5. **AI service failures**: Verify `AI_PROXY_URL` and `AI_API_KEY` are valid and have sufficient quota
 
-### Service Parameters
+### Service Parameters {#h_502b6bcf54}
 
-| Parameter             | Description         | Default     |
-| --------------------- | ------------------- | ----------- |
-| `service.type`        | Service type        | `ClusterIP` |
-| `service.port`        | Service port        | `80`        |
-| `service.targetPort`  | Target port         | `4000`      |
-| `service.annotations` | Service annotations | `{}`        |
+| Parameter | Description | Default |
+| --- | --- | --- |
+| `service.type` | Service type | `ClusterIP` |
+| `service.port` | Service port | `80` |
+| `service.targetPort` | Target port | `4000` |
+| `service.annotations` | Service annotations | `{}` |
 
-### Ingress Parameters
+### Ingress Parameters {#h_d260af2b3c}
 
-| Parameter             | Description                 | Default |
-| --------------------- | --------------------------- | ------- |
-| `ingress.enabled`     | Enable ingress              | `false` |
-| `ingress.className`   | Ingress class name          | `""`    |
-| `ingress.annotations` | Ingress annotations         | `{}`    |
-| `ingress.hosts`       | Ingress hosts configuration | `[]`    |
-| `ingress.tls`         | Ingress TLS configuration   | `[]`    |
+| Parameter | Description | Default |
+| --- | --- | --- |
+| `ingress.enabled` | Enable ingress | `false` |
+| `ingress.className` | Ingress class name | `""` |
+| `ingress.annotations` | Ingress annotations | `{}` |
+| `ingress.hosts` | Ingress hosts configuration | `[]` |
+| `ingress.tls` | Ingress TLS configuration | `[]` |
 
-### External Secrets Operator Integration
+### External Secrets Operator Integration {#h_d88bdc2146}
 
 This chart supports the [External Secrets Operator](https://external-secrets.io/) for managing secrets from external providers like AWS Secrets Manager, HashiCorp Vault, Azure Key Vault, etc.
 
-#### Prerequisites
+#### Prerequisites {#h_b07486cd99}
 
 1. Install the External Secrets Operator in your cluster:
-
-   ```bash
-   helm repo add external-secrets https://charts.external-secrets.io
-   helm install external-secrets \
-     external-secrets/external-secrets \
-     -n external-secrets-system \
-     --create-namespace
-   ```
-
 2. Configure appropriate IRSA (AWS), Workload Identity (GCP/Azure), or service account credentials for accessing your secret provider.
 
-#### Configuration Parameters
+#### Configuration Parameters {#h_63d472a4b6}
 
-| Parameter                                 | Description                                      | Default        |
-| ----------------------------------------- | ------------------------------------------------ | -------------- |
-| `externalSecrets.enabled`                 | Enable External Secrets integration              | `false`        |
-| `externalSecrets.provider`                | Provider configuration (required when enabled)   | `{}`           |
-| `externalSecrets.name`                    | Name of the ExternalSecret resource              | Auto-generated |
-| `externalSecrets.target.name`             | Target Kubernetes Secret name (required)         | `""`           |
-| `externalSecrets.target.template`         | Template for generating the secret content       | `{}`           |
-| `externalSecrets.target.creationPolicy`   | Secret creation policy (Owner/Orphan/Merge/None) | `Owner`        |
-| `externalSecrets.refreshInterval`         | How often to sync secrets from provider          | `10m`          |
-| `externalSecrets.dataFrom`                | Fetch multiple secrets using queries (required)  | `[]`           |
-| `externalSecrets.annotations`             | Annotations for ExternalSecret resource          | `{}`           |
-| `externalSecrets.secretStore.name`        | Name of the SecretStore resource                 | Auto-generated |
-| `externalSecrets.secretStore.annotations` | Annotations for SecretStore resource             | `{}`           |
+| Parameter | Description | Default |
+| --- | --- | --- |
+| `externalSecrets.enabled` | Enable External Secrets integration | `false` |
+| `externalSecrets.provider` | Provider configuration (required when enabled) | `{}` |
+| `externalSecrets.name` | Name of the ExternalSecret resource | Auto-generated |
+| `externalSecrets.target.name` | Target Kubernetes Secret name (required) | `""` |
+| `externalSecrets.target.template` | Template for generating the secret content | `{}` |
+| `externalSecrets.target.creationPolicy` | Secret creation policy (Owner/Orphan/Merge/None) | `Owner` |
+| `externalSecrets.refreshInterval` | How often to sync secrets from provider | `10m` |
+| `externalSecrets.dataFrom` | Fetch multiple secrets using queries (required) | `[]` |
+| `externalSecrets.annotations` | Annotations for ExternalSecret resource | `{}` |
+| `externalSecrets.secretStore.name` | Name of the SecretStore resource | Auto-generated |
+| `externalSecrets.secretStore.annotations` | Annotations for SecretStore resource | `{}` |
 
-#### Usage Examples
+#### Usage Examples {#h_927d572712}
 
-##### AWS Secrets Manager with IRSA
+#### AWS Secrets Manager with IRSA {#h_470fff783d}
 
 ```yaml
 externalSecrets:
@@ -363,7 +363,7 @@ externalSecrets:
         - merge: {}
 ```
 
-#### Integration with Application
+#### Integration with Application {#h_5343267e69}
 
 When External Secrets is enabled, the chart will:
 

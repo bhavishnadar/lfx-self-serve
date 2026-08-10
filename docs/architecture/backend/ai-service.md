@@ -1,12 +1,21 @@
-# AI Service Integration
+---
+title: AI Service Integration
+description: ''
+published: true
+audience: everyone
+service_agent: disabled
+copilot: disabled
+sales_agent: disabled
+---
+# AI Service Integration {#h_998c622a52}
 
-## 🤖 Overview
+## 🤖 Overview {#h_72748da54f}
 
 The LFX One AI Service provides AI-backed content generation using **Claude Sonnet 4** through a **LiteLLM proxy**. It now powers more than one feature: structured **meeting agenda** generation (based on meeting type, context, and project information) and **newsletter content** generation. The two public entry points are `generateMeetingAgenda` and `generateNewsletter`, and the service is consumed by the meetings, newsletters, and campaigns flows.
 
-## 🏗 Architecture
+## 🏗 Architecture {#h_30cfd24ede}
 
-### Service Architecture
+### Service Architecture {#h_bf55c1c31c}
 
 ```text
 Frontend Request → Feature API → AI Service → LiteLLM Proxy → Claude Sonnet 4
@@ -15,20 +24,20 @@ Frontend Request → Feature API → AI Service → LiteLLM Proxy → Claude Son
    Service      Controller     Logic           Proxy
 ```
 
-The "Feature API" is whichever controller fronts the request: `meeting.controller.ts` (agenda generation), `newsletter.controller.ts` (newsletter generation), and the campaigns flow, which also routes AI briefs through this layer.
+The “Feature API” is whichever controller fronts the request: `meeting.controller.ts` (agenda generation), `newsletter.controller.ts` (newsletter generation), and the campaigns flow, which also routes AI briefs through this layer.
 
-### Core Components
+### Core Components {#h_0619b1257b}
 
 - **AI Service** (`/server/services/ai.service.ts`): Core business logic for AI integration; exposes `generateMeetingAgenda` and `generateNewsletter`
 - **Feature controllers**: `meeting.controller.ts` and `newsletter.controller.ts` expose the HTTP endpoints for AI-powered features; the campaigns flow consumes the same service
 - **LiteLLM Proxy**: OpenAI-compatible proxy for Claude Sonnet model access
 - **Shared Interfaces** (`@lfx-one/shared`): Type-safe request/response contracts
 
-## 🔧 Implementation Details
+## 🔧 Implementation Details {#h_6e7a40b811}
 
-### AI Service Configuration
+### AI Service Configuration {#h_d09623a6cd}
 
-`MeetingController` constructs `AiService` at **class field initialization** time (during ESM import), which runs **before** `dotenv.config()` in `server.ts`. Reading `process.env` in the constructor or in `readonly` field initializers can therefore capture empty values. `AiService` follows the same pattern as `CdpService`: **lazy private getters** memoized with `??=` on first access (after dotenv has loaded).
+`MeetingController` constructs `AiService` at **class field initialization** time (during ESM import), which runs **before**`dotenv.config()` in `server.ts`. Reading `process.env` in the constructor or in `readonly` field initializers can therefore capture empty values. `AiService` follows the same pattern as `CdpService`: **lazy private getters** memoized with `??=` on first access (after dotenv has loaded).
 
 ```typescript
 export class AiService {
@@ -55,9 +64,9 @@ export class AiService {
 
 Defaults are empty strings, not placeholder URLs/keys — so missing env never silently routes to a wrong endpoint or sends a fake key. `generateMeetingAgenda` checks `isAiConfigured()` up front and throws `"AI service not configured: AI_PROXY_URL and AI_API_KEY environment variables are required"` when either variable is unset; `makeAiRequest` repeats the guard as defense-in-depth. The thrown error is a plain `Error`, so the default `apiErrorHandler` branch surfaces it to API clients as a generic `500 INTERNAL_ERROR` — by design, since env-var details should not leak to end users. The specific message is logged server-side (CloudWatch) with the request context for ops to act on. Production and CI must set `AI_PROXY_URL` and `AI_API_KEY` to real values (see `.env.example`).
 
-### Request/Response Schema
+### Request/Response Schema {#h_eaecb236ea}
 
-#### Generate Agenda Request
+#### Generate Agenda Request {#h_f5daa63171}
 
 ```typescript
 export interface GenerateAgendaRequest {
@@ -69,7 +78,7 @@ export interface GenerateAgendaRequest {
 }
 ```
 
-#### Generate Agenda Response
+#### Generate Agenda Response {#h_b61dc4d4fa}
 
 ```typescript
 export interface GenerateAgendaResponse {
@@ -78,11 +87,11 @@ export interface GenerateAgendaResponse {
 }
 ```
 
-#### Generate Newsletter
+#### Generate Newsletter {#h_794b3145ee}
 
 The service also exposes `generateNewsletter(req, request: GenerateNewsletterRequest): Promise<GenerateNewsletterResponse>` for AI newsletter drafting, consumed by `newsletter.controller.ts`. Its request/response contracts live in `@lfx-one/shared`, and the implementation mirrors the agenda path: the same `isAiConfigured()` guard, JSON-schema-validated response, and the parse → fallback strategy described below (with its own `buildNewsletterPrompt`/`extractNewsletter`).
 
-### JSON Schema Validation
+### JSON Schema Validation {#h_ef40c3b9bc}
 
 The service uses strict JSON schema validation to ensure reliable AI responses:
 
@@ -112,9 +121,9 @@ response_format: {
 }
 ```
 
-## 🚀 API Endpoints
+## 🚀 API Endpoints {#h_8d8f6a1271}
 
-### Generate Meeting Agenda
+### Generate Meeting Agenda {#h_b87f98b8ba}
 
 **Endpoint**: `POST /api/meetings/generate-agenda`
 
@@ -146,9 +155,9 @@ response_format: {
 - `401 Unauthorized`: Invalid or missing authentication
 - `500 Internal Server Error`: AI service failure
 
-## 🔐 Security & Authentication
+## 🔐 Security & Authentication {#h_f48ddb3dc2}
 
-### API Protection
+### API Protection {#h_40977eda9f}
 
 ```typescript
 // Bearer token middleware applied to all API routes
@@ -160,23 +169,23 @@ router.post('/generate-agenda', async (req: Request, res: Response, next: NextFu
 });
 ```
 
-### Data Sanitization
+### Data Sanitization {#h_e50014f30c}
 
 - **Request Logging**: Sensitive data automatically redacted from logs
 - **Input Validation**: All user inputs validated before AI processing
 - **Response Filtering**: AI responses validated against strict schema
 
-## 🛠 Configuration
+## 🛠 Configuration {#h_39d7eaf0cc}
 
-### Environment Variables
+### Environment Variables {#h_76d7a80ced}
 
 ```bash
 # AI Service Configuration
-AI_PROXY_URL={{https://lite-llm-url}}/chat/completions
+AI_PROXY_URL=#{{https://lite-llm-url}}/chat/completions
 AI_API_KEY=your-ai-api-key
 ```
 
-### Model Configuration
+### Model Configuration {#h_44a06a392d}
 
 ```typescript
 // AI Constants (/packages/shared/src/constants/ai.constants.ts)
@@ -194,7 +203,7 @@ export const DURATION_ESTIMATION = {
 };
 ```
 
-### System Prompt
+### System Prompt {#h_b5d673028e}
 
 ```typescript
 export const AI_AGENDA_SYSTEM_PROMPT = `You are an expert meeting facilitator for open source projects. 
@@ -212,9 +221,9 @@ You must respond with a valid JSON object containing:
 Focus on transparency, collaboration, and effective time management.`;
 ```
 
-## 🔄 Integration Workflow
+## 🔄 Integration Workflow {#h_ba7b83224c}
 
-### Frontend Integration
+### Frontend Integration {#h_fe13d478b1}
 
 ```typescript
 // Meeting Form Component
@@ -235,7 +244,7 @@ public async generateAiAgenda(): Promise<void> {
 }
 ```
 
-### Backend Processing
+### Backend Processing {#h_2fcf67e883}
 
 ```typescript
 // AI Service Implementation
@@ -257,9 +266,9 @@ public async generateMeetingAgenda(request: GenerateAgendaRequest): Promise<Gene
 }
 ```
 
-## 🔍 Error Handling & Fallbacks
+## 🔍 Error Handling & Fallbacks {#h_ab65533a88}
 
-### Response Parsing Strategy
+### Response Parsing Strategy {#h_479732e7cc}
 
 1. **Primary**: JSON schema with strict validation
 2. **Fallback**: Parse JSON manually if schema fails
@@ -289,7 +298,7 @@ private extractAgendaAndDuration(response: OpenAIChatResponse): GenerateAgendaRe
 }
 ```
 
-### Logging & Monitoring
+### Logging & Monitoring {#h_d581b43a67}
 
 ```typescript
 // Request logging with context
@@ -309,9 +318,9 @@ serverLogger.info('Successfully generated meeting agenda', {
 serverLogger.error('Failed to generate meeting agenda', { error });
 ```
 
-## 🎯 Best Practices
+## 🎯 Best Practices {#h_3b800d679d}
 
-### Development Guidelines
+### Development Guidelines {#h_1e9fb3cd9c}
 
 1. **Input Validation**: Always validate requests before AI processing
 2. **Error Handling**: Implement comprehensive error handling with fallbacks
@@ -319,7 +328,7 @@ serverLogger.error('Failed to generate meeting agenda', { error });
 4. **Rate Limiting**: Consider implementing rate limiting for AI endpoints
 5. **Caching**: Cache responses for identical requests to reduce API costs
 
-### Security Considerations
+### Security Considerations {#h_bc5ecf1fea}
 
 1. **Authentication**: All AI endpoints require valid authentication
 2. **Input Sanitization**: Sanitize user inputs to prevent prompt injection
@@ -327,16 +336,16 @@ serverLogger.error('Failed to generate meeting agenda', { error });
 4. **API Key Management**: Secure storage and rotation of AI API keys; never ship real keys in source. Unset env vars produce empty defaults and a clean runtime failure — no placeholder keys in code.
 5. **Audit Logging**: Log all AI requests for audit and debugging purposes
 
-## 📊 Performance & Monitoring
+## 📊 Performance & Monitoring {#h_c2ade03eab}
 
-### Key Metrics
+### Key Metrics {#h_1fff429b2a}
 
 - **Response Time**: AI request/response latency
 - **Success Rate**: Percentage of successful agenda generations
 - **Error Rate**: Rate of AI service failures and fallbacks
 - **Token Usage**: API token consumption for cost monitoring
 
-### Health Monitoring
+### Health Monitoring {#h_dd51b5c182}
 
 ```typescript
 // Readiness check integration
@@ -351,7 +360,7 @@ app.get('/readyz', (req, res) => {
 });
 ```
 
-## 🔗 Related Documentation
+## 🔗 Related Documentation {#h_5d2184a76e}
 
 - [Backend Architecture Overview](./README.md)
 - [Meeting API Routes](../../CLAUDE.md#api-routes)

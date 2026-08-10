@@ -1,29 +1,38 @@
-# LFX One
+---
+title: LFX One
+description: ''
+published: true
+audience: everyone
+service_agent: disabled
+copilot: disabled
+sales_agent: disabled
+---
+# LFX One {#h_2c19f7a935}
 
-This is a monorepo for the LFX One application, built
+This is a monorepo for the LFX One application, built  
 with Angular 20 and stable zoneless change detection.
 
-## What's inside?
+## What’s inside? {#h_7b2f91af74}
 
-### Apps and Packages
+### Apps and Packages {#h_414caf8227}
 
-- `apps/lfx-one`: Angular 20 SSR application with zoneless change detection and
-  direct PrimeNG UI components
+- `apps/lfx-one`: Angular 20 SSR application with zoneless change detection and  
+direct PrimeNG UI components
 
 The app is 100% [TypeScript](https://www.typescriptlang.org/).
 
-### Architecture
+### Architecture {#h_f556731cc7}
 
-- **Frontend**: Angular 20 with stable zoneless change detection, Angular
-  Signals, PrimeNG components, Tailwind CSS
+- **Frontend**: Angular 20 with stable zoneless change detection, Angular  
+Signals, PrimeNG components, Tailwind CSS
 - **UI Framework**: PrimeNG 20 with custom LFX UI Core preset and Tailwind CSS integration
-- **Styling**: Tailwind CSS v3 with PrimeUI plugin, CSS layers architecture,
-  Google Fonts (Inter primary) and Roboto Slab (display)
+- **Styling**: Tailwind CSS v3 with PrimeUI plugin, CSS layers architecture,  
+Google Fonts (Inter primary) and Roboto Slab (display)
 - **Icons**: Font Awesome Pro via kits (no npm packages)
 - **Backend**: Express.js server with Angular 20 SSR, Auth0 authentication, Pino logging
 - **Infrastructure**: PM2 process management for production deployment
 
-### Development Tools
+### Development Tools {#h_58112a62db}
 
 This has comprehensive development tooling:
 
@@ -33,46 +42,40 @@ This has comprehensive development tooling:
 - **[Turborepo](https://turborepo.com/)** for efficient monorepo builds and caching
 - **[PM2](https://pm2.keymetrics.io/)** for production process management
 
-## Contributing
+## Contributing {#h_40310b8fa8}
 
-Please read our [Contributing Guide](CONTRIBUTING.md) for details on our code
+Please read our [Contributing Guide](CONTRIBUTING.md) for details on our code  
 of conduct, development process, and how to submit pull requests.
 
-## Development
+## Development {#h_1751fc4663}
 
-### Getting Started
+### Getting Started {#h_43d7527d9f}
 
-#### Prerequisites
+#### Prerequisites {#h_7cf3cb09a0}
 
 - **Node.js** v22+ (specified in package.json)
 - **Yarn** v4.9.2+ package manager
-- **1Password access** for environment variables (contact a code owner on Slack if you don't have access)
+- **1Password access** for environment variables (contact a code owner on Slack if you don’t have access)
 
-#### Environment Setup
+#### Environment Setup {#h_0d737026f4}
 
 1. **Copy the environment template:**
-
    ```bash
    cp apps/lfx-one/.env.example apps/lfx-one/.env
    ```
-
 2. **Get environment variables from 1Password:**
-
-   All required environment variables are stored in the **LFX One Dev Environment** vault in
-   1Password. Copy the values into your `apps/lfx-one/.env` file.
-
-   If you don't have 1Password access, reach out to a code owner on Slack for help getting set up.
-
-   The `.env.example` file documents all available variables and their purpose. The dev environment
-   is pre-configured — all services point to the shared development backend, so no local
-   infrastructure is required.
-
+   All required environment variables are stored in the **LFX One Dev Environment** vault in  
+1Password. Copy the values into your `apps/lfx-one/.env` file.
+   If you don’t have 1Password access, reach out to a code owner on Slack for help getting set up.
+   The `.env.example` file documents all available variables and their purpose. The dev environment  
+is pre-configured — all services point to the shared development backend, so no local  
+infrastructure is required.
    **Optional variables** (not needed for basic development):
    - `AI_PROXY_URL` / `AI_API_KEY` — For AI-powered features (meeting agenda generation)
    - `TI_API_KEY` — For enriching course logo URLs via the Thought Industries API (training module); falls back to generic icons when absent
    - `TEST_USERNAME` / `TEST_PASSWORD` — For automated E2E testing
 
-#### Install and Run
+#### Install and Run {#h_82eb1001c6}
 
 ```bash
 # Install dependencies
@@ -88,7 +91,7 @@ yarn build
 yarn test
 ```
 
-### Code Quality Commands
+### Code Quality Commands {#h_1bb21fee41}
 
 ```bash
 # Linting
@@ -105,7 +108,7 @@ yarn e2e            # Playwright E2E suite (headless)
 yarn e2e:ui         # Playwright UI mode
 ```
 
-### Common Commands
+### Common Commands {#h_f45438ea31}
 
 ```bash
 # Development
@@ -120,7 +123,7 @@ yarn reload:prod    # Zero-downtime reload
 yarn logs:prod      # View PM2 logs
 ```
 
-### Working with the application
+### Working with the application {#h_c0f4e3ffb6}
 
 You can run commands for the application using Turborepo filters:
 
@@ -138,7 +141,7 @@ yarn test --filter=lfx-one
 yarn lint --filter=lfx-one
 ```
 
-## Project Structure
+## Project Structure {#h_64fbe0369d}
 
 ```text
 lfx-one/
@@ -155,37 +158,37 @@ lfx-one/
 └── package.json             # Root workspace configuration
 ```
 
-## Key Features
+## Key Features {#h_9e611ad0c5}
 
-### Angular 20 with Zoneless Change Detection
+### Angular 20 with Zoneless Change Detection {#h_3f76c5fe04}
 
 - **Stable zoneless change detection** for improved performance
 - **Angular Signals** for reactive state management (preferred over RxJS)
 - **Standalone components** with explicit imports
 - **Component prefix**: All components use `lfx-` prefix (enforced by ESLint)
 
-### CSS Architecture
+### CSS Architecture {#h_a8ded73941}
 
 - **CSS Layers**: Organized layer system (`tailwind-base, primeng, tailwind-utilities`)
 - **PrimeNG Integration**: Custom preset using LFX UI Core design system
 - **Tailwind CSS**: Utility-first styling with PrimeUI plugin integration
 - **Custom Fonts**: Google Fonts (Inter primary, Roboto Slab display) with CSS variables
 
-### Direct PrimeNG Usage
+### Direct PrimeNG Usage {#h_ca8342ba12}
 
 - **PrimeNG Components**: Direct integration of PrimeNG components with LFX theming
 - **Custom Styling**: PrimeNG components styled with LFX UI Core design system
 - **Template Support**: Full access to PrimeNG template functionality
 - **Type Safety**: Full TypeScript support with PrimeNG type definitions
 
-### Code Quality
+### Code Quality {#h_0a309ca1c6}
 
 - **ESLint**: Angular 20 specific rules with import organization and naming conventions
 - **Prettier**: Automatic code formatting with Tailwind class sorting
 - **TypeScript**: Strict configuration with path mappings (`@app/*`, `@config/*`)
 - **Testing**: Angular testing framework with comprehensive coverage
 
-## Deployment
+## Deployment {#h_094ea98630}
 
 The application deploys as a Helm chart:
 
@@ -193,13 +196,13 @@ The application deploys as a Helm chart:
 - Deployed values, image tags, ApplicationSets, environment promotion: `lfx-v2-argocd` (`values/<env>/lfx-v2-ui.yaml`)
 - Shared platform chart (NATS, OpenFGA, OpenSearch, Heimdall): `lfx-v2-helm`
 
-## 📚 Documentation
+## 📚 Documentation {#h_44f7c306e9}
 
-### Architecture Documentation
+### Architecture Documentation {#h_cf5cc8995c}
 
 Comprehensive documentation organized by domain:
 
-#### 🎨 [Frontend Architecture](docs/architecture/frontend/)
+#### 🎨 Frontend Architecture {#h_4f51ab2fd0}
 
 - **[Angular Patterns](docs/architecture/frontend/angular-patterns.md)** - Zoneless change detection, SSR, and Angular 20 features
 - **[Component Architecture](docs/architecture/frontend/component-architecture.md)** - PrimeNG wrappers, layout patterns, and component hierarchy
@@ -207,32 +210,32 @@ Comprehensive documentation organized by domain:
 - **[State Management](docs/architecture/frontend/state-management.md)** - Angular Signals patterns and service architecture
 - **[Performance](docs/architecture/frontend/performance.md)** - SSR optimization, build strategies, and monitoring
 
-#### 🖥 [Backend Architecture](docs/architecture/backend/)
+#### 🖥 Backend Architecture {#h_d8d5a3dbd0}
 
 - **[SSR Server](docs/architecture/backend/ssr-server.md)** - Express.js configuration and Angular 20 SSR integration
 - **[Authentication](docs/architecture/backend/authentication.md)** - Auth0 integration with express-openid-connect
 - **[Logging & Monitoring](docs/architecture/backend/logging-monitoring.md)** - Pino logging, structured logs, and health monitoring
 - **Deployment** - Chart README at `charts/lfx-self-serve/README.md`; deployed values in `lfx-v2-argocd` (`values/<env>/lfx-v2-ui.yaml`).
 
-#### 📦 [Shared Architecture](docs/architecture/shared/)
+#### 📦 Shared Architecture {#h_5d49d89917}
 
 - **[Package Architecture](docs/architecture/shared/package-architecture.md)** - Shared interfaces, constants, and TypeScript types
 - **[Development Workflow](docs/architecture/shared/development-workflow.md)** - Turborepo configuration and monorepo patterns
 
-#### 🧪 [Testing Architecture](docs/architecture/testing/)
+#### 🧪 Testing Architecture {#h_30671871ec}
 
 - **[E2E Testing](docs/architecture/testing/e2e-testing.md)** - Playwright configuration and user workflow testing
 - **[Testing Best Practices](docs/architecture/testing/testing-best-practices.md)** - Testing patterns and implementation guide
 
-### Quick Start Guides
+### Quick Start Guides {#h_7234581af7}
 
 - **[📋 Architecture Navigation Hub](docs/architecture/README.md)** - Complete architecture documentation guide
 - **[⚡ Development Setup](CLAUDE.md)** - Claude Code assistant instructions and patterns
 - **[🧪 Testing Guide](docs/architecture/testing/e2e-testing.md)** - Comprehensive E2E testing with Playwright
 
-## Development Workflow
+## Development Workflow {#h_648a62cc0c}
 
-### Before Committing
+### Before Committing {#h_57733bc797}
 
 Always run these commands before committing code:
 
@@ -251,7 +254,7 @@ act -W .github/workflows/markdown-lint.yml # Check markdown formatting
 
 **Note**: All source files must include the proper license header. See the [Contributing Guide](CONTRIBUTING.md#license-headers) for details.
 
-### Component Development
+### Component Development {#h_2f5723fa3a}
 
 ```bash
 # Generate new component (will use lfx- prefix automatically)
@@ -264,7 +267,7 @@ ng generate service my-service
 ng generate guard my-guard
 ```
 
-### Using PrimeNG Components
+### Using PrimeNG Components {#h_bb93ee9508}
 
 ```typescript
 // Import PrimeNG modules directly in your components
@@ -287,9 +290,9 @@ export class ExampleComponent {}
 </p-card>
 ```
 
-## Technology Stack
+## Technology Stack {#h_8c52cb63d9}
 
-### Frontend
+### Frontend {#h_71bc51c67c}
 
 - **Angular 20** with stable zoneless change detection
 - **Angular Signals** for state management
@@ -299,14 +302,14 @@ export class ExampleComponent {}
 - **Font Awesome Pro** icons (via kits)
 - **Google Fonts** (Inter + Roboto Slab)
 
-### Backend & Infrastructure
+### Backend & Infrastructure {#h_723f9647e8}
 
 - **Express.js** server with Angular 20 SSR
 - **Auth0** authentication with express-openid-connect
 - **Pino** high-performance structured logging
 - **PM2** for production process management and clustering
 
-## Useful Links
+## Useful Links {#h_53bc30408b}
 
 Learn more about the technologies used:
 
@@ -318,13 +321,13 @@ Learn more about the technologies used:
 - **[LFX UI Core](https://github.com/linuxfoundation/lfx-ui-core)** - Linux Foundation design system
 - **[PM2 Documentation](https://pm2.keymetrics.io/docs/)** - Process manager for Node.js
 
-## License
+## License {#h_be51792b5c}
 
 Copyright The Linux Foundation and each contributor to LFX.
 
-This project’s source code is licensed under the MIT License. A copy of the
+This project’s source code is licensed under the MIT License. A copy of the  
 license is available in LICENSE.
 
-This project’s documentation is licensed under the Creative Commons Attribution
-4.0 International License \(CC-BY-4.0\). A copy of the license is available in
+This project’s documentation is licensed under the Creative Commons Attribution  
+4.0 International License (CC-BY-4.0). A copy of the license is available in  
 LICENSE-docs.

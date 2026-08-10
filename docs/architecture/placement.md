@@ -1,10 +1,19 @@
-# Placement Decision Trees (Self Serve)
+---
+title: Placement Decision Trees (Self Serve)
+description: ''
+published: true
+audience: everyone
+service_agent: disabled
+copilot: disabled
+sales_agent: disabled
+---
+# Placement Decision Trees (Self Serve) {#h_29b2a37bf6}
 
-Where new code goes inside `lfx-self-serve`. Self Serve-specific only — cross-repo routing ("should this go in Self Serve at all?") routes to `/lfx-skills:lfx`.
+Where new code goes inside `lfx-self-serve`. Self Serve-specific only — cross-repo routing (“should this go in Self Serve at all?”) routes to `/lfx-skills:lfx`.
 
 These trees are intentionally concrete. Default the answer if you can; only escalate to a code owner where called out.
 
-## Where does my component go?
+## Where does my component go? {#h_1b12feeedf}
 
 ```text
 Is it a route/page (has its own URL)?
@@ -18,7 +27,7 @@ Is it a route/page (has its own URL)?
 
 See `docs/architecture/frontend/component-architecture.md` for the underlying placement guidance and the existing module list.
 
-## Do I need a new module?
+## Do I need a new module? {#h_4b32ac72e2}
 
 ```text
 Does the feature represent a distinct domain not covered by existing modules?
@@ -34,7 +43,7 @@ Does the feature represent a distinct domain not covered by existing modules?
 
 Current modules: `badges`, `committees`, `dashboards`, `documents`, `events`, `mailing-lists`, `meetings`, `profile`, `settings`, `surveys`, `trainings`, `transactions`, `votes`.
 
-## Where does my type go?
+## Where does my type go? {#h_1d6ea5b7c0}
 
 ```text
 Is it used across modules or between frontend and backend?
@@ -48,7 +57,7 @@ Enums go in `packages/shared/src/enums/<name>.enum.ts`; constants in `packages/s
 
 See `docs/architecture/shared/package-architecture.md` for full naming, exports, and import-alias rules.
 
-## Backend: new service or extend existing?
+## Backend: new service or extend existing? {#h_b543d3a362}
 
 ```text
 Does the domain already have a service file in src/server/services/?
@@ -62,7 +71,7 @@ Services are organized by **domain** (meetings, committees, votes, etc.), not by
 
 Route registration in `apps/lfx-one/src/server/server.ts` is a protected file -> ask a code owner to add the route registration.
 
-## User token or M2M token?
+## User token or M2M token? {#h_368148cd14}
 
 ```text
 Is this a public endpoint (/public/api/**) with no user session?
@@ -75,9 +84,9 @@ Is this a public endpoint (/public/api/**) with no user session?
           NO  -> Use the user bearer token (DEFAULT).
 ```
 
-Full rule plus the rationale (audit attribution, per-user authorization, secret scope) lives in `.claude/rules/development-rules.md` under "Authentication: User Tokens vs M2M Tokens".
+Full rule plus the rationale (audit attribution, per-user authorization, secret scope) lives in `.claude/rules/development-rules.md` under “Authentication: User Tokens vs M2M Tokens”.
 
-## Do I need an upstream backend change first?
+## Do I need an upstream backend change first? {#h_00621ae1a0}
 
 ```text
 Does the feature need a field, query, or operation the upstream microservice does not expose?
@@ -87,4 +96,4 @@ Does the feature need a field, query, or operation the upstream microservice doe
   NO  -> Continue. Validate the contract per Step 3 of /self-serve-dev.
 ```
 
-No mock data, no placeholder APIs, no stubbed responses to "unblock" frontend work.
+No mock data, no placeholder APIs, no stubbed responses to “unblock” frontend work.

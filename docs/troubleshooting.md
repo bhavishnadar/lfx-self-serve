@@ -1,10 +1,19 @@
-# Troubleshooting Guide
+---
+title: Troubleshooting Guide
+description: ''
+published: true
+audience: everyone
+service_agent: disabled
+copilot: disabled
+sales_agent: disabled
+---
+# Troubleshooting Guide {#h_d3d9af7213}
 
-## 🚀 Quick Fixes
+## 🚀 Quick Fixes {#h_c5976eb4cc}
 
-### Development Server Issues
+### Development Server Issues {#h_98d5544815}
 
-If the development server won't start:
+If the development server won’t start:
 
 ```bash
 # Clear Angular cache
@@ -18,11 +27,11 @@ yarn install
 yarn start
 ```
 
-## 🔧 Common Issues
+## 🔧 Common Issues {#h_c139cf96d5}
 
-### Angular 20 Zoneless Issues
+### Angular 20 Zoneless Issues {#h_e4d14924ce}
 
-#### Component Not Updating
+#### Component Not Updating {#h_0a2fc06c67}
 
 ```typescript
 // Issue: Component not re-rendering with zoneless change detection
@@ -40,7 +49,7 @@ export class Component {
 }
 ```
 
-#### Manual Change Detection
+#### Manual Change Detection {#h_1a3f531843}
 
 ```typescript
 // If you need manual change detection
@@ -56,9 +65,9 @@ export class Component {
 }
 ```
 
-### PrimeNG Integration Issues
+### PrimeNG Integration Issues {#h_57e6e19dce}
 
-#### CSS Layer Conflicts
+#### CSS Layer Conflicts {#h_4fbe4d3def}
 
 ```scss
 // Issue: Tailwind utilities not overriding PrimeNG styles
@@ -76,7 +85,7 @@ export class Component {
 }
 ```
 
-#### Theme Configuration Problems
+#### Theme Configuration Problems {#h_a01f2dde95}
 
 ```typescript
 // Issue: PrimeNG components not using LFX theme
@@ -97,9 +106,9 @@ providePrimeNG({
 });
 ```
 
-### SSR Server Issues
+### SSR Server Issues {#h_06076d5b34}
 
-#### Server Won't Start
+#### Server Won’t Start {#h_5038f41166}
 
 ```bash
 # Check build output exists
@@ -112,7 +121,7 @@ ls -la apps/lfx-one/dist/lfx-one/server/server.mjs
 yarn build
 ```
 
-#### Express Server Errors
+#### Express Server Errors {#h_f1f21ebfc4}
 
 ```bash
 # Check server logs
@@ -126,9 +135,9 @@ echo $NODE_ENV
 echo $PORT
 ```
 
-### Authentication Issues
+### Authentication Issues {#h_7773c0ae83}
 
-#### Auth0 Configuration Problems
+#### Auth0 Configuration Problems {#h_93e97834c7}
 
 ```bash
 # Verify Auth0 environment variables
@@ -141,7 +150,7 @@ echo $PCC_AUTH0_AUDIENCE
 curl -I http://localhost:4200/login
 ```
 
-#### Session Issues
+#### Session Issues {#h_254955215b}
 
 ```bash
 # Clear browser storage
@@ -153,9 +162,9 @@ curl -I http://localhost:4200/login
 # Visit: http://localhost:4200/api/auth/me
 ```
 
-### Build Issues
+### Build Issues {#h_f250a39758}
 
-#### TypeScript Errors
+#### TypeScript Errors {#h_7218d21028}
 
 ```bash
 # Run TypeScript compiler directly
@@ -168,7 +177,7 @@ yarn add -D @types/node
 cat tsconfig.json | grep -A 10 "paths"
 ```
 
-#### Turborepo Cache Issues
+#### Turborepo Cache Issues {#h_7952cd8d1f}
 
 ```bash
 # Clear Turborepo cache
@@ -181,9 +190,9 @@ yarn build --force
 cat turbo.json
 ```
 
-### Environment Issues
+### Environment Issues {#h_34d65ea8b0}
 
-#### Node.js Version Problems
+#### Node.js Version Problems {#h_d64156c8e1}
 
 ```bash
 # Check Node.js version (requires 22+)
@@ -193,7 +202,7 @@ node --version
 nvm use 22
 ```
 
-#### Yarn Version Issues
+#### Yarn Version Issues {#h_192a8cae18}
 
 ```bash
 # Check Yarn version (requires 4.9.2+)
@@ -206,9 +215,9 @@ corepack enable
 corepack prepare yarn@4.9.2 --activate
 ```
 
-### Development Issues
+### Development Issues {#h_8a1ff784f0}
 
-#### Hot Reload Not Working
+#### Hot Reload Not Working {#h_46ea3f57bc}
 
 ```bash
 # Restart development server
@@ -222,7 +231,7 @@ sudo sysctl -p
 ng cache clean
 ```
 
-#### Import Path Issues
+#### Import Path Issues {#h_8af9f7d72d}
 
 ```typescript
 // Issue: Import paths not resolving
@@ -235,9 +244,9 @@ import { Component } from '../../shared/components/component';
 import { Component } from '@lfx-one/shared/components';
 ```
 
-### Testing Issues
+### Testing Issues {#h_a531ced862}
 
-#### Playwright Test Failures
+#### Playwright Test Failures {#h_3c80ff58b2}
 
 ```bash
 # Install browsers
@@ -253,7 +262,7 @@ yarn e2e homepage.spec.ts
 yarn e2e --reporter=html
 ```
 
-#### Authentication in Tests
+#### Authentication in Tests {#h_d5c90ef7a0}
 
 ```bash
 # Check test authentication setup
@@ -264,9 +273,9 @@ echo $TEST_USERNAME
 echo $TEST_PASSWORD
 ```
 
-### Production Issues
+### Production Issues {#h_022fa67beb}
 
-#### PM2 Deployment Problems
+#### PM2 Deployment Problems {#h_93abeae213}
 
 ```bash
 # Check PM2 status
@@ -282,7 +291,7 @@ pm2 restart lfx-self-serve
 cat ecosystem.config.js
 ```
 
-#### Memory Issues
+#### Memory Issues {#h_024c0226e1}
 
 ```bash
 # Monitor memory usage
@@ -295,9 +304,9 @@ pm2 show lfx-self-serve
 pm2 restart lfx-self-serve
 ```
 
-## 📊 Diagnostic Commands
+## 📊 Diagnostic Commands {#h_f0861e73bd}
 
-### Health Checks
+### Health Checks {#h_043ea289ce}
 
 ```bash
 # Application health (yarn start serves on 4200; production SSR server on 4000)
@@ -314,7 +323,7 @@ yarn start:server
 curl http://localhost:4000/
 ```
 
-### Performance Analysis
+### Performance Analysis {#h_d36eb8f639}
 
 ```bash
 # Bundle analysis
@@ -327,9 +336,9 @@ npx lighthouse http://localhost:4200 --chrome-flags="--headless"
 node --inspect apps/lfx-one/dist/lfx-one/server/server.mjs
 ```
 
-## 🔍 Debugging Strategies
+## 🔍 Debugging Strategies {#h_fe27df59b6}
 
-### Angular Signals Debugging
+### Angular Signals Debugging {#h_2de790a3c3}
 
 ```typescript
 // Add effects to debug signal changes
@@ -344,14 +353,14 @@ export class Component {
 }
 ```
 
-### Browser DevTools
+### Browser DevTools {#h_f62af3ebcb}
 
 1. **Network Tab**: Check API calls and responses
 2. **Console Tab**: Look for JavaScript errors
 3. **Application Tab**: Inspect localStorage and cookies
 4. **Sources Tab**: Set breakpoints in TypeScript code
 
-### Server-Side Debugging
+### Server-Side Debugging {#h_4ca9dea46b}
 
 ```bash
 # Enable debug mode
@@ -364,15 +373,15 @@ node --inspect-brk apps/lfx-one/dist/lfx-one/server/server.mjs
 pm2 start ecosystem.config.js --debug
 ```
 
-## 📝 Log Analysis
+## 📝 Log Analysis {#h_11f161678b}
 
-### Client-Side Logs
+### Client-Side Logs {#h_d9a2701763}
 
 - **Browser Console**: Press F12, Console tab
 - **Network Errors**: F12, Network tab, filter by errors
 - **Service Worker**: F12, Application tab, Service Workers
 
-### Server-Side Logs
+### Server-Side Logs {#h_ceef2c4410}
 
 ```bash
 # Development server logs
@@ -388,9 +397,9 @@ journalctl -u nodejs-app
 docker logs container-name
 ```
 
-## 🚨 Emergency Procedures
+## 🚨 Emergency Procedures {#h_c3e2f4e094}
 
-### Complete Environment Reset
+### Complete Environment Reset {#h_75034bda5d}
 
 ```bash
 # 1. Stop all processes
@@ -411,7 +420,7 @@ yarn build
 yarn start
 ```
 
-### Database Connection Issues (if applicable)
+### Database Connection Issues (if applicable) {#h_7209e2582a}
 
 ```bash
 # Check microservice connectivity
@@ -425,15 +434,15 @@ echo $NATS_URL
 ping your-microservice-host
 ```
 
-## 📚 Getting Help
+## 📚 Getting Help {#h_2759f05d48}
 
-### Documentation Links
+### Documentation Links {#h_32aa6dd51b}
 
 - **[Architecture Guide](./architecture.md)** - System overview
 - **[Development Setup](../CLAUDE.md)** - Development environment
 - **[E2E Testing Guide](./architecture/testing/e2e-testing.md)** - Testing procedures
 
-### Support Channels
+### Support Channels {#h_e9c28045fa}
 
 - **JIRA Project**: LFXV2 - Create tickets for bugs and issues
 - **Architecture Questions**: Refer to architecture documentation

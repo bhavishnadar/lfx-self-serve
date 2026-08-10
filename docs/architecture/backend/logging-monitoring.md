@@ -1,12 +1,21 @@
-# Logging & Monitoring
+---
+title: Logging &amp; Monitoring
+description: ''
+published: true
+audience: everyone
+service_agent: disabled
+copilot: disabled
+sales_agent: disabled
+---
+# Logging & Monitoring {#h_73d4274eb7}
 
-## 📝 Overview
+## 📝 Overview {#h_7deea620fc}
 
 The application uses a structured logging system built on Pino with operation lifecycle tracking, CloudWatch optimization, and automatic duplicate prevention. All logging is handled through the singleton `LoggerService` class, which supports both request-scoped operations (with `req`) and infrastructure operations (without `req`).
 
-## 🏗️ LoggerService Architecture
+## 🏗️ LoggerService Architecture {#h_97ceac331a}
 
-### Singleton Pattern with Operation Tracking
+### Singleton Pattern with Operation Tracking {#h_f1d7df5f2d}
 
 The `LoggerService` is a singleton class that provides consistent, structured logging across the entire application:
 
@@ -20,7 +29,7 @@ const startTime = logger.startOperation(req, 'fetch_projects', { filter: 'active
 logger.success(req, 'fetch_projects', startTime, { count: projects.length });
 ```
 
-### Key Features
+### Key Features {#h_1fe5ceee83}
 
 - **Operation Lifecycle Tracking**: Pairs `startOperation()` → `success()`/`error()` for complete operation visibility
 - **Automatic Duration Calculation**: Computes `duration_ms` via `Date.now() - startTime`
@@ -30,7 +39,7 @@ logger.success(req, 'fetch_projects', startTime, { count: projects.length });
 - **Error Serialization**: Custom serializer for clean error output in dev and detailed traces in production
 - **Dual Mode Support**: Works with request context (`req`) or without (`undefined`) for infrastructure operations
 
-### Logging Architecture Layers
+### Logging Architecture Layers {#h_22bd1a81b4}
 
 ```text
 server-tracer.ts
@@ -60,11 +69,11 @@ logger.service.ts
 - ✅ Controllers/Services: `import { logger } from './logger.service'`
 - ❌ Never import `serverLogger` directly (except in server.ts and logger.service.ts)
 
-## 📊 Logging Methods
+## 📊 Logging Methods {#h_af0d9a03c8}
 
-### Operation Lifecycle Methods
+### Operation Lifecycle Methods {#h_594830f7c7}
 
-#### `startOperation(req | undefined, operation, metadata, options)`
+#### startOperation(req | undefined, operation, metadata, options) {#h_380582a948}
 
 Starts an operation and returns `startTime` for duration tracking.
 
@@ -87,13 +96,13 @@ const startTime = logger.startOperation(undefined, 'nats_connect', {
 - `operation`: Snake_case operation name (e.g., `create_meeting`, `fetch_user_profile`, `nats_connect`)
 - `metadata`: Contextual data (avoid sensitive information)
 - `options`: Optional configuration
-  - `silent`: If true, doesn't log the start (for silent tracking)
+  - `silent`: If true, doesn’t log the start (for silent tracking)
 
-**Returns:** `number` - startTime for use with success/error calls
+**Returns:**`number` - startTime for use with success/error calls
 
 **Log Level:** DEBUG for request-scoped, INFO for infrastructure (unless `silent: true`)
 
-#### `success(req | undefined, operation, startTime, metadata)`
+#### success(req | undefined, operation, startTime, metadata) {#h_f8b130145f}
 
 Marks an operation as successful and logs with duration.
 
@@ -131,7 +140,7 @@ logger.success(undefined, 'nats_connect', startTime, {
 }
 ```
 
-#### `error(req | undefined, operation, startTime, error, metadata, options)`
+#### error(req | undefined, operation, startTime, error, metadata, options) {#h_db2fcd3237}
 
 Marks an operation as failed and logs error details.
 
@@ -178,9 +187,9 @@ try {
 }
 ```
 
-### Informational Logging Methods
+### Informational Logging Methods {#h_85992751c7}
 
-#### `debug(req | undefined, operation, message, metadata)`
+#### debug(req | undefined, operation, message, metadata) {#h_a71ca35b15}
 
 Logs debug-level information for development and troubleshooting.
 
@@ -199,7 +208,7 @@ logger.debug(undefined, 'snowflake_pool', 'Pool connection acquired', {
 
 **When to Use:**
 
-- Internal operation steps that don't need lifecycle tracking
+- Internal operation steps that don’t need lifecycle tracking
 - Informational logging within loops
 - Intermediate processing steps
 - Infrastructure state logging
@@ -207,7 +216,7 @@ logger.debug(undefined, 'snowflake_pool', 'Pool connection acquired', {
 
 **Log Level:** DEBUG
 
-#### `warning(req | undefined, operation, message, metadata)`
+#### warning(req | undefined, operation, message, metadata) {#h_711a86d98e}
 
 Logs warning-level information for concerning but non-critical issues.
 
@@ -226,7 +235,7 @@ logger.warning(undefined, 'nats_connect', 'NATS connection slow', {
 
 **When to Use:**
 
-- Recoverable errors that don't fail the operation
+- Recoverable errors that don’t fail the operation
 - Data quality issues
 - Fallback behavior activation
 - User not found scenarios
@@ -235,23 +244,23 @@ logger.warning(undefined, 'nats_connect', 'NATS connection slow', {
 
 **Log Level:** WARN
 
-## 🎯 Log Level Guidelines (ADR 0002)
+## 🎯 Log Level Guidelines (ADR 0002) {#h_8af9a288f2}
 
 The logger service automatically selects correct log levels based on HTTP method. See [ADR 0002](https://github.com/linuxfoundation/lfx-architecture-decisions/blob/main/decisions/0002-structured-json-logging.md) for the full decision.
 
-### Method-Aware Log Levels
+### Method-Aware Log Levels {#h_649f5bc6f1}
 
 The `startOperation` and `success` methods automatically choose the correct log level:
 
-| Scenario                          | `startOperation` | `success` | `error` |
-| --------------------------------- | ---------------- | --------- | ------- |
-| **Read** (GET/HEAD/OPTIONS)       | DEBUG            | DEBUG     | ERROR   |
-| **Write** (POST/PUT/DELETE/PATCH) | DEBUG            | INFO      | ERROR   |
-| **Infrastructure** (no `req`)     | INFO             | INFO      | ERROR   |
+| Scenario | `startOperation` | `success` | `error` |
+| --- | --- | --- | --- |
+| **Read** (GET/HEAD/OPTIONS) | DEBUG | DEBUG | ERROR |
+| **Write** (POST/PUT/DELETE/PATCH) | DEBUG | INFO | ERROR |
+| **Infrastructure** (no `req`) | INFO | INFO | ERROR |
 
 This means: 0 INFO lines for read endpoints, 1 INFO line for write endpoints, always ERROR for failures.
 
-### ERROR
+### ERROR {#h_3be6a5125b}
 
 **When:** Critical failures requiring immediate attention
 
@@ -260,7 +269,7 @@ This means: 0 INFO lines for read endpoints, 1 INFO line for write endpoints, al
 - Operations that cannot continue
 - **NOT** for validation errors (handled at WARN by `apiErrorHandler`)
 
-### WARN
+### WARN {#h_5e15379588}
 
 **When:** Recoverable issues and invalid user input
 
@@ -268,9 +277,9 @@ This means: 0 INFO lines for read endpoints, 1 INFO line for write endpoints, al
 - Error conditions with graceful degradation (returning null/empty arrays)
 - Data quality issues, user not found
 - Fallback behaviors, NATS failures with graceful handling
-- Service errors that don't propagate to controller
+- Service errors that don’t propagate to controller
 
-### INFO
+### INFO {#h_2974703bea}
 
 **When:** Write completions and significant business operations
 
@@ -281,7 +290,7 @@ This means: 0 INFO lines for read endpoints, 1 INFO line for write endpoints, al
   - Complex orchestrations
   - Operations with notable business impact
 
-### DEBUG
+### DEBUG {#h_98bf24f859}
 
 **When:** Internal operations, tracing, and read endpoints
 
@@ -293,9 +302,9 @@ This means: 0 INFO lines for read endpoints, 1 INFO line for write endpoints, al
 - Simple data fetches
 - Infrastructure operations (connections, pool state)
 
-## 🔄 Operation Lifecycle Patterns
+## 🔄 Operation Lifecycle Patterns {#h_7350f6d56b}
 
-### Standard Controller Pattern
+### Standard Controller Pattern {#h_c6481ffbae}
 
 Controllers own HTTP lifecycle logging (`startOperation` → `success`/`error`). Validation errors are handled by throwing structured errors — the `apiErrorHandler` middleware logs them at the appropriate level (WARN for validation, ERROR for system failures).
 
@@ -327,7 +336,7 @@ export class MeetingController {
 }
 ```
 
-### Service Layer Pattern
+### Service Layer Pattern {#h_d50ec8c866}
 
 Services use `debug()` for step-by-step tracing, `info()` for significant business operations, and `warning()` for graceful error handling. Services should **not** use `startOperation()`/`success()` — controllers own the HTTP lifecycle and duration tracking.
 
@@ -387,7 +396,7 @@ export class MeetingService {
 }
 ```
 
-### Informational Logging (No Lifecycle)
+### Informational Logging (No Lifecycle) {#h_b4b2a587b3}
 
 ```typescript
 // Use debug() for informational logging without lifecycle tracking
@@ -403,9 +412,9 @@ for (const [category, persona] of Object.entries(COMMITTEE_CATEGORY_TO_PERSONA))
 }
 ```
 
-## 🚨 Error Handling & Duplicate Prevention
+## 🚨 Error Handling & Duplicate Prevention {#h_0dec0f1298}
 
-### Controller-Level Error Logging
+### Controller-Level Error Logging {#h_64918948a8}
 
 **Standard controllers (default, preferred):** Prefer bare `next(error)` in catch blocks rather than calling `logger.error()` first. The `apiErrorHandler` middleware logs all errors centrally with full structured context (error type, status code, request ID, path, method), so a plain delegation keeps logging in one place and avoids duplicate logs. Adding a `logger.error()` call before `next(error)` purely to restate what the middleware already records is the pattern to avoid.
 
@@ -424,9 +433,9 @@ try {
 - **Partial-failure / batch paths** — helpers that log a failure and continue processing remaining items, or that record per-item failures, legitimately log even when they later delegate.
 - **Added context** — logging to attach context the middleware cannot see (e.g. a specific error classification) before delegating is acceptable.
 
-The middleware's `skipIfLogged` option below makes the delegating-after-logging paths safe by preventing a double log; it is not an invitation to restate the middleware's log in every catch block.
+The middleware’s `skipIfLogged` option below makes the delegating-after-logging paths safe by preventing a double log; it is not an invitation to restate the middleware’s log in every catch block.
 
-### Error Middleware with Severity-Based Logging
+### Error Middleware with Severity-Based Logging {#h_50bd9a629e}
 
 The error middleware uses `getSeverity()` to log at the correct level per ADR 0002 — validation errors log at WARN, system errors at ERROR:
 
@@ -482,21 +491,21 @@ export function apiErrorHandler(error: Error, req: Request, res: Response, next:
 }
 ```
 
-### How Duplicate Prevention Works
+### How Duplicate Prevention Works {#h_bb12d1d871}
 
 When standard controllers delegate with a bare `next(error)`, `apiErrorHandler` is the single source of error logs. For the paths where a controller does call `logger.error()` before delegating to the middleware (SSE / self-responding flows, partial-failure helpers, or added-context logging), `skipIfLogged` prevents a double log:
 
 1. (Self-responding / partial-failure / added-context paths) Controller logs error: `logger.error(req, 'create_meeting', startTime, error, metadata)`
-2. LoggerService marks operation as "logged" in WeakMap
+2. LoggerService marks operation as “logged” in WeakMap
 3. Error middleware tries to log: `logger.error(req, operation, Date.now(), error, metadata, { skipIfLogged: true })`
 4. LoggerService checks if already logged → skips if true
 5. Result: Single error log, no duplicates
 
 For the **default** case (bare `next(error)` in catch), step 1 does not happen and step 3 is the only log emitted.
 
-## ⏱️ Duration Tracking
+## ⏱️ Duration Tracking {#h_e8efea481d}
 
-### Correct Usage
+### Correct Usage {#h_fa1aec270c}
 
 ```typescript
 // ✅ CORRECT: Capture startTime, use for duration calculation
@@ -505,7 +514,7 @@ const startTime = logger.startOperation(req, 'fetch_meetings');
 logger.success(req, 'fetch_meetings', startTime, { count });
 ```
 
-### Incorrect Usage
+### Incorrect Usage {#h_cd6c4db34a}
 
 ```typescript
 // ❌ WRONG: startTime=0 causes incorrect duration (time since epoch)
@@ -517,7 +526,7 @@ logger.error(req, 'ssr_render', Date.now(), error, metadata);
 // Results in duration_ms: 0 (acceptable for error-only logging)
 ```
 
-### SSR Error Handler Example
+### SSR Error Handler Example {#h_62607c3a14}
 
 ```typescript
 app.use('/**', async (req: Request, res: Response, next: NextFunction) => {
@@ -535,9 +544,9 @@ app.use('/**', async (req: Request, res: Response, next: NextFunction) => {
 });
 ```
 
-## 🔧 Base Pino Configuration
+## 🔧 Base Pino Configuration {#h_26d322019f}
 
-### Server Logger (Base Logger)
+### Server Logger (Base Logger) {#h_89757bb316}
 
 Defined in `server-logger.ts` with whitelist-based serializers to prevent sensitive data leakage:
 
@@ -558,7 +567,7 @@ export const serverLogger = pino({
 });
 ```
 
-### HTTP Logger Middleware
+### HTTP Logger Middleware {#h_89e6acd084}
 
 The pinoHttp middleware inherits serializers from the base `serverLogger`:
 
@@ -578,7 +587,7 @@ const httpLogger = pinoHttp({
 app.use(httpLogger);
 ```
 
-### Custom Error Serializer
+### Custom Error Serializer {#h_6e8ca237ac}
 
 Includes stack traces in development and when DEBUG logging is enabled. Production logs omit stacks for cleaner CloudWatch output:
 
@@ -612,9 +621,9 @@ export const customErrorSerializer = (err: any) => {
 };
 ```
 
-## 📈 CloudWatch Optimization
+## 📈 CloudWatch Optimization {#h_ce13de32f3}
 
-### Structured Metadata
+### Structured Metadata {#h_b6c1b46328}
 
 ```typescript
 // ✅ Good: Structured for CloudWatch filtering
@@ -632,7 +641,7 @@ logger.success(req, 'fetch_meetings', startTime, {
 // | stats avg(duration_ms) by project_uid
 ```
 
-### Operation Naming Convention
+### Operation Naming Convention {#h_931158c60a}
 
 Use snake_case for operation names to ensure CloudWatch compatibility:
 
@@ -647,11 +656,11 @@ logger.startOperation(req, 'createCommitteeMember'); // camelCase
 logger.startOperation(req, 'fetch-user-profile'); // kebab-case
 ```
 
-## 🔒 Security & Redaction
+## 🔒 Security & Redaction {#h_75e40b48e2}
 
-### Automatic Redaction
+### Automatic Redaction {#h_f69be2ab82}
 
-The following fields are automatically redacted via Pino's `redact` config:
+The following fields are automatically redacted via Pino’s `redact` config:
 
 - `access_token`
 - `refresh_token`
@@ -663,7 +672,7 @@ Additionally, whitelist-based serializers prevent sensitive data leakage:
 - **Request serializer** (`reqSerializer`): Only emits `id`, `method`, `url`, `remoteAddress`, `userAgent` — no headers, cookies, or auth data
 - **Response serializer** (`resSerializer`): Only emits `statusCode` — no `set-cookie` or other response headers
 
-### Safe Metadata Practices
+### Safe Metadata Practices {#h_954747d61a}
 
 ```typescript
 // ✅ Good: No sensitive data
@@ -680,7 +689,7 @@ logger.success(req, 'user_login', startTime, {
 });
 ```
 
-## 📊 Health Check Filtering
+## 📊 Health Check Filtering {#h_ab6c7c7071}
 
 Liveness and readiness endpoints are excluded from automatic HTTP logging by being registered before the `pino-http` middleware:
 
@@ -703,9 +712,9 @@ URLs excluded from logging:
 - `/readyz`
 - `/.well-known/*`
 
-## 🎯 Best Practices
+## 🎯 Best Practices {#h_c31ab1dc4e}
 
-### DO ✅
+### DO ✅ {#h_c97a58000d}
 
 1. **Always pair operations**: Every `startOperation()` must have a corresponding `success()` or `error()` call
 2. **Capture startTime properly**: Store the return value from `startOperation()`
@@ -714,28 +723,28 @@ URLs excluded from logging:
 5. **Follow naming conventions**: Use snake_case for operation names
 6. **Use err field**: Always pass errors to the `error` parameter, not in metadata
 
-### DON'T ❌
+### DON’T ❌ {#h_9cc60efe23}
 
-1. **Don't use startTime=0**: This causes incorrect duration calculations
-2. **Don't use startOperation in loops**: Use `debug()` for repeated informational logs
-3. **Don't use startOperation/success in services**: Services use `debug()`/`info()`/`warning()` — controllers own the lifecycle
-4. **Don't log validation errors at ERROR**: They're WARN (handled by `apiErrorHandler` via `getSeverity()`)
-5. **Don't log sensitive data**: Never log passwords, tokens, or PII
-6. **Don't skip error handling**: Always log errors before throwing/passing to middleware
+1. **Don’t use startTime=0**: This causes incorrect duration calculations
+2. **Don’t use startOperation in loops**: Use `debug()` for repeated informational logs
+3. **Don’t use startOperation/success in services**: Services use `debug()`/`info()`/`warning()` — controllers own the lifecycle
+4. **Don’t log validation errors at ERROR**: They’re WARN (handled by `apiErrorHandler` via `getSeverity()`)
+5. **Don’t log sensitive data**: Never log passwords, tokens, or PII
+6. **Don’t skip error handling**: Always log errors before throwing/passing to middleware
 
-### Code Review Checklist
+### Code Review Checklist {#h_4636a19d73}
 
-- [ ] All `startOperation()` calls are paired with `success()` or `error()`
-- [ ] `startOperation()`/`success()` only used in controllers, not services
-- [ ] startTime is captured and used correctly (not 0)
-- [ ] Services use `debug()` for tracing, `info()` for significant operations
-- [ ] Error middleware uses `{ skipIfLogged: true }`
-- [ ] Validation errors handled at WARN, not ERROR
-- [ ] No sensitive data in log metadata
-- [ ] Operation names use snake_case
-- [ ] Errors use `err` parameter, not metadata fields
+- All `startOperation()` calls are paired with `success()` or `error()`
+- `startOperation()`/`success()` only used in controllers, not services
+- startTime is captured and used correctly (not 0)
+- Services use `debug()` for tracing, `info()` for significant operations
+- Error middleware uses `{ skipIfLogged: true }`
+- Validation errors handled at WARN, not ERROR
+- No sensitive data in log metadata
+- Operation names use snake_case
+- Errors use `err` parameter, not metadata fields
 
-## 🔧 Environment Configuration
+## 🔧 Environment Configuration {#h_631253732d}
 
 ```bash
 # Log level (trace, debug, info, warn, error, fatal)
@@ -748,7 +757,7 @@ NODE_ENV=production
 _X_AMZN_TRACE_ID=Root=1-67890-abc123
 ```
 
-## 📊 What's Implemented
+## 📊 What’s Implemented {#h_d6466d8c79}
 
 - LoggerService singleton with operation lifecycle tracking (startOperation → success/error)
 - Method-aware log levels per ADR 0002 (reads at DEBUG, writes at INFO)

@@ -1,10 +1,19 @@
-# Package Architecture
+---
+title: Package Architecture
+description: ''
+published: true
+audience: everyone
+service_agent: disabled
+copilot: disabled
+sales_agent: disabled
+---
+# Package Architecture {#h_f48af27ddc}
 
-## Overview
+## Overview {#h_516a1b3d63}
 
 The `@lfx-one/shared` package centralizes types, constants, utilities, enums, and validators used across the monorepo. It is the single source of truth for shared contracts between the Angular app (`apps/lfx-one`) and the Express SSR server.
 
-## Package Organization
+## Package Organization {#h_9cdc0f3d29}
 
 ```text
 packages/shared/src/
@@ -18,7 +27,7 @@ packages/shared/src/
 
 Each subdirectory has its own `index.ts` barrel so consumers can import from a category path (`@lfx-one/shared/interfaces`, `@lfx-one/shared/utils`, etc.) without reaching into individual files. The canonical listing of what exists lives in the source tree — read `ls packages/shared/src/<dir>/` rather than chasing a doc enumeration.
 
-## Import Patterns
+## Import Patterns {#h_cadfb1d471}
 
 ```typescript
 // Category imports — the default style
@@ -35,9 +44,9 @@ import { User } from '@lfx-one/shared/interfaces/auth.interface';
 
 During development, TypeScript path mappings resolve `@lfx-one/shared/*` directly to `packages/shared/src/*`, so both the category form and the deep form hot-reload without a rebuild. Production builds go through `tsc` (see Build Process below).
 
-## What Goes Where
+## What Goes Where {#h_ef4d0dc63f}
 
-### Interfaces (`interfaces/`)
+### Interfaces (interfaces/) {#h_7fecef83bc}
 
 All TypeScript interfaces live in this package — **including component-specific prop interfaces** — so types are discoverable from one place and reusable without refactoring.
 
@@ -45,21 +54,21 @@ All TypeScript interfaces live in this package — **including component-specifi
 - Prefer `interface` over union types where it makes the shape extensible.
 - Add JSDoc for non-obvious fields (especially ones that mirror upstream Go/Goa API shapes).
 
-### Constants (`constants/`)
+### Constants (constants/) {#h_e656069d40}
 
 Design tokens, API endpoint config, and static lookup data (countries, timezones, t-shirt sizes, etc.).
 
 - Use `as const` assertions for immutable values.
 - Group by domain file. Subdirectories are allowed for large groupings (e.g. `meeting-templates/`).
 
-### Enums (`enums/`)
+### Enums (enums/) {#h_21d92df203}
 
 Shared enumerations used on both sides of the wire.
 
 - File suffix: `.enum.ts`.
 - Prefer string enums so values are readable in logs, JSON payloads, and upstream filters.
 
-### Utilities (`utils/`)
+### Utilities (utils/) {#h_1bc486d75c}
 
 Pure functions, split into two groups:
 
@@ -73,7 +82,7 @@ Conventions:
 - Security-sensitive utilities (URL validation, file type checking) should block dangerous inputs by default.
 - Keep runtime dependencies minimal. Currently only `date-fns` + `date-fns-tz` are runtime deps.
 
-### Validators (`validators/`)
+### Validators (validators/) {#h_ff46680e41}
 
 Reusable Angular reactive form validators, one file per domain.
 
@@ -85,16 +94,16 @@ Reusable Angular reactive form validators, one file per domain.
 import { futureDateTimeValidator, editModeDateTimeValidator, voteOptionValidator } from '@lfx-one/shared/validators';
 ```
 
-## Adding New Items
+## Adding New Items {#h_f0e83ede79}
 
 1. Find or create the right domain file in the appropriate subdirectory (e.g. `interfaces/meeting.interface.ts`).
 2. Add the interface, constant, enum, util, or validator following the conventions above.
-3. Export from that subdirectory's `index.ts` barrel.
+3. Export from that subdirectory’s `index.ts` barrel.
 4. Import via the category path (`@lfx-one/shared/interfaces`) from consuming code.
 
 No rebuild is needed during development — path mappings resolve directly to source.
 
-## Build Process
+## Build Process {#h_5c29453302}
 
 The package is built with plain `tsc` (no bundler). Outputs declarations alongside JS for downstream workspace consumers.
 
@@ -110,14 +119,14 @@ yarn workspace @lfx-one/shared check-types
 
 TypeScript targets ES2022 with strict mode and `moduleResolution: "bundler"`; see `packages/shared/tsconfig.json` for the canonical config.
 
-## Dependencies
+## Dependencies {#h_eb99c7f2a3}
 
 - **Runtime** (within `packages/shared/`): `date-fns`, `date-fns-tz` — the only runtime deps inside the shared package. Other repo-wide runtime deps live in the root `package.json`.
 - **Peer**: `@angular/core`, `@angular/forms`, `rxjs`, `@fullcalendar/core`, `chart.js`, `snowflake-sdk` — see `packages/shared/package.json` for the canonical list and version ranges.
 
 Keep runtime deps minimal. Prefer peer dependencies for framework-specific types so consumers control the version.
 
-## Best Practices
+## Best Practices {#h_6096258b45}
 
 - **File naming**: Use the canonical suffix (`.interface.ts`, `.constants.ts`, `.enum.ts`, `.utils.ts`, `.validators.ts`) so tooling and grep work consistently.
 - **Interfaces everywhere**: Even component-specific prop types live here — no local `interface Foo {}` declarations inside `apps/lfx-one/`.

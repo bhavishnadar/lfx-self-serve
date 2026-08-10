@@ -1,43 +1,52 @@
-# Filing Issues
+---
+title: Filing Issues
+description: ''
+published: true
+audience: everyone
+service_agent: disabled
+copilot: disabled
+sales_agent: disabled
+---
+# Filing Issues {#h_68e54e3c20}
 
-Thank you for helping improve the LFX Self Serve product! This document explains
-how to report bugs, request features, and submit task tickets. Taking a few
-minutes to follow these guidelines helps maintainers triage and resolve issues
+Thank you for helping improve the LFX Self Serve product! This document explains  
+how to report bugs, request features, and submit task tickets. Taking a few  
+minutes to follow these guidelines helps maintainers triage and resolve issues  
 faster — and keeps the community healthy.
 
-## Before You File an Issue
+## Before You File an Issue {#h_167900ec99}
 
-### 1. Get Product Support First
+### 1. Get Product Support First {#h_bd809a5bd5}
 
-If you have a **question about how to use the product**, please reach out
-through the **in-application Intercom support bot** before opening a GitHub
-issue. The support bot connects you with the product team and can often resolve
+If you have a **question about how to use the product**, please reach out  
+through the **in-application Intercom support bot** before opening a GitHub  
+issue. The support bot connects you with the product team and can often resolve  
 questions much faster than the GitHub issue tracker.
 
-> GitHub issues are reserved for **bugs**, **feature requests**, and **tracked
-> tasks** — not general usage questions or "how do I…" inquiries.
+GitHub issues are reserved for **bugs**, **feature requests**, and **tracked  
+tasks** — not general usage questions or “how do I…” inquiries.
 
-### 2. Search for Duplicates
+### 2. Search for Duplicates {#h_d5a699bb4e}
 
-Before opening a new issue, [search existing issues](../../issues) (including
-closed ones) to see if the topic has already been reported or discussed. If a
+Before opening a new issue, [search existing issues](../../issues) (including  
+closed ones) to see if the topic has already been reported or discussed. If a  
 relevant issue exists:
 
-- Add a 👍 reaction to signal your interest rather than posting a "+1" comment.
-- Add a comment only if you have new, substantive information (e.g., a different
-  reproduction path, an affected version, or a workaround).
+- Add a 👍 reaction to signal your interest rather than posting a “+1” comment.
+- Add a comment only if you have new, substantive information (e.g., a different  
+reproduction path, an affected version, or a workaround).
 
-### 3. Check the Documentation
+### 3. Check the Documentation {#h_cfd750884b}
 
-Review the project's README, docs site, and any relevant document pages. Your
+Review the project’s README, docs site, and any relevant document pages. Your  
 question or concern may already be addressed.
 
-## Issue Types
+## Issue Types {#h_c9c73f9238}
 
-> When filing through GitHub's issue chooser, the appropriate label is applied
-> automatically. Title prefixes (`[Bug]`, `[Feature]`, `[Task]`) are optional.
+When filing through GitHub’s issue chooser, the appropriate label is applied  
+automatically. Title prefixes (`[Bug]`, `[Feature]`, `[Task]`) are optional.
 
-### 🐛 Bug Reports
+### 🐛 Bug Reports {#h_c4d0308970}
 
 Use this type when something is **broken or behaving unexpectedly**.
 
@@ -48,12 +57,12 @@ Use this type when something is **broken or behaving unexpectedly**.
 - **Steps to Reproduce** — A numbered, minimal list of steps that reliably triggers the issue.
 - **Expected Behavior** — What you expected to happen.
 - **Actual Behavior** — What actually happened.
-- **Logs / Screenshots** — Paste relevant error output in a fenced code block.
-  Attach screenshots or screen recordings where helpful.
+- **Logs / Screenshots** — Paste relevant error output in a fenced code block.  
+Attach screenshots or screen recordings where helpful.
 
-> **Tip:** If you cannot reproduce the bug consistently, say so. Intermittent
-> issues are still valid — just note the frequency and any patterns you've
-> observed.
+**Tip:** If you cannot reproduce the bug consistently, say so. Intermittent  
+issues are still valid — just note the frequency and any patterns you’ve  
+observed.
 
 **Example title format:**
 
@@ -61,23 +70,23 @@ Use this type when something is **broken or behaving unexpectedly**.
 [Bug] Login page throws 500 error when email contains a "+" character
 ```
 
-### ✨ Feature Requests
+### ✨ Feature Requests {#h_fc6113e461}
 
 Use this type when you want to **propose new functionality or a meaningful enhancement** to existing behavior.
 
 **A high-quality feature request includes:**
 
-- **Problem Statement** — Describe the problem or limitation you're facing. Focus on the _why_, not just the _what_.
-- **Proposed Solution** — Describe the behavior or interface you'd like to see.
-- **Alternatives Considered** — List any workarounds or alternative approaches you've explored and why they fall short.
-- **Use Case / Impact** — Explain who benefits and how frequently this situation
-  arises. Community use cases help maintainers prioritize.
-- **Willingness to Contribute** — If you're open to submitting a pull request,
-  say so! Maintainers prioritize requests backed by contributors.
+- **Problem Statement** — Describe the problem or limitation you’re facing. Focus on the _why_, not just the _what_.
+- **Proposed Solution** — Describe the behavior or interface you’d like to see.
+- **Alternatives Considered** — List any workarounds or alternative approaches you’ve explored and why they fall short.
+- **Use Case / Impact** — Explain who benefits and how frequently this situation  
+arises. Community use cases help maintainers prioritize.
+- **Willingness to Contribute** — If you’re open to submitting a pull request,  
+say so! Maintainers prioritize requests backed by contributors.
 
-> **Note:** Feature requests are not guarantees of implementation. The
-> maintainer team evaluates proposals against project scope, roadmap, and
-> available capacity.
+**Note:** Feature requests are not guarantees of implementation. The  
+maintainer team evaluates proposals against project scope, roadmap, and  
+available capacity.
 
 **Example title format:**
 
@@ -85,23 +94,23 @@ Use this type when you want to **propose new functionality or a meaningful enhan
 [Feature] Add a new table filter for the Me Lens -> Events view
 ```
 
-### 📋 Task Tickets
+### 📋 Task Tickets {#h_427f42db08}
 
-Use this type for **well-scoped, actionable work items** that don't fit neatly
-into bugs or features — such as refactors, documentation updates, dependency
+Use this type for **well-scoped, actionable work items** that don’t fit neatly  
+into bugs or features — such as refactors, documentation updates, dependency  
 upgrades, CI/CD improvements, or technical debt paydown.
 
 **A high-quality task ticket includes:**
 
 - **Objective** — What is the desired end state?
 - **Motivation** — Why does this work matter now?
-- **Acceptance Criteria** — A checklist of conditions that define "done."
+- **Acceptance Criteria** — A checklist of conditions that define “done.”
 - **Relevant Context** — Links to related issues, PRs, ADRs, or external references.
 - **Estimated Scope** — Small / Medium / Large. Helps with triage and sprint planning.
 
-> **Commit type note:** Task work maps to `build`, `refactor`, `docs`, or `ci` in
-> commit messages — not `chore` or `task`, which commitlint does not accept. See
-> [CONTRIBUTING.md](CONTRIBUTING.md#commit-messages) for the full list.
+**Commit type note:** Task work maps to `build`, `refactor`, `docs`, or `ci` in  
+commit messages — not `chore` or `task`, which commitlint does not accept. See  
+[CONTRIBUTING.md](CONTRIBUTING.md#commit-messages) for the full list.
 
 **Example title format:**
 
@@ -109,43 +118,43 @@ upgrades, CI/CD improvements, or technical debt paydown.
 [Task] Upgrade eslint to v9 and migrate to flat config
 ```
 
-## Writing Good Issues: Universal Best Practices
+## Writing Good Issues: Universal Best Practices {#h_ecbe2cde8e}
 
-| Practice                              | Why It Matters                                                                          |
-| :------------------------------------ | :-------------------------------------------------------------------------------------- |
-| **One issue, one concern**            | Bundled issues are hard to track, assign, and close cleanly.                            |
-| **Be specific in the title**          | Vague titles like "It's broken" are hard to search and triage.                          |
-| **Use code blocks for code and logs** | Unformatted output is hard to read and easy to misinterpret.                            |
-| **Avoid editorializing**              | Describe facts, not frustrations. Maintainers are volunteers.                           |
-| **Provide context, not conclusions**  | "X is wrong" is less useful than "X produces Y, but I expected Z because of W."         |
-| **Follow up if asked**                | If a maintainer requests more information, respond promptly or the issue may be closed. |
-| **Respect the Code of Conduct**       | All interactions must comply with this project's Code of Conduct.                       |
+| Practice | Why It Matters |
+| --- | --- |
+| **One issue, one concern** | Bundled issues are hard to track, assign, and close cleanly. |
+| **Be specific in the title** | Vague titles like “It’s broken” are hard to search and triage. |
+| **Use code blocks for code and logs** | Unformatted output is hard to read and easy to misinterpret. |
+| **Avoid editorializing** | Describe facts, not frustrations. Maintainers are volunteers. |
+| **Provide context, not conclusions** | “X is wrong” is less useful than “X produces Y, but I expected Z because of W.” |
+| **Follow up if asked** | If a maintainer requests more information, respond promptly or the issue may be closed. |
+| **Respect the Code of Conduct** | All interactions must comply with this project’s Code of Conduct. |
 
-## Issue Lifecycle
+## Issue Lifecycle {#h_ac1e21f4f2}
 
 ```code
 Open → Triaged → In Progress → Closed
               ↘ Won't Fix / Duplicate / Needs Info
 ```
 
-- **Needs Info** — A maintainer requires more details before the issue can be
-  triaged. Issues in this state may be closed after extended inactivity.
+- **Needs Info** — A maintainer requires more details before the issue can be  
+triaged. Issues in this state may be closed after extended inactivity.
 - **Triaged** — The issue has been reviewed and accepted into the backlog.
 - **In Progress** — Actively being worked on; a linked PR may exist.
-- **Won't Fix** — Out of scope, by design, or not reproducible. The reasoning
-  will be explained in a comment.
+- **Won’t Fix** — Out of scope, by design, or not reproducible. The reasoning  
+will be explained in a comment.
 
-## Security Vulnerabilities
+## Security Vulnerabilities {#h_aa345ecb11}
 
 **Do not file security vulnerabilities as public GitHub issues.**
 
-Please follow the project's [Security Policy](SECURITY.md) and use GitHub's
-[private vulnerability reporting](../../security/advisories/new). Responsible
+Please follow the project’s [Security Policy](SECURITY.md) and use GitHub’s  
+[private vulnerability reporting](../../security/advisories/new). Responsible  
 disclosure protects all users while a fix is prepared.
 
-## Contributing a Fix
+## Contributing a Fix {#h_74ae73bd37}
 
-Found a bug and want to fix it yourself? We welcome it! Please read
+Found a bug and want to fix it yourself? We welcome it! Please read  
 [CONTRIBUTING.md](CONTRIBUTING.md) for:
 
 - How to fork and branch
@@ -153,12 +162,12 @@ Found a bug and want to fix it yourself? We welcome it! Please read
 - How to write and run tests
 - The pull request review process
 
-Linking your PR to the relevant issue with `Closes #<issue-number>` in the PR
-description helps maintainers track work and auto-closes the issue on merge.
-Pull requests automatically request review from the code owners listed in
+Linking your PR to the relevant issue with `Closes #<issue-number>` in the PR  
+description helps maintainers track work and auto-closes the issue on merge.  
+Pull requests automatically request review from the code owners listed in  
 [`CODEOWNERS`](CODEOWNERS).
 
-## Helpful Resources
+## Helpful Resources {#h_a717652231}
 
 - 📖 [Product Documentation](README.md)
 - 💬 [Community Discussions](../../discussions)

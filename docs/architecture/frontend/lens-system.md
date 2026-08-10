@@ -1,22 +1,31 @@
-# Lens & Persona System
+---
+title: Lens &amp; Persona System
+description: ''
+published: true
+audience: everyone
+service_agent: disabled
+copilot: disabled
+sales_agent: disabled
+---
+# Lens & Persona System {#h_10973a3d44}
 
-The LFX One UI adapts to **who the user is** (persona) and **what perspective they're viewing from** (lens). Together, these two concepts drive sidebar navigation, dashboard content, filter visibility, project context, and route-level authorization. This doc covers how the pieces fit together.
+The LFX One UI adapts to **who the user is** (persona) and **what perspective they’re viewing from** (lens). Together, these two concepts drive sidebar navigation, dashboard content, filter visibility, project context, and route-level authorization. This doc covers how the pieces fit together.
 
-## Concepts
+## Concepts {#h_3a3aa180bc}
 
-| Concept             | Owner                      | Values                                                                    |
-| ------------------- | -------------------------- | ------------------------------------------------------------------------- |
-| **Lens**            | `LensService`              | `'me' \| 'foundation' \| 'project' \| 'org'`                              |
-| **Persona**         | `PersonaService` + backend | `'contributor' \| 'maintainer' \| 'board-member' \| 'executive-director'` |
-| **Project context** | `ProjectContextService`    | `ProjectContext \| null` (foundation- or project-scoped)                  |
+| Concept | Owner | Values |
+| --- | --- | --- |
+| **Lens** | `LensService` | `'me' \| 'foundation' \| 'project' \| 'org'` |
+| **Persona** | `PersonaService` + backend | `'contributor' \| 'maintainer' \| 'board-member' \| 'executive-director'` |
+| **Project context** | `ProjectContextService` | `ProjectContext \| null` (foundation- or project-scoped) |
 
 - A **lens** is a viewing perspective the user actively chooses (persisted in a cookie).
-- A **persona** is derived server-side from the user's committee memberships and governs which lenses they're allowed to use.
+- A **persona** is derived server-side from the user’s committee memberships and governs which lenses they’re allowed to use.
 - A **project context** is the scope inside a lens (e.g. which foundation or project is selected).
 
-## Lens
+## Lens {#h_ea2f8a8c1e}
 
-### `LensService` (`apps/lfx-one/src/app/shared/services/lens.service.ts`)
+### LensService (apps/lfx-one/src/app/shared/services/lens.service.ts) {#h_9fc0a15d94}
 
 ```typescript
 type Lens = 'me' | 'foundation' | 'project' | 'org';
@@ -30,11 +39,11 @@ class LensService {
 
 Key behaviors:
 
-- `activeLens` is a **computed signal** — it reads the user's selected lens from a 30-day cookie and clamps it to the set allowed by their persona. If the persisted lens is disallowed, it falls back to `DEFAULT_LENS`.
-- `setLens()` rejects disallowed lenses silently (no throw), so unprivileged callers can't escalate scope.
+- `activeLens` is a **computed signal** — it reads the user’s selected lens from a 30-day cookie and clamps it to the set allowed by their persona. If the persisted lens is disallowed, it falls back to `DEFAULT_LENS`.
+- `setLens()` rejects disallowed lenses silently (no throw), so unprivileged callers can’t escalate scope.
 - `availableLenses` is driven by role-based access rules: root writers see all four lenses; `foundation` is available when `hasBoardRole || isRootWriter`; `project` is available when `hasProjectRole || isRootWriter`. A user can carry both roles and see both lenses.
 
-### Route wiring
+### Route wiring {#h_1fc8ee3032}
 
 Every top-level route under `MainLayoutComponent` that is lens-aware declares its lens via `data.lens`:
 
@@ -47,19 +56,19 @@ Every top-level route under `MainLayoutComponent` that is lens-aware declares it
 { path: 'org',                                     data: { lens: 'org' },        loadComponent: ... },
 ```
 
-Feature routes (`/meetings`, `/votes`, `/surveys`, etc.) typically don't declare `data.lens` — instead, feature pages **read** `activeLens` from `LensService` to decide whether to show a "My …" view (me lens) or a scoped view.
+Feature routes (`/meetings`, `/votes`, `/surveys`, etc.) typically don’t declare `data.lens` — instead, feature pages **read**`activeLens` from `LensService` to decide whether to show a “My …” view (me lens) or a scoped view.
 
-## Persona
+## Persona {#h_21b539d961}
 
-### `PersonaType` (`packages/shared/src/interfaces/persona.interface.ts`)
+### PersonaType (packages/shared/src/interfaces/persona.interface.ts) {#h_6af9118aed}
 
 ```typescript
 type PersonaType = 'contributor' | 'maintainer' | 'board-member' | 'executive-director';
 ```
 
-Personas are **detected from committee memberships**. A user can carry multiple personas simultaneously; the "primary" persona is the highest-priority one (`executive-director` > `board-member` > `maintainer` > `contributor`).
+Personas are **detected from committee memberships**. A user can carry multiple personas simultaneously; the “primary” persona is the highest-priority one (`executive-director` > `board-member` > `maintainer` > `contributor`).
 
-### Server-side detection
+### Server-side detection {#h_c8a395d1e0}
 
 Two server services own persona resolution:
 
@@ -73,12 +82,12 @@ Both are exported as singletons from `apps/lfx-one/src/server/utils/persona-help
 
 Non-obvious behavior:
 
-- Root writers are **injected** with the `executive-director` persona server-side even if they don't natively hold it (for consistent lens-gating).
-- Impersonation overrides are honored only if the target persona is in the detected list — users can't "upgrade" themselves through impersonation.
+- Root writers are **injected** with the `executive-director` persona server-side even if they don’t natively hold it (for consistent lens-gating).
+- Impersonation overrides are honored only if the target persona is in the detected list — users can’t “upgrade” themselves through impersonation.
 - The ROOT (tenant root) project is stripped from the detection response before consumers see it; `checkRootWriter` uses an independent NATS lookup to avoid leaking access.
 - The persona cookie holds only personas + organizations, not projects. Project enrichment always refreshes from `/api/user/personas?enriched=true` after page hydration.
 
-### Frontend consumption
+### Frontend consumption {#h_cd26f483b7}
 
 `PersonaService` (`apps/lfx-one/src/app/shared/services/persona.service.ts`) surfaces signals derived from the hydrated `AuthContext`:
 
@@ -97,13 +106,13 @@ class PersonaService {
 }
 ```
 
-Typical consumers: `lens-switcher.component.ts` (hides lenses the persona can't use), `sidebar.component.ts` (decides which nav items to render), and `ProjectContextService` (picks the right context based on `hasBoardRole`).
+Typical consumers: `lens-switcher.component.ts` (hides lenses the persona can’t use), `sidebar.component.ts` (decides which nav items to render), and `ProjectContextService` (picks the right context based on `hasBoardRole`).
 
-## Project Context
+## Project Context {#h_a36e310d60}
 
-### `ProjectContextService` (`apps/lfx-one/src/app/shared/services/project-context.service.ts`)
+### ProjectContextService (apps/lfx-one/src/app/shared/services/project-context.service.ts) {#h_eba44cb371}
 
-Carries the "what project/foundation am I currently scoped to?" state across feature pages. Exposes computed signals for the **active context** inferred from `activeLens` + persona:
+Carries the “what project/foundation am I currently scoped to?” state across feature pages. Exposes computed signals for the **active context** inferred from `activeLens` + persona:
 
 ```typescript
 class ProjectContextService {
@@ -134,7 +143,7 @@ protected readonly activeContext = this.projectContextService.activeContext;
 protected readonly canWrite = this.projectContextService.canWrite;
 ```
 
-## Putting it together
+## Putting it together {#h_734196cac8}
 
 The lens system is designed so that **route depth never reflects context** — every feature lives at a flat top-level route (`/meetings`, `/votes`, etc.) and reads its context at runtime from `LensService` + `ProjectContextService`. This keeps routing simple and lets lens switches change the whole dashboard without a re-route.
 
@@ -146,7 +155,7 @@ Sequence for a typical page load:
 4. **Lens gating**: `LensService.activeLens` clamps to the allowed set; `availableLenses` drives the lens-switcher UI.
 5. **Feature page**: reads `activeLens` + `ProjectContextService.activeContext` to decide which data to fetch and which UI variants to render.
 
-## Related
+## Related {#h_f4c65aa748}
 
 - [Impersonation](../backend/impersonation.md) — how the server-side effective identity interacts with persona detection.
 - [Component Architecture](component-architecture.md) — layout components (`MainLayoutComponent`, `ProfileLayoutComponent`) that host lens-aware pages.

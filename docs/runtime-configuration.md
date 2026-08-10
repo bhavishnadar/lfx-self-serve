@@ -1,21 +1,30 @@
-# Runtime Configuration Injection
+---
+title: Runtime Configuration Injection
+description: ''
+published: true
+audience: everyone
+service_agent: disabled
+copilot: disabled
+sales_agent: disabled
+---
+# Runtime Configuration Injection {#h_9b7b6196a1}
 
 This document describes how client-side configuration values (LaunchDarkly, DataDog RUM, etc.) are injected at **runtime** instead of build time, allowing a single Docker image to be deployed across all environments.
 
-## Overview
+## Overview {#h_1f6de91b1b}
 
 Runtime configuration values are:
 
 - **Injected at container startup** via environment variables
-- **Transferred from server to browser** using Angular's TransferState
+- **Transferred from server to browser** using Angular’s TransferState
 - **Not baked into the Docker image** during build
 - **Environment-specific** without requiring separate builds
 
 **Examples:** LaunchDarkly client ID, DataDog RUM client token
 
-## Architecture
+## Architecture {#h_cc981c2168}
 
-### Data Flow
+### Data Flow {#h_d815a6952e}
 
 ```text
 Container Start (ENV vars: LD_CLIENT_ID, DD_RUM_CLIENT_ID, etc.)
@@ -45,7 +54,7 @@ provideFeatureFlags() reads config from TransferState
 LaunchDarkly/DataDog initialize with runtime values
 ```
 
-### Provider Architecture
+### Provider Architecture {#h_a181488218}
 
 The runtime configuration system uses two providers:
 
@@ -66,11 +75,11 @@ The runtime configuration system uses two providers:
 2. **`feature-flag.provider.ts`**: Reads config and initializes LaunchDarkly
 3. **Future providers**: Can use the same pattern for DataDog, analytics, etc.
 
-## Implementation Details
+## Implementation Details {#h_6c42c0f05c}
 
-### RuntimeConfig Interface
+### RuntimeConfig Interface {#h_285f761d7e}
 
-**File:** `packages/shared/src/interfaces/runtime-config.interface.ts`
+**File:**`packages/shared/src/interfaces/runtime-config.interface.ts`
 
 ```typescript
 export interface RuntimeConfig {
@@ -82,9 +91,9 @@ export interface RuntimeConfig {
 }
 ```
 
-### Server-Side Configuration
+### Server-Side Configuration {#h_b899215678}
 
-**File:** `apps/lfx-one/src/server/server.ts`
+**File:**`apps/lfx-one/src/server/server.ts`
 
 The Express server reads environment variables and passes them to Angular:
 
@@ -108,9 +117,9 @@ angularApp.handle(req, {
 });
 ```
 
-### Runtime Config Provider
+### Runtime Config Provider {#h_ada4025399}
 
-**File:** `apps/lfx-one/src/app/shared/providers/runtime-config.provider.ts`
+**File:**`apps/lfx-one/src/app/shared/providers/runtime-config.provider.ts`
 
 ```typescript
 async function initializeRuntimeConfig(): Promise<void> {
@@ -126,9 +135,9 @@ async function initializeRuntimeConfig(): Promise<void> {
 export const provideRuntimeConfig = (): EnvironmentProviders => provideAppInitializer(initializeRuntimeConfig);
 ```
 
-### Feature Flag Provider
+### Feature Flag Provider {#h_f6d5b2a41b}
 
-**File:** `apps/lfx-one/src/app/shared/providers/feature-flag.provider.ts`
+**File:**`apps/lfx-one/src/app/shared/providers/feature-flag.provider.ts`
 
 ```typescript
 async function initializeOpenFeature(): Promise<void> {
@@ -152,27 +161,27 @@ async function initializeOpenFeature(): Promise<void> {
 }
 ```
 
-## Environment Variables
+## Environment Variables {#h_d6eb0cea07}
 
-### Required Variables
+### Required Variables {#h_5e01f50732}
 
-| Variable                | Description                         | Example                    |
-| ----------------------- | ----------------------------------- | -------------------------- |
-| `LD_CLIENT_ID`          | LaunchDarkly client-side ID         | `691b727361cbf309e9d74468` |
-| `DD_RUM_CLIENT_ID`      | DataDog RUM client token (future)   | `pub123456789`             |
-| `DD_RUM_APPLICATION_ID` | DataDog RUM application ID (future) | `app-uuid-here`            |
-| `INTERCOM_APP_ID`       | Intercom Messenger workspace App ID | `mxl90k6y`                 |
+| Variable | Description | Example |
+| --- | --- | --- |
+| `LD_CLIENT_ID` | LaunchDarkly client-side ID | `691b727361cbf309e9d74468` |
+| `DD_RUM_CLIENT_ID` | DataDog RUM client token (future) | `pub123456789` |
+| `DD_RUM_APPLICATION_ID` | DataDog RUM application ID (future) | `app-uuid-here` |
+| `INTERCOM_APP_ID` | Intercom Messenger workspace App ID | `mxl90k6y` |
 
-### Server-Side Cache Variables
+### Server-Side Cache Variables {#h_30d7fac6cf}
 
 These configure the shared Valkey read-through cache (read by the Express server only; not exposed to the browser):
 
-| Variable               | Description                                                                                                                                                                                                                                                       | Example              |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
-| `VALKEY_URL`           | Shared Valkey connection URL (`rediss://` enables TLS). Unset disables caching (direct-fetch fallback).                                                                                                                                                           | `rediss://host:6379` |
-| `VALKEY_KEY_NAMESPACE` | Optional per-deployment cache-key namespace woven into the key prefix. When multiple deployments share one Valkey instance, set a distinct value per deployment so they never collide on cache keys. Leave unset when the cache is not shared across deployments. | `ui-pr-914`          |
+| Variable | Description | Example |
+| --- | --- | --- |
+| `VALKEY_URL` | Shared Valkey connection URL (`rediss://` enables TLS). Unset disables caching (direct-fetch fallback). | `rediss://host:6379` |
+| `VALKEY_KEY_NAMESPACE` | Optional per-deployment cache-key namespace woven into the key prefix. When multiple deployments share one Valkey instance, set a distinct value per deployment so they never collide on cache keys. Leave unset when the cache is not shared across deployments. | `ui-pr-914` |
 
-### Local Development
+### Local Development {#h_c3faf6df4a}
 
 Add to your `.env` file (already gitignored):
 
@@ -192,7 +201,7 @@ if (process.env['NODE_ENV'] !== 'production') {
 }
 ```
 
-### Docker Deployment
+### Docker Deployment {#h_9949a3d349}
 
 Pass environment variables at container runtime:
 
@@ -205,7 +214,7 @@ docker run \
   ghcr.io/linuxfoundation/lfx-self-serve:latest
 ```
 
-### Kubernetes Deployment
+### Kubernetes Deployment {#h_238aacac78}
 
 Configure in your Kubernetes manifests or Helm values:
 
@@ -228,9 +237,9 @@ env:
         key: intercom-app-id
 ```
 
-## Benefits
+## Benefits {#h_98f90dddcb}
 
-### Single Docker Image
+### Single Docker Image {#h_4db8b52053}
 
 Build once, deploy anywhere:
 
@@ -248,13 +257,13 @@ docker run -e LD_CLIENT_ID=staging-id lfx-one
 docker run -e LD_CLIENT_ID=prod-id lfx-one
 ```
 
-### No Secrets in Code
+### No Secrets in Code {#h_bc7e787008}
 
 - Client IDs never committed to repository
 - No secrets baked into Docker layers
 - Configuration managed via environment
 
-### Extensible Pattern
+### Extensible Pattern {#h_c875afc229}
 
 Add new runtime configurations easily:
 
@@ -262,9 +271,9 @@ Add new runtime configurations easily:
 2. Read from `process.env` in `server.ts`
 3. Access via `getRuntimeConfig(transferState)` in your provider
 
-## Adding New Runtime Configuration
+## Adding New Runtime Configuration {#h_a6278aac56}
 
-### Step 1: Update Interface
+### Step 1: Update Interface {#h_b3e2396f43}
 
 ```typescript
 // packages/shared/src/interfaces/runtime-config.interface.ts
@@ -276,7 +285,7 @@ export interface RuntimeConfig {
 }
 ```
 
-### Step 2: Update Server
+### Step 2: Update Server {#h_b18e477f26}
 
 ```typescript
 // apps/lfx-one/src/server/server.ts
@@ -288,7 +297,7 @@ const runtimeConfig: RuntimeConfig = {
 };
 ```
 
-### Step 3: Update Default Config
+### Step 3: Update Default Config {#h_ba562a55bf}
 
 ```typescript
 // apps/lfx-one/src/app/shared/providers/runtime-config.provider.ts
@@ -300,7 +309,7 @@ export const DEFAULT_RUNTIME_CONFIG: RuntimeConfig = {
 };
 ```
 
-### Step 4: Create Provider (if needed)
+### Step 4: Create Provider (if needed) {#h_b17931f85c}
 
 ```typescript
 // apps/lfx-one/src/app/shared/providers/new-service.provider.ts
@@ -318,7 +327,7 @@ async function initializeNewService(): Promise<void> {
 export const provideNewService = (): EnvironmentProviders => provideAppInitializer(initializeNewService);
 ```
 
-### Step 5: Register Provider
+### Step 5: Register Provider {#h_a10d075fb0}
 
 ```typescript
 // apps/lfx-one/src/app/app.config.ts
@@ -329,18 +338,18 @@ providers: [
 ];
 ```
 
-### Step 6: Update .env.example
+### Step 6: Update .env.example {#h_8a319d0b8b}
 
 ```bash
 # apps/lfx-one/.env.example
 NEW_SERVICE_CLIENT_ID=your-new-service-client-id
 ```
 
-## Troubleshooting
+## Troubleshooting {#h_5f0c288aef}
 
-### Config Not Available in Browser
+### Config Not Available in Browser {#h_d42867d3a6}
 
-**Symptom:** `getRuntimeConfig()` returns default values
+**Symptom:**`getRuntimeConfig()` returns default values
 
 **Possible Causes:**
 
@@ -354,7 +363,7 @@ NEW_SERVICE_CLIENT_ID=your-new-service-client-id
 - Verify environment variable is set: `echo $LD_CLIENT_ID`
 - Check server logs for config being passed
 
-### TransferState Not Hydrating
+### TransferState Not Hydrating {#h_24a900fee5}
 
 **Symptom:** Config works on server but not browser
 
@@ -370,9 +379,9 @@ NEW_SERVICE_CLIENT_ID=your-new-service-client-id
 - Check HTML source for `<script id="serverApp-state">` tag
 - Ensure `withIncrementalHydration()` is configured
 
-### Missing Environment Variable
+### Missing Environment Variable {#h_1597a0119b}
 
-**Symptom:** Warning "LaunchDarkly client ID not configured"
+**Symptom:** Warning “LaunchDarkly client ID not configured”
 
 **Solution:**
 
@@ -380,18 +389,18 @@ NEW_SERVICE_CLIENT_ID=your-new-service-client-id
 2. **Docker:** Pass with `-e LD_CLIENT_ID=xxx`
 3. **Kubernetes:** Configure in deployment manifest
 
-## Migration from Build-Time Injection
+## Migration from Build-Time Injection {#h_3f02b13fc8}
 
 If migrating from the previous build-time approach:
 
-1. **Remove** `LAUNCHDARKLY_CLIENT_ID` from `angular.json` define blocks
-2. **Remove** `launchDarklyClientId` from environment files
-3. **Remove** `declare const LAUNCHDARKLY_CLIENT_ID` from environment files
+1. **Remove**`LAUNCHDARKLY_CLIENT_ID` from `angular.json` define blocks
+2. **Remove**`launchDarklyClientId` from environment files
+3. **Remove**`declare const LAUNCHDARKLY_CLIENT_ID` from environment files
 4. **Update** Dockerfile to remove `--mount=type=secret` for client IDs
 5. **Update** GitHub workflows to remove AWS Secrets Manager steps for client IDs
 6. **Add** environment variables to deployment configuration
 
-## Related Documentation
+## Related Documentation {#h_e58df21149}
 
 - [Feature Flags](./architecture/frontend/feature-flags.md) - LaunchDarkly integration details
 - Deployment - Chart README at `charts/lfx-self-serve/README.md`; deployed values, image tags, ApplicationSets in `lfx-v2-argocd` (`values/<env>/lfx-v2-ui.yaml`).
