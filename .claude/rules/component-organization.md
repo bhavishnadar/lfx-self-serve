@@ -1,14 +1,18 @@
 ---
-description: Angular component organization pattern — signal initialization, structure order, model signals, DELETE → CREATE rule
-paths:
-  - '**/*.component.ts'
+title: Component Organization Pattern
+description: Angular component organization pattern — signal initialization, structure
+  order, model signals, DELETE → CREATE rule
+published: true
+audience: everyone
+service_agent: disabled
+copilot: disabled
+sales_agent: disabled
 ---
-
-# Component Organization Pattern
+# Component Organization Pattern {#h_85d9fb82bf}
 
 When creating Angular components with signals and computed values, follow this structure:
 
-## 1. WritableSignals - Initialize directly for simple values
+## 1. WritableSignals - Initialize directly for simple values {#h_1851a4cf9c}
 
 Simple WritableSignals with basic initial values should be initialized inline:
 
@@ -22,7 +26,7 @@ export class MyComponent {
 }
 ```
 
-## 2. Model Signals - Use for two-way binding
+## 2. Model Signals - Use for two-way binding {#h_4f61b63e71}
 
 For properties that require two-way binding (e.g., dialog visibility, form values), use `model()` instead of `signal()`:
 
@@ -46,7 +50,7 @@ In templates, model signals can use the `[(ngModel)]`-style two-way binding synt
 <p-dialog [visible]="visible()" (visibleChange)="visible.set($event)">...</p-dialog>
 ```
 
-## 3. Computed/toSignal - Use private init functions for complex logic
+## 3. Computed/toSignal - Use private init functions for complex logic {#h_c487c02123}
 
 Computed signals and toSignal conversions with complex logic should use private initializer functions:
 
@@ -81,7 +85,7 @@ export class MyComponent {
 }
 ```
 
-## 4. Component structure order
+## 4. Component structure order {#h_baca7ba889}
 
 1. Private injections (with `readonly`)
 2. Public fields from inputs/dialog data (with `readonly`)
@@ -95,7 +99,7 @@ export class MyComponent {
 10. Private initializer functions (grouped together)
 11. Other private helper methods
 
-## 5. Interfaces belong in the shared package
+## 5. Interfaces belong in the shared package {#h_a2d8b40017}
 
 All interfaces, even component-specific ones, should be defined in `@lfx-one/shared/interfaces`. This ensures:
 
@@ -114,12 +118,12 @@ interface RelativeDateInfo {
 import { RelativeDateInfo } from '@lfx-one/shared/interfaces';
 ```
 
-## 6. Do NOT flag these as issues
+## 6. Do NOT flag these as issues {#h_6ba1d773e0}
 
 - **`ChangeDetectionStrategy.OnPush`** is NOT required. With zoneless change detection and signals, OnPush is unnecessary. Do not flag its absence.
 - **`standalone: true`** is NOT required on components, directives, or pipes. Angular defaults components, directives, and pipes to standalone. Do not flag its absence.
 
-## 7. DELETE → CREATE for full component replacement
+## 7. DELETE → CREATE for full component replacement {#h_0147c33a66}
 
 When _fully replacing_ a component (architectural rewrite, breaking API change, or change in core responsibilities), delete the old file and create the new one. The intent change is clearer in review than a sprawling in-place rewrite.
 
