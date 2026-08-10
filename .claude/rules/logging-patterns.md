@@ -1,19 +1,23 @@
 ---
-description: Pino structured logging patterns — logger service API, layer responsibilities, log levels, code examples
-paths:
-  - '**/server/**'
+title: Logging System
+description: Pino structured logging patterns — logger service API, layer responsibilities,
+  log levels, code examples
+published: true
+audience: everyone
+service_agent: disabled
+copilot: disabled
+sales_agent: disabled
 ---
+# Logging System {#h_452965f2cb}
 
-# Logging System
-
-## Architecture Overview
+## Architecture Overview {#h_d0adf4fcf6}
 
 - **Base Logger**: `serverLogger` created in `server-logger.ts` — base Pino instance with all configuration
 - **HTTP Logger**: `pinoHttp` middleware uses `serverLogger` as base, creates `req.log` for each request
 - **Logger Service**: Singleton service (`logger.service.ts`) — unified interface for all application logging
 - **Format**: Structured JSON logs with Pino for AWS CloudWatch compatibility
 
-## Logger Service Pattern (Primary Interface)
+## Logger Service Pattern (Primary Interface) {#h_50e8cc3ab3}
 
 **Import and Usage:**
 
@@ -33,7 +37,7 @@ logger.success(undefined, 'nats_connect', startTime, metadata);
 
 - `logger.startOperation(req|undefined, 'operation', metadata, options?)` — Returns startTime; DEBUG for request-scoped, INFO for infrastructure (silent option available)
 - `logger.success(req|undefined, 'operation', startTime, metadata)` — DEBUG for reads (GET/HEAD/OPTIONS), INFO for writes (POST/PUT/DELETE/PATCH), INFO for infrastructure
-- `logger.error(req|undefined, 'operation', startTime, error, metadata, options?)` — Logs at ERROR with 'err' field
+- `logger.error(req|undefined, 'operation', startTime, error, metadata, options?)` — Logs at ERROR with ‘err’ field
 - `logger.info(req|undefined, 'operation', message, metadata)` — Logs at INFO for significant operations
 - `logger.warning(req|undefined, 'operation', message, metadata)` — Logs at WARN (also used for validation errors per ADR 0002)
 - `logger.debug(req|undefined, 'operation', message, metadata)` — Logs at DEBUG
@@ -44,7 +48,7 @@ logger.success(undefined, 'nats_connect', startTime, metadata);
 - **Request-scoped** (pass `req`): Controllers, route handlers, service methods called from routes
 - **Infrastructure** (pass `undefined`): NATS connections, Snowflake pool, server startup/shutdown, scheduled jobs
 
-## Logging Layer Responsibility
+## Logging Layer Responsibility {#h_f0e1daddb7}
 
 **Controllers (HTTP Boundary):**
 
@@ -74,7 +78,7 @@ logger.success(undefined, 'nats_connect', startTime, metadata);
 - Production visibility: INFO logs for significant operations, DEBUG for detailed tracing
 - Consistent duration semantics: HTTP duration in controllers, not inflated by double-counting
 
-## Error Logging Standard
+## Error Logging Standard {#h_e2dba2d895}
 
 **Always use `err` field** for proper error serialization:
 
@@ -101,18 +105,18 @@ req.log.error({ error: error }, 'message'); // Should use logger service
 - Proper AWS CloudWatch format
 - Custom serializer: `/server/helpers/error-serializer.ts`
 
-## Log Level Guidelines (ADR 0002)
+## Log Level Guidelines (ADR 0002) {#h_d76d2c8ded}
 
-The logger service automatically selects correct log levels based on HTTP method.
+The logger service automatically selects correct log levels based on HTTP method.  
 See [ADR 0002](https://github.com/linuxfoundation/lfx-architecture-decisions/blob/main/decisions/0002-structured-json-logging.md) for the full decision.
 
 **Method-aware log levels in `startOperation` / `success`:**
 
-| Scenario                          | `startOperation` | `success` | `error` |
-| --------------------------------- | ---------------- | --------- | ------- |
-| **Read** (GET/HEAD/OPTIONS)       | DEBUG            | DEBUG     | ERROR   |
-| **Write** (POST/PUT/DELETE/PATCH) | DEBUG            | INFO      | ERROR   |
-| **Infrastructure** (no `req`)     | INFO             | INFO      | ERROR   |
+| Scenario | `startOperation` | `success` | `error` |
+| --- | --- | --- | --- |
+| **Read** (GET/HEAD/OPTIONS) | DEBUG | DEBUG | ERROR |
+| **Write** (POST/PUT/DELETE/PATCH) | DEBUG | INFO | ERROR |
+| **Infrastructure** (no `req`) | INFO | INFO | ERROR |
 
 This means: 0 INFO lines for read endpoints, 1 INFO line for write endpoints, always ERROR for failures.
 
@@ -131,7 +135,7 @@ This means: 0 INFO lines for read endpoints, 1 INFO line for write endpoints, al
 - Error conditions with graceful degradation (returning null/empty arrays)
 - Data quality issues, user not found
 - Fallback behaviors, NATS failures with graceful handling
-- Service errors that don't propagate to controller
+- Service errors that don’t propagate to controller
 
 **DEBUG** — Internal operations, tracing, and read endpoints:
 
@@ -151,7 +155,7 @@ This means: 0 INFO lines for read endpoints, 1 INFO line for write endpoints, al
 - Operations that cannot continue
 - **NOT** for validation errors (handled at WARN by `apiErrorHandler`)
 
-## Features
+## Features {#h_778f63afd9}
 
 - **Deduplication**: Prevents duplicate logs for same operation (request-scoped only)
 - **Duration Tracking**: Automatic calculation from startTime to completion
@@ -160,7 +164,7 @@ This means: 0 INFO lines for read endpoints, 1 INFO line for write endpoints, al
 - **AWS Trace ID**: Automatic capture from Lambda environment
 - **Filtered URLs**: Health checks (`/health`, `/api/health`) and `/.well-known` not logged
 
-## Logging Architecture
+## Logging Architecture {#h_f2a6d7ce45}
 
 ```text
 server-tracer.ts
@@ -191,7 +195,7 @@ logger.service.ts
 - Always use `logger` service methods
 - `serverLogger` only exists in `server-logger.ts` (created), `server.ts` (imported), and `logger.service.ts` (imported)
 
-## Common Logging Patterns
+## Common Logging Patterns {#h_c1c285ccbe}
 
 **Controller/Route Handler Pattern:**
 
@@ -317,28 +321,28 @@ private async fetchFromNats(req: Request, slug: string): Promise<Project> {
 }
 ```
 
-## Logging Checklist
+## Logging Checklist {#h_d53ab96fe2}
 
 **Before logging:**
 
-- [ ] Using `logger` service, not `serverLogger` directly?
-- [ ] Passing `req` if available, `undefined` if infrastructure?
-- [ ] Using `err` field for errors (not `error`)?
-- [ ] Appropriate log level (INFO/WARN/DEBUG/ERROR)?
-- [ ] Operation name in snake_case?
-- [ ] Sensitive data sanitized?
+- Using `logger` service, not `serverLogger` directly?
+- Passing `req` if available, `undefined` if infrastructure?
+- Using `err` field for errors (not `error`)?
+- Appropriate log level (INFO/WARN/DEBUG/ERROR)?
+- Operation name in snake_case?
+- Sensitive data sanitized?
 
 **For Controllers:**
 
-- [ ] Using `logger.startOperation()` for HTTP operations?
-- [ ] Calling `logger.success()` on the happy path with `startTime`?
-- [ ] Using bare `next(error)` in catch blocks (no `logger.error()`) — `apiErrorHandler` logs centrally?
-- [ ] Not duplicating service-level logging?
+- Using `logger.startOperation()` for HTTP operations?
+- Calling `logger.success()` on the happy path with `startTime`?
+- Using bare `next(error)` in catch blocks (no `logger.error()`) — `apiErrorHandler` logs centrally?
+- Not duplicating service-level logging?
 
 **For Services:**
 
-- [ ] Using `logger.debug()` for step-by-step tracing?
-- [ ] Using `logger.info()` for significant operations (transformations, enrichments)?
-- [ ] Using `logger.warning()` for graceful error handling (returning null/empty)?
-- [ ] NOT using `logger.startOperation()` if controller already logs the same operation?
-- [ ] Passing relevant metadata for debugging?
+- Using `logger.debug()` for step-by-step tracing?
+- Using `logger.info()` for significant operations (transformations, enrichments)?
+- Using `logger.warning()` for graceful error handling (returning null/empty)?
+- NOT using `logger.startOperation()` if controller already logs the same operation?
+- Passing relevant metadata for debugging?
